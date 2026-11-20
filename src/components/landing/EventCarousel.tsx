@@ -3,6 +3,7 @@
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { dayCount, formatLabel } from "@/lib/public/highlights";
 import type { EventCarouselProps, LandingEvent } from "./types";
 
 function EventState({ event }: { event: LandingEvent }) {
@@ -24,6 +25,7 @@ function EventState({ event }: { event: LandingEvent }) {
 }
 
 export function EventCarousel({ events }: EventCarouselProps) {
+  const isFeature = events.length === 1;
   const track = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(0);
   const scroll = (direction: number) => {
@@ -46,25 +48,23 @@ export function EventCarousel({ events }: EventCarouselProps) {
           <p className="tl-kicker">At the club</p>
           <h2 id="tl-events-title">Events at Iloilo Golf and Country Club</h2>
         </div>
-        <div className="tl-carousel-controls">
-          <span aria-live="polite">
-            {position + 1} <i>/</i> {events.length}
-          </span>
-          {events.length > 1 && (
+        {events.length > 1 && (
+          <div className="tl-carousel-controls">
+            <span aria-live="polite">
+              {position + 1} <i>/</i> {events.length}
+            </span>
             <button type="button" aria-label="Previous event" onClick={() => scroll(-1)}>
               <ChevronLeft aria-hidden="true" />
             </button>
-          )}
-          {events.length > 1 && (
             <button type="button" aria-label="Next event" onClick={() => scroll(1)}>
               <ChevronRight aria-hidden="true" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       {events.length ? (
         <div
-          className="tl-event-track"
+          className={`tl-event-track${isFeature ? " is-feature" : ""}`}
           ref={track}
           role="region"
           aria-label="Tournament events"
@@ -94,9 +94,11 @@ export function EventCarousel({ events }: EventCarouselProps) {
               key={event.tournamentId}
             >
               <div className="tl-event-card-top">
-                <span className="tl-event-index">
-                  {String(events.indexOf(event) + 1).padStart(2, "0")}
-                </span>
+                {!isFeature && (
+                  <span className="tl-event-index">
+                    {String(events.indexOf(event) + 1).padStart(2, "0")}
+                  </span>
+                )}
                 <EventState event={event} />
               </div>
               <h3>{event.name}</h3>
@@ -105,10 +107,43 @@ export function EventCarousel({ events }: EventCarouselProps) {
                 <span>Iloilo Golf and Country Club</span>
                 <span>{event.enteredLabel}</span>
               </div>
+              {isFeature && (
+                <dl className="tl-feature-facts" aria-label="Event details">
+                  <div>
+                    <dt>Playing days</dt>
+                    <dd>{dayCount(event.dates)}</dd>
+                  </div>
+                  <div>
+                    <dt>First tee</dt>
+                    <dd>{formatLabel(event.startFormat, event.firstTeeTime).split(" · ")[1]}</dd>
+                  </div>
+                  <div>
+                    <dt>Start format</dt>
+                    <dd>{formatLabel(event.startFormat, event.firstTeeTime).split(" · ")[0]}</dd>
+                  </div>
+                </dl>
+              )}
               <div className="tl-card-links">
-                <Link href="/pairings">Pairings</Link>
-                <Link href="/results/all">Scores</Link>
-                {event.entriesOpen && <Link href={`/enter/${event.tournamentId}`}>Enter</Link>}
+                <Link
+                  className={isFeature ? "tl-button tl-button-light" : undefined}
+                  href="/pairings"
+                >
+                  Pairings
+                </Link>
+                <Link
+                  className={isFeature ? "tl-button tl-button-quiet" : undefined}
+                  href="/results/all"
+                >
+                  Scores
+                </Link>
+                {event.entriesOpen && (
+                  <Link
+                    className={isFeature ? "tl-button tl-button-quiet" : undefined}
+                    href={`/enter/${event.tournamentId}`}
+                  >
+                    Enter
+                  </Link>
+                )}
               </div>
             </article>
           ))}

@@ -63,4 +63,16 @@ describe("landing visual components", () => {
     expect(html).toContain('href="/enter/upcoming-event"');
     expect(html).toContain('aria-label="Next event"');
   });
+
+  it("renders a single event as a feature without carousel controls", () => {
+    const html = renderToStaticMarkup(createElement(EventCarousel, { events: previewEvents }));
+
+    expect(html).toContain("tl-event-track is-feature");
+    expect(html).toContain("tl-feature-facts");
+    expect(html).toContain("Playing days");
+    expect(html).toContain("Completed");
+    expect(html).not.toContain('aria-label="Next event"');
+    expect(html).not.toContain("<i>/</i>");
+    expect(html).toContain('class="tl-button tl-button-light"');
+  });
 });

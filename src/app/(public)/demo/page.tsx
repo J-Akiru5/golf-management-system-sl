@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PublicBottomBar } from "@/components/MobileTabBar";
 import { DemoRequestForm } from "@/components/public/DemoRequestForm";
-import { PublicBackLink } from "@/components/public/PublicBackLink";
 import { TeeLineLogo } from "@/components/TeeLineLogo";
 import { openGraphFor, SITE_NAME, twitterFor } from "@/lib/seo";
+import "@/components/landing/landing.css";
 
 export const metadata: Metadata = {
   title: "Request a demo",
@@ -32,27 +33,31 @@ export const metadata: Metadata = {
  */
 export default function DemoPage() {
   return (
-    <main className="public mobile-bar-space">
-      <header className="public-head">
-        <PublicBackLink label="Back to TeeLine Golf" />
-        <div className="flex flex-wrap items-center gap-3">
-          <TeeLineLogo variant="reverse" width={172} />
-          <span className="leading-tight">
-            <b className="block font-display text-[13px] font-semibold">TeeLine Golf</b>
-            <span className="text-xs text-on-forest-muted">Tournament desk</span>
-          </span>
+    <main className="tl-demo-page mobile-bar-space">
+      <div className="tl-demo-shell">
+        <header className="tl-demo-intro">
+          <Link className="tl-demo-back" href="/">
+            Back to TeeLine Golf
+          </Link>
+          <Link className="tl-demo-logo" href="/" aria-label="TeeLine Golf home">
+            <TeeLineLogo variant="reverse" width={172} />
+          </Link>
+          <p className="tl-kicker">Request a demo</p>
+          <h1>See the desk with your club's own event.</h1>
+          <p className="tl-demo-summary">
+            We will walk through the parts your tournament committee handles:
+          </p>
+          <ul>
+            <li>Collecting entries and preparing the field</li>
+            <li>Reviewing the draw before publishing pairings</li>
+            <li>Entering scores and following the public results</li>
+            <li>Printing start sheets and scorecards</li>
+          </ul>
+        </header>
+        <div className="tl-demo-form-wrap">
+          <DemoRequestForm />
         </div>
-        <p className="overline mt-3 !text-gold-on-forest">Request a demo</p>
-        <h1 className="font-serif text-[28px] leading-8 font-semibold !text-on-forest sm:text-[44px] sm:leading-[48px]">
-          See TeeLine Golf with your club's own event.
-        </h1>
-        <p className="text-on-forest-muted">
-          Tell us who you are and what you would like to see. We will reply and arrange a
-          walkthrough of the desk, the draw, the published pairings and live scoring.
-        </p>
-      </header>
-
-      <DemoRequestForm />
+      </div>
 
       <PublicBottomBar />
     </main>

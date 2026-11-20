@@ -14,10 +14,6 @@ export { EventCarousel, LandingHero };
 export function ProductShowcase({ shots }: { shots: ProductShot[] }) {
   return (
     <section className="tl-product tl-section" id="product" aria-labelledby="tl-product-title">
-      <div className="tl-section-heading">
-        <p className="tl-kicker">Inside the desk</p>
-        <h2 id="tl-product-title">A clear view of tournament day.</h2>
-      </div>
       {shots[0] && (
         <figure className="tl-product-main">
           <div className="tl-window" aria-hidden="true">
@@ -38,6 +34,10 @@ export function ProductShowcase({ shots }: { shots: ProductShot[] }) {
           )}
         </figure>
       )}
+      <div className="tl-section-heading">
+        <p className="tl-kicker">Inside the desk</p>
+        <h2 id="tl-product-title">A clear view of tournament day.</h2>
+      </div>
       {shots.length > 1 && (
         <div className="tl-product-secondary">
           {shots.slice(1).map((shot) => (
