@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Build report for the TeeLine Workspace: what exists, what is live, what is not, and what to do next."
+    />
+    <title>TeeLine Workspace · build report · 20 November 2026</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f5ee;
+        --surface: #ffffff;
+        --surface-sunken: #efeee7;
+        --line: #e2e4dc;
+        --ink: #202522;
+        --ink-muted: #626b64;
+        --heading: #073d2e;
+        --link: #073d2e;
+        --band: #073d2e;
+        --on-band: #f7f5ee;
+        --on-band-muted: #cad7cf;
+        --quiet-green: #8db39b;
+        --gold: #b89550;
+        --radius: 12px;
+        --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --serif: Georgia, "Times New Roman", Times, serif;
+        --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171c19;
+          --surface: #202823;
+          --surface-sunken: #111713;
+          --line: #303a34;
+          --ink: #eef1ec;
+          --ink-muted: #b1bbb3;
+          --heading: #eef1ec;
+          --link: #8db39b;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.62;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        color: var(--heading);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.75rem, 5.2vw, 2.9rem);
+        line-height: 1.12;
+      }
+
+      h2 {
+        font-size: clamp(1.35rem, 3.4vw, 1.85rem);
+        line-height: 1.2;
+      }
+
+      h3 {
+        font-size: 1.08rem;
+        line-height: 1.35;
+      }
+
+      p {
+        margin: 0 0 0.9rem;
+        max-width: 72ch;
+      }
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+
+      a {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.87em;
+        background: var(--surface-sunken);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0.05em 0.32em;
+        overflow-wrap: anywhere;
+      }
+
+      .band {
+        background: var(--band);
+        color: var(--on-band);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 940px;
+        margin: 0 auto;
+        padding: 0 clamp(16px, 5vw, 40px);
+      }
+
+      .band .wrap {
+        padding-top: clamp(28px, 6vw, 54px);
+        padding-bottom: clamp(24px, 5vw, 44px);
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--quiet-green);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .band h1 {
+        color: var(--on-band);
+        max-width: 34ch;
+      }
+
+      .standfirst {
+        margin: 14px 0 0;
+        color: var(--on-band-muted);
+        font-size: 1.02rem;
+        max-width: 62ch;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+        color: var(--on-band-muted);
+        font-size: 0.82rem;
+      }
+
+      .meta span {
+        color: var(--on-band);
+      }
+
+      main {
+        padding-bottom: 40px;
+      }
+
+      .toc {
+        margin: clamp(18px, 4vw, 30px) 0 0;
+        padding: 14px 18px 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      .toc-title {
+        margin: 0 0 10px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .toc ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: toc;
+      }
+
+      .toc li {
+        counter-increment: toc;
+      }
+
+      .toc a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 6px 13px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 0.86rem;
+      }
+
+      .toc a::before {
+        content: counter(toc);
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .toc a:hover {
+        border-color: var(--gold);
+      }
+
+      section {
+        padding: clamp(26px, 5vw, 42px) 0 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .section-num {
+        font-family: var(--serif);
+        font-size: 0.95rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .rule {
+        width: 40px;
+        height: 2px;
+        margin: 12px 0 18px;
+        background: var(--gold);
+        border: 0;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        margin: 0 0 14px;
+      }
+
+      .card > :last-child {
+        margin-bottom: 0;
+      }
+
+      .card h3 {
+        margin-bottom: 6px;
+      }
+
+      .glance {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        margin: 20px 0 0;
+      }
+
+      .glance div {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+      }
+
+      .glance dt {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin-bottom: 4px;
+      }
+
+      .glance dd {
+        margin: 0;
+        font-size: 0.94rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin: 0 0 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      thead th {
+        background: var(--surface-sunken);
+        color: var(--ink-muted);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      tbody th {
+        font-weight: 600;
+        color: var(--ink);
+        font-size: 0.92rem;
+      }
+
+      td code,
+      th code {
+        white-space: nowrap;
+      }
+
+      .table-note {
+        margin: 0 0 18px;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+      }
+
+      .tnum {
+        font-variant-numeric: tabular-nums;
+      }
+
+      ul.plain,
+      ol.steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      ul.plain li {
+        position: relative;
+        padding-left: 20px;
+        margin-bottom: 10px;
+        max-width: 72ch;
+      }
+
+      ul.plain li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 0.62em;
+        width: 6px;
+        height: 6px;
+        background: var(--gold);
+      }
+
+      ul.plain li:last-child {
+        margin-bottom: 0;
+      }
+
+      ul.plain strong {
+        color: var(--ink);
+      }
+
+      ol.steps {
+        counter-reset: step;
+      }
+
+      ol.steps > li {
+        counter-increment: step;
+        position: relative;
+        padding: 16px 18px 16px 52px;
+        margin-bottom: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      ol.steps > li::before {
+        content: counter(step);
+        position: absolute;
+        left: 16px;
+        top: 15px;
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      ol.steps h3 {
+        margin-bottom: 5px;
+      }
+
+      ol.steps p {
+        margin-bottom: 0;
+      }
+
+      .decisions {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: decision;
+      }
+
+      .decisions > li {
+        counter-increment: decision;
+        position: relative;
+        padding: 16px 18px 16px 52px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      .decisions > li::before {
+        content: counter(decision);
+        position: absolute;
+        left: 16px;
+        top: 15px;
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .decisions.continued {
+        counter-reset: decision 5;
+      }
+
+      .decisions h3 {
+        margin-bottom: 5px;
+      }
+
+      .decisions p {
+        margin-bottom: 0;
+        font-size: 0.95rem;
+      }
+
+      .subhead {
+        margin: 26px 0 12px;
+        font-family: var(--sans);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      footer {
+        margin-top: clamp(34px, 6vw, 56px);
+        border-top: 1px solid var(--line);
+        padding: 22px 0 40px;
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+      }
+
+      footer p {
+        margin-bottom: 8px;
+      }
+
+      footer ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      footer li {
+        margin-bottom: 2px;
+      }
+
+      @media (max-width: 620px) {
+        .table-wrap {
+          overflow: visible;
+          background: transparent;
+          border: 0;
+          border-radius: 0;
+        }
+
+        table,
+        tbody,
+        tr,
+        td,
+        th {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          padding: 6px 0;
+          margin-bottom: 12px;
+        }
+
+        tbody tr:last-child {
+          margin-bottom: 0;
+        }
+
+        tbody tr:last-child td {
+          border-bottom: 0;
+        }
+
+        td,
+        th {
+          border-bottom: 0;
+          padding: 7px 16px;
+        }
+
+        td::before,
+        tbody th::before {
+          content: attr(data-label);
+          display: block;
+          margin-bottom: 2px;
+          font-size: 0.68rem;
+          font-weight: 600;
+          letter-spacing: 0.09em;
+          text-transform: uppercase;
+          color: var(--ink-muted);
+        }
+
+        tbody th {
+          font-size: 1rem;
+        }
+
+        td code,
+        th code {
+          white-space: normal;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          color: #202522;
+        }
+
+        .toc {
+          display: none;
+        }
+
+        .band {
+          background: #ffffff;
+          color: #073d2e;
+          border-bottom: 1px solid #b89550;
+        }
+
+        .band h1,
+        .band .eyebrow,
+        .standfirst,
+        .meta,
+        .meta span {
+          color: #073d2e;
+        }
+
+        .card,
+        .glance div,
+        .table-wrap,
+        ol.steps > li,
+        .decisions > li {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band">
+      <div class="wrap">
+        <p class="eyebrow">TeeLine Workspace</p>
+        <h1>It is built. It is not switched on yet.</h1>
+        <p class="standfirst">
+          The state of the internal ops portal on the morning of 20 November 2026: what exists, what
+          is live, what is not, and what has to happen before anyone can sign in.
+        </p>
+        <ul class="meta">
+          <li>Build date: <span>20 November 2026</span></li>
+          <li>Version in the repository: <span>0.60.0</span></li>
+          <li>Production: <span>0.59.0</span></li>
+          <li>App: <span>apps/ops</span></li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="toc" aria-label="In this file">
+        <p class="toc-title">In this file</p>
+        <ol>
+          <li><a href="#summary">Summary</a></li>
+          <li><a href="#routes">Routes</a></li>
+          <li><a href="#data">Data and access</a></li>
+          <li><a href="#decisions">Decisions</a></li>
+          <li><a href="#tests">Test results</a></li>
+          <li><a href="#gaps">Known gaps</a></li>
+          <li><a href="#next">What to do next</a></li>
+        </ol>
+      </nav>
+
+      <section id="summary">
+        <div class="section-head">
+          <span class="section-num">1</span>
+          <h2>Summary</h2>
+        </div>
+        <hr class="rule" />
+
+        <p>
+          The workspace is a second app in this repository, at <code>apps/ops</code>: shared
+          documents that several people edit at once, a tournament pipeline board, team tasks, an
+          overview page and Settings for members and roles.
+        </p>
+        <p>
+          It is built and reviewed, with eight routes, seven database tables and four migrations, and
+          the golf app at the repository root only gained one test file that checks those migration
+          rules.
+        </p>
+        <p>
+          It is not live: the four migrations have not been applied to any Supabase project, so
+          sign-in cannot work yet, and the Vercel project has no Git connection.
+        </p>
+        <p>
+          The code sits in the repository at version 0.60.0 on <code>develop</code>; production
+          <code>main</code> is at 0.59.0 and does not contain it.
+        </p>
+        <p>
+          What is unproven is the live part: realtime editing, saved document state and the
+          two-account access check all need a real project to run against.
+        </p>
+        <p>
+          The remaining work needs your account more than more building, and the last section lists
+          it in the order to do it.
+        </p>
+
+        <dl class="glance">
+          <div>
+            <dt>Built</dt>
+            <dd>Eight routes, seven tables, four migrations.</dd>
+          </div>
+          <div>
+            <dt>Not switched on</dt>
+            <dd>The SQL has not been run, so no one can sign in.</dd>
+          </div>
+          <div>
+            <dt>Not linked</dt>
+            <dd>The Vercel project has no Git connection.</dd>
+          </div>
+          <div>
+            <dt>First step</dt>
+            <dd>Run the migrations on a non-production project.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="routes">
+        <div class="section-head">
+          <span class="section-num">2</span>
+          <h2>Routes and what each one does</h2>
+        </div>
+        <hr class="rule" />
+
+        <p>
+          The app is served from the root of its own domain, so the routes have no
+          <code>/workspace</code> prefix. It is internal only and does not touch scoring, the draw,
+          the tabulator, the public pages or handicap code. Every route except <code>/login</code>
+          sits behind the membership gate, and with the feature flag off every route,
+          <code>/login</code> included, returns not found.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Route</th>
+                <th scope="col">Who sees it</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-label="Route"><code>/login</code></th>
+                <td data-label="Who sees it">Anyone with an account, before signing in</td>
+                <td data-label="What it does">
+                  Email and password sign-in against the shared Supabase project. An existing
+                  session is sent straight to the overview.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Route"><code>/</code></th>
+                <td data-label="Who sees it">Active members</td>
+                <td data-label="What it does">
+                  The overview: your tasks, the pipeline at a glance, and the documents that changed
+                  recently. Each of the three parts loads on its own, so one refused read does not
+                  empty the page.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Route"><code>/docs</code></th>
+                <td data-label="Who sees it">Active members</td>
+                <td data-label="What it does">
+                  The shared documents: create, rename, archive, search, and a view of the archived
+                  ones. Deleting a document is offered only to an owner or a partner.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Route"><code>/docs/[id]</code></th>
+                <td data-label="Who sees it">Active members</td>
+                <td data-label="What it does">
+                  The live editor. Typing is shared as you go, presence shows who else is in the
+                  document, and you can save a named version, read the history and restore one. A
+                  member can restore but cannot delete a version.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Route"><code>/board</code></th>
+                <td data-label="Who sees it">Active members</td>
+                <td data-label="What it does">
+                  The tournament pipeline as a board with seven stages from inquiry to invoiced or
+                  closed. Cards move by drag or by a move menu, can be filtered by owner and by
+                  month, and can be linked to a tournament that already exists.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Route"><code>/tasks</code></th>
+                <td data-label="Who sees it">Active members</td>
+                <td data-label="What it does">
+                  Team tasks as a list, with views for my tasks, all, by assignee and overdue, and as
+                  a board with columns for to do, in progress, blocked and done. A task carries an
+                  assignee, a due date, a priority, comments and an optional link to a card or a
+                  tournament.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Route"><code>/settings</code></th>
+                <td data-label="Who sees it">Active members</td>
+                <td data-label="What it does">
+                  Your profile: display name, role, email and the date you joined, plus the light and
+                  dark choice and a plain summary of who can see the workspace and where its data
+                  comes from.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Route"><code>/settings/members</code></th>
+                <td data-label="Who sees it">
+                  Active members read the list; owners also change it
+                </td>
+                <td data-label="What it does">
+                  Everyone in the workspace with their role and status. An owner also sees email
+                  addresses and can add a person, change a role, suspend, reactivate or remove
+                  access. Everyone else sees the list without the controls.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          The gate runs in one place, in this order: the feature flag, then a session, then an
+          active member row. A row that is missing or suspended gets a plain no-access page and no
+          data is read.
+        </p>
+      </section>
+
+      <section id="data">
+        <div class="section-head">
+          <span class="section-num">3</span>
+          <h2>Data and access</h2>
+        </div>
+        <hr class="rule" />
+
+        <p>
+          Seven tables were added, all with the <code>ws_</code> prefix except the access list. They
+          are separate from the tournament desk's own staff list, so a tabulator or desk account has
+          no row here and sees nothing.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Table</th>
+                <th scope="col">What it holds</th>
+                <th scope="col">Who may delete</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-label="Table"><code>workspace_members</code></th>
+                <td data-label="What it holds">The access list: one row per person, with role and status.</td>
+                <td data-label="Who may delete">Owner</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Table"><code>ws_docs</code></th>
+                <td data-label="What it holds">
+                  One row per document: title, archived flag, who created it.
+                </td>
+                <td data-label="Who may delete">Owner, partner</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Table"><code>ws_doc_states</code></th>
+                <td data-label="What it holds">
+                  The live editing state of each document, one row per document, written as the
+                  editor saves.
+                </td>
+                <td data-label="Who may delete">
+                  No one directly; it goes when the document goes
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Table"><code>ws_doc_snapshots</code></th>
+                <td data-label="What it holds">
+                  Named versions, kept as written. A restore writes a new version of the current
+                  text before it applies the old one, so both sides stay in the history.
+                </td>
+                <td data-label="Who may delete">Owner, partner</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Table"><code>ws_pipeline_cards</code></th>
+                <td data-label="What it holds">
+                  One card per prospective or running tournament, with a stage, a position on the
+                  board, dates, players, price and an optional link to an existing tournament.
+                </td>
+                <td data-label="Who may delete">Owner, partner</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Table"><code>ws_tasks</code></th>
+                <td data-label="What it holds">
+                  Tasks, with status, priority, due date, an optional assignee, and optional links
+                  to a card and to a tournament.
+                </td>
+                <td data-label="Who may delete">Owner, partner</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Table"><code>ws_task_comments</code></th>
+                <td data-label="What it holds">The discussion on a task.</td>
+                <td data-label="Who may delete">The author, an owner, or a partner</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          A card and a task can point at a tournament that already exists. No tournament data is
+          copied into the workspace; a card keeps only what the sales pipeline needs.
+        </p>
+
+        <h3>What each role can do</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">What it can do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-label="Role">Owner</th>
+                <td data-label="What it can do">
+                  Everything, including adding people, changing roles, suspending and removing
+                  access. The only role that sees member email addresses.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Role">Partner</th>
+                <td data-label="What it can do">
+                  All content, including deleting a document, a version, a card or a task. Cannot
+                  manage people.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Role">Member</th>
+                <td data-label="What it can do">
+                  Reads and writes all content. Cannot delete a document, a version, a card or a
+                  task. May edit and delete their own comments.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Role">Suspended (a status, not a role)</th>
+                <td data-label="What it can do">
+                  Passes no check, so it can read, write and delete nothing. It can still read its
+                  own access row, which is how the app says suspended instead of no access.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>How the database enforces it</h3>
+        <p>
+          The interface hides the actions a role cannot take, but a hidden button is never the
+          protection. The rules below live in the database and apply to a direct call as well as to
+          the app.
+        </p>
+        <ul class="plain">
+          <li>
+            <strong>Row level security is on for all seven tables.</strong> Every read and every
+            write must pass a policy. The policies ask who you are through two small helper
+            functions that read the caller's own token and require an active member row.
+          </li>
+          <li>
+            <strong>Nobody can re-attribute a row.</strong> A document, card, task or comment records
+            who created it from the session, and a trigger refuses any later change to that column.
+          </li>
+          <li>
+            <strong>A task or a card can only be assigned to a member.</strong> The assignee and owner
+            columns point at the access list, so an account with no membership cannot be chosen.
+          </li>
+          <li>
+            <strong>Only an owner changes a role or a status.</strong> Row policies cannot compare an
+            old value with a new one, so a trigger does that check. Anyone may change their own
+            display name and nothing else.
+          </li>
+          <li>
+            <strong>The last active owner cannot be demoted, suspended or removed.</strong> The
+            trigger counts the remaining active owners and refuses the change at zero. This rule
+            applies to the SQL editor too, so the workspace can never be left with nobody who can
+            manage it.
+          </li>
+          <li>
+            <strong>Adding a person is an owner-only function.</strong>
+            <code>ws_add_member</code> checks that the caller is an active owner, finds an existing
+            account by its address, and stops with a plain message when there is none. Creating the
+            account itself stays in the Supabase dashboard.
+          </li>
+          <li>
+            <strong>Member email addresses are never copied into a table.</strong> Only
+            <code>ws_list_members</code> returns them, and only an owner can run it.
+          </li>
+          <li>
+            <strong>Realtime channels are private.</strong> Policies on the realtime message table
+            let an active member listen to the board channel, the tasks channel and a document
+            channel for a document that exists. A client may send only on a document channel, so
+            nobody can post a fake change event to the board or the task list.
+          </li>
+          <li>
+            <strong>The app holds no service-role key, and there is none to hold.</strong> The only
+            place the name appears anywhere in the workspace code is the local test harness, which
+            creates a database role for its own checks.
+          </li>
+        </ul>
+      </section>
+
+      <section id="decisions">
+        <div class="section-head">
+          <span class="section-num">4</span>
+          <h2>Decisions made while you were asleep</h2>
+        </div>
+        <hr class="rule" />
+
+        <p>
+          You said to go ahead as long as it is logical. These are the calls that were made on that
+          basis. Each one is reversible.
+        </p>
+
+        <ol class="decisions">
+          <li>
+            <h3>Use the published editor library unmodified, and force private channels around it</h3>
+            <p>
+              The library opens its channel as a public one and offers no way to change that. The
+              rule was to stop rather than hand-roll a provider, so the provider is unchanged and a
+              few lines of wrapper make every channel private and add the document prefix. That
+              keeps a young package replaceable.
+            </p>
+          </li>
+          <li>
+            <h3>Put the routes at the root of the app, not under a prefix</h3>
+            <p>
+              The workspace is its own app on its own domain, so a <code>/workspace</code> segment
+              would be extra nesting with nothing behind it.
+            </p>
+          </li>
+          <li>
+            <h3>Store document state as base64 text rather than a binary column</h3>
+            <p>
+              That is the format the editor's persistence layer writes. A binary column would have
+              meant writing a custom saver for a package that is already new.
+            </p>
+          </li>
+          <li>
+            <h3>Send board and task changes from the database, not as row subscriptions</h3>
+            <p>
+              One kind of message on one kind of private channel means one authorization rule covers
+              the documents, the board and the task list. Clients treat the message as a hint and
+              refetch, so a missed event costs a refresh, not a wrong screen.
+            </p>
+          </li>
+          <li>
+            <h3>Keep account creation in the Supabase dashboard</h3>
+            <p>
+              Adding a member only attaches an account that already exists. The lookup runs as the
+              database itself, which is what lets the app manage members without holding a
+              service-role key.
+            </p>
+          </li>
+        </ol>
+
+        <p class="subhead">After you asked for it live</p>
+        <ol class="decisions continued" start="6">
+          <li>
+            <h3>The golf app went out first, on its own</h3>
+            <p>
+              The Next.js upgrade had to land before any new build could finish, so it shipped as
+              0.59.0 with the clubhouse board change and no migration.
+            </p>
+          </li>
+          <li>
+            <h3>Development and staging were brought level with production</h3>
+            <p>
+              A direct push to staging is refused by the repository's own hook, so staging was
+              levelled through a pull request, which is the repository's normal path.
+            </p>
+          </li>
+          <li>
+            <h3>The workspace migrations were not applied</h3>
+            <p>
+              The live project is not reachable with the command-line login on this machine, and no
+              tool here can run migrations. Nothing was worked around. The four files are ready as
+              one paste-ready script.
+            </p>
+          </li>
+          <li>
+            <h3>The Vercel project exists but was not linked to Git</h3>
+            <p>
+              Linking it now would make every push build a root directory that does not exist on
+              production yet, because the app's deployment settings are not on <code>main</code>.
+            </p>
+          </li>
+          <li>
+            <h3>The workspace flag is already set to on in that project</h3>
+            <p>
+              So the workspace works the moment the SQL has been run and the project is linked, with
+              no second change and no redeploy.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="tests">
+        <div class="section-head">
+          <span class="section-num">5</span>
+          <h2>Test results</h2>
+        </div>
+        <hr class="rule" />
+
+        <p>
+          The counts below are the ones written in the run record. They were taken at different
+          points in the build, so they are not one total and they do not add up.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-label="Check">Database rules, local Postgres</th>
+                <td data-label="Result" class="tnum">91 pass, 0 fail</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Check">Workspace app unit tests, merged tree</th>
+                <td data-label="Result" class="tnum">412 passing</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Check">Workspace app tests, first review</th>
+                <td data-label="Result" class="tnum">51 passing</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Check">Golf app tests at the root</th>
+                <td data-label="Result" class="tnum">2995 passing</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Check">Workspace browser checks</th>
+                <td data-label="Result" class="tnum">267 passed, 0 failed</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Check">Workspace build</th>
+                <td data-label="Result">Exit 0, all eight routes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          The 267 browser checks passed after two defects they found were fixed. Continuous
+          integration runs the workspace app's typecheck, lint, unit tests, database rules and build;
+          it does not yet run those browser checks.
+        </p>
+
+        <h3>What review caught</h3>
+        <ul class="plain">
+          <li>
+            <strong>A delete or role change could report success when nothing happened.</strong>
+            The database refuses such a write by changing zero rows and raising no error. Settings,
+            tasks and the board would have shown success on a change that never happened. All three
+            now ask for the affected row and fail when there is none. Five tests were added.
+          </li>
+          <li>
+            <strong>The document page had no visible top heading.</strong> A reader using a screen
+            reader or the page outline had nothing to land on. Fixed.
+          </li>
+          <li>
+            <strong>The board's drag context had no stable id.</strong> The server and the browser
+            rendered different drag-handle ids, which is a hydration mismatch. Fixed.
+          </li>
+        </ul>
+      </section>
+
+      <section id="gaps">
+        <div class="section-head">
+          <span class="section-num">6</span>
+          <h2>Known gaps and what is not verified</h2>
+        </div>
+        <hr class="rule" />
+
+        <ul class="plain">
+          <li>
+            <strong>The SQL has not run anywhere.</strong> No Supabase project has the workspace
+            tables, so no account can sign in and no document, card or task exists outside the demo
+            data. Everything built against the database is untested against a real one.
+          </li>
+          <li>
+            <strong>Realtime editing and saved state are unproven.</strong> Both need a project with
+            Realtime Authorization turned on. Until the two-account check passes on a non-production
+            project, the editor is not considered shippable. If it fails, the fallback is Hocuspocus,
+            a self-hosted collaboration server, on the account that already runs the Render
+            services, and that is your call.
+          </li>
+          <li>
+            <strong>The two-account security check is not done.</strong> The local database check
+            covers the rules with 91 cases, including non-members and suspended members reading
+            nothing and a member failing to delete what only an owner or a partner may. The second
+            half needs a real project and two real accounts: a non-member must get no rows and be
+            refused on every workspace channel, and a member must not be able to delete what only an
+            owner or a partner may.
+          </li>
+          <li>
+            <strong>Saved state has a known limit.</strong> The stored state is one row per document
+            and the last writer wins. Live editing converges, so losing work needs every open copy to
+            disappear before it syncs. Named versions are the safety net, and the document list
+            carries the advice: save a version before a big change.
+          </li>
+          <li>
+            <strong>Version 0.60.0 is not on production.</strong> The version files and the changelog
+            say 0.60.0, but production <code>main</code> is at 0.59.0 and this repository has no tag
+            for 0.60.0.
+          </li>
+          <li>
+            <strong>The workspace has not been looked at by eye.</strong> Light, dark and phone width
+            were built from the brand tokens and checked by scripted browser checks only. Drag
+            gestures in a real browser are unverified.
+          </li>
+          <li>
+            <strong>The first document has not been imported.</strong> The import needs a converted
+            file kept outside the repository, one SQL insert, and a document id set where the app
+            runs. The converter handles the tags the portal uses and drops diagrams and widgets with
+            a one-line note in their place.
+          </li>
+          <li>
+            <strong>A missing document answers with the not-found page but the HTTP status is 200</strong>,
+            because the page streams. The screen is right; the status code is not. It was left alone
+            rather than restructure the page.
+          </li>
+          <li>
+            <strong>Two project documents are out of step with the build.</strong> The plan still
+            says the workspace is in planning with nothing built and no migration written, which is
+            no longer true. The changelog says the workspace stays off until you turn it on, while the
+            run record says the flag is already on in the project. The flag only matters once the SQL
+            has run.
+          </li>
+        </ul>
+      </section>
+
+      <section id="next">
+        <div class="section-head">
+          <span class="section-num">7</span>
+          <h2>What to do next, in order</h2>
+        </div>
+        <hr class="rule" />
+
+        <ol class="steps">
+          <li>
+            <h3>Turn on Realtime Authorization in the Supabase project</h3>
+            <p>
+              It is a project setting, not SQL. Leave public access off: with it on, anyone holding
+              the public key could join a public channel with the same name.
+            </p>
+          </li>
+          <li>
+            <h3>Run the four migrations on a non-production project first</h3>
+            <p>
+              Paste the one prepared script into the SQL editor. It is the four files in order, in one
+              transaction, so a failure changes nothing. Check that the last query in it lists seven
+              tables, all with row level security on.
+            </p>
+          </li>
+          <li>
+            <h3>Add yourself as the first owner</h3>
+            <p>
+              Fill in the roster in the example seed file and run it. Accounts are created in the
+              Supabase dashboard; the SQL only attaches them. Nobody is seeded automatically, which is
+              deliberate: a missing owner is an error, not a default.
+            </p>
+          </li>
+          <li>
+            <h3>Do the two-account check on that project before anything else</h3>
+            <p>
+              Sign in as a member and as an account with no membership row. The non-member must get
+              no rows from any of the seven tables and must be refused on the board, task and
+              document channels. A member must fail to delete what only an owner or a partner may.
+              This is the gate for the editor.
+            </p>
+          </li>
+          <li>
+            <h3>Open one document in two browsers and edit it together</h3>
+            <p>
+              Check that typing appears on both sides, that presence shows the other person, that a
+              refresh keeps the text, and that save a version and restore both work. If this does not
+              hold, decide on the fallback before the editor is offered to anyone.
+            </p>
+          </li>
+          <li>
+            <h3>Then apply the migrations to production, outside scoring peaks</h3>
+            <p>
+              Part three adds foreign keys to the tournaments table, which takes a very short lock on
+              it. The migration is small, but the tournament desk is the thing not to disturb.
+            </p>
+          </li>
+          <li>
+            <h3>Put the app's deployment settings on production, then link the Vercel project</h3>
+            <p>
+              The project, the domain and the environment are ready. It needs the app's deployment
+              settings file on <code>main</code> first, then the Git link, with the root directory
+              <code>apps/ops</code> and production branch <code>main</code>.
+            </p>
+          </li>
+          <li>
+            <h3>Import the first document</h3>
+            <p>
+              Run the converter against the portal page, run the SQL it writes, then set the document
+              id where the app runs. The first editor to open that document imports the content once;
+              a second open never duplicates it.
+            </p>
+          </li>
+          <li>
+            <h3>Decide the two small things</h3>
+            <p>
+              Whether the workspace browser checks should join continuous integration, which is a
+              workflow change, and who else gets access and in which role. Everything else on this
+              page is either done or waiting on the steps above.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <footer>
+        <p>
+          Written for the owner of Syntaxure Labs on 20 November 2026. Every number in this file is
+          written in one of the files listed here, and nothing here reports a deployment.
+        </p>
+        <p>Where the facts come from:</p>
+        <ul>
+          <li><code>docs/workspace/SPEC.md</code> (the contract: routes, data model, realtime, checks)</li>
+          <li><code>docs/workspace/AGENTS-RUN.md</code> (decisions, worktrees, test counts, what was not done)</li>
+          <li><code>CHANGELOG.md</code> and <code>VERSION</code> (release 0.60.0 and 0.59.0)</li>
+          <li><code>supabase/migrations/20261120000100</code> to <code>20261120000400</code> (the rules and policies)</li>
+          <li><code>docs/workspace/apply-on-live.sql</code> (the paste-ready script and its checklist)</li>
+          <li><code>apps/ops</code> (routes, flags, permissions, deployment settings)</li>
+        </ul>
+      </footer>
+    </main>
+  </body>
+</html>
