@@ -30,7 +30,7 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | queued |
 | T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | queued |
 | T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
-| T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | in progress (approved 31 Dec) |
+| T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | done (`202e0cca`, merged `a78a85d7`) |
 | T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | in progress |
 | T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | in progress |
 | T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | research done (`127e6c9a`); blocked on owner read RPC + verified hole data |

@@ -56,7 +56,7 @@ describe("golfer tabs", () => {
       "signIn",
     ]);
     expect(tabs.map((tab) => tab.href)).toEqual([
-      "/",
+      "/event",
       "/pairings",
       "/course-guide",
       "/leaderboard",
@@ -125,7 +125,8 @@ describe("active golfer tab", () => {
   });
 
   it("marks the guest tabs and ignores pages that are not tabs", () => {
-    expect(activeGolferTabId("/", guest)).toBe("home");
+    expect(activeGolferTabId("/event", guest)).toBe("home");
+    expect(activeGolferTabId("/", guest)).toBeNull();
     expect(activeGolferTabId("/pairings", guest)).toBe("schedule");
     expect(activeGolferTabId("/course-guide", guest)).toBe("course");
     expect(activeGolferTabId("/leaderboard", guest)).toBe("leaderboard");
