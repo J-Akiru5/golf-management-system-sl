@@ -872,6 +872,37 @@ export const en = {
     errorLocale: "Choose a language.",
     backHome: "Back to TeeLine",
   },
+  // Golfer shell: the five tabs for signed-in players and public guests, plus honest placeholder
+  // copy for routes whose screens arrive in later tasks.
+  golfer: {
+    nav: {
+      player: "Golfer app",
+      guest: "Tournament navigation",
+    },
+    tab: {
+      home: "Home",
+      schedule: "Schedule",
+      course: "Course",
+      score: "Score",
+      leaderboard: "Leaderboard",
+      myGolf: "My Golf",
+      signIn: "Sign in",
+    },
+    placeholder: {
+      scheduleTitle: "Schedule & flights",
+      scheduleBody:
+        "Your tee times, flight and playing partners will show here. The published pairings and the card the club has published are open now.",
+      scoreTitle: "Score entry",
+      scoreBody:
+        "Personal score entry is not switched on yet. When it is, your round will be one tap away from every screen. Your published scorecard is open now.",
+      courseTitle: "Course guide",
+      courseBody:
+        "The course guide is not ready yet. Confirmed hole details will be added here once the club supplies them.",
+      leaderboardTitle: "Leaderboard",
+      leaderboardBody:
+        "The new leaderboard is not built into this shell yet. The live board and the published results are open now.",
+    },
+  },
 };
 
 export type Dictionary = typeof en;

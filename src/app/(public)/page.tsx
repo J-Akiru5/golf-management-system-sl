@@ -9,7 +9,6 @@ import {
   ProductShowcase,
   ProofStrip,
 } from "@/components/landing";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { LeaderboardTeaser } from "@/components/public/LeaderboardTeaser";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { loadPublicTeamLeaderboard } from "@/lib/data/public-team-leaderboard";
@@ -150,7 +149,6 @@ export default async function HomePage() {
       <AboutSection />
       <DemoCta />
       <LandingFooter versionLabel={APP_VERSION_LABEL} />
-      <PublicBottomBar />
     </main>
   );
 }

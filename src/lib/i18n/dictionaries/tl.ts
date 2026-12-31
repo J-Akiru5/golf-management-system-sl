@@ -882,4 +882,35 @@ export const tl: Dictionary = {
     errorLocale: "Pumili ng wika.",
     backHome: "Bumalik sa TeeLine",
   },
+  // Golfer shell: ang limang tab para sa naka-sign in na players at sa public guests, kasama ang
+  // tapat na placeholder copy para sa mga route na darating pa ang screen.
+  golfer: {
+    nav: {
+      player: "Golfer app",
+      guest: "Pag-navigate sa tournament",
+    },
+    tab: {
+      home: "Home",
+      schedule: "Schedule",
+      course: "Course",
+      score: "Score",
+      leaderboard: "Leaderboard",
+      myGolf: "Ang golf ko",
+      signIn: "Mag-sign in",
+    },
+    placeholder: {
+      scheduleTitle: "Schedule at flights",
+      scheduleBody:
+        "Lalabas dito ang mga tee time, flight at kasabay mong manlalaro. Bukas ngayon ang published pairings at ang card na inilathala ng club.",
+      scoreTitle: "Pagpasok ng score",
+      scoreBody:
+        "Hindi pa bukas ang personal na pagpasok ng score. Kapag bukas na, isang tap lang mula sa kahit anong screen ang round mo. Bukas ngayon ang published scorecard mo.",
+      courseTitle: "Gabay sa course",
+      courseBody:
+        "Hindi pa handa ang gabay sa course. Idadagdag dito ang mga kumpirmadong detalye ng hole kapag ibinigay ng club.",
+      leaderboardTitle: "Leaderboard",
+      leaderboardBody:
+        "Hindi pa kasama sa shell na ito ang bagong leaderboard. Bukas ngayon ang live board at ang mga published na resulta.",
+    },
+  },
 };

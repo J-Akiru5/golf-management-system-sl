@@ -5,7 +5,6 @@ import Link from "next/link";
 import { type ReactNode, useMemo, useState } from "react";
 import { HelpButton } from "@/components/help";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { HeldNotice } from "@/components/public/HeldNotice";
 import { PublicAdvisoryBanner } from "@/components/public/PublicAdvisoryBanner";
 import { PublicTournamentNav } from "@/components/public/PublicTournamentNav";
@@ -97,8 +96,6 @@ export function RosterPage({
       ) : (
         <RosterDirectory players={players} />
       )}
-
-      <PublicBottomBar />
     </main>
   );
 }

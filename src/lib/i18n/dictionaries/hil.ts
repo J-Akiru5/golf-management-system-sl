@@ -887,4 +887,35 @@ export const hil: Dictionary = {
     errorLocale: "Pili sang hambal.",
     backHome: "Balik sa TeeLine",
   },
+  // Golfer shell: ang lima ka tab para sa naka-sign in nga players kag sa public guests, upod ang
+  // matinud-anon nga placeholder copy para sa mga route nga mabaton pa ang screen.
+  golfer: {
+    nav: {
+      player: "Golfer app",
+      guest: "Nabigasyon sang tournament",
+    },
+    tab: {
+      home: "Home",
+      schedule: "Schedule",
+      course: "Course",
+      score: "Score",
+      leaderboard: "Leaderboard",
+      myGolf: "Ang golf ko",
+      signIn: "Mag-sign in",
+    },
+    placeholder: {
+      scheduleTitle: "Schedule kag flights",
+      scheduleBody:
+        "Makita diri ang imo mga tee time, flight kag kaupod nga manughampang. Bukas subong ang published pairings kag ang card nga ginpahayag sang club.",
+      scoreTitle: "Pagsulod sang score",
+      scoreBody:
+        "Wala pa bukas ang personal nga pagsulod sang score. Kon bukas na, isa lang ka tap halin sa bisan ano nga screen ang imo round. Bukas subong ang imo published scorecard.",
+      courseTitle: "Giya sa course",
+      courseBody:
+        "Wala pa handa ang giya sa course. Idugang diri ang mga nakumpirma nga detalye sang hole kon ihatag sang club.",
+      leaderboardTitle: "Leaderboard",
+      leaderboardBody:
+        "Wala pa kaupod sa sini nga shell ang bag-o nga leaderboard. Bukas subong ang live board kag ang mga published nga resulta.",
+    },
+  },
 };

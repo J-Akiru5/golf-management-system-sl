@@ -4,7 +4,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HelpButton } from "@/components/help";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { PairingsView, type PairingsYou } from "@/components/PairingsView";
 import { PlayerOfflineNotice } from "@/components/player/OfflinePortal";
 import { HeldNotice } from "@/components/public/HeldNotice";
@@ -358,8 +357,6 @@ export default async function PublicPairingsPage({
           )}
         </>
       )}
-
-      <PublicBottomBar />
     </main>
   );
 }

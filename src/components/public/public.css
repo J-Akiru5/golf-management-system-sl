@@ -1178,3 +1178,11 @@
   font-weight: 600;
   line-height: 1.35;
 }
+
+/* The guest golfer phone bar is fixed. Pages that do not already reserve .mobile-bar-space keep
+   their last row clear of it; pages that do keep their own spacing. */
+@media screen and (max-width: 1023px) {
+  .tl-public-layout.has-golfer-nav .tl-pub:not(:has(.mobile-bar-space)) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
