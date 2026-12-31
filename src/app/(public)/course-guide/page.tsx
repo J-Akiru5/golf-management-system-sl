@@ -1,32 +1,100 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CourseExplorer } from "@/components/golfer/CourseExplorer";
+import {
+  buildStartHoleInfo,
+  type CourseHoles,
+  EMPTY_START_INFO,
+  type StartHoleInfo,
+  unconfirmedCourseHoles,
+} from "@/lib/course/course-explorer";
+import {
+  readPublicCourseHoles,
+  readPublicPairings,
+  readPublicReleaseState,
+} from "@/lib/data/supabase/public-cache";
 import { getI18n } from "@/lib/i18n/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t("golfer.tab.course") };
+  return { title: t("golfer.course.title") };
+}
+
+function PublicCourseGuideView({
+  kicker,
+  title,
+  courseName,
+  course,
+  startInfo,
+}: {
+  kicker: string;
+  title: string;
+  courseName: string | null;
+  course: CourseHoles;
+  startInfo: StartHoleInfo;
+}) {
+  return (
+    <main className="public mobile-bar-space" data-testid="public-course-page">
+      <header className="public-head tl-pub-page-head">
+        <p className="tl-pub-kicker">{kicker}</p>
+        <h1 className="tl-pub-title">{title}</h1>
+        {courseName && <p className="tl-pub-intro">{courseName}</p>}
+      </header>
+      <CourseExplorer course={course} startInfo={startInfo} />
+    </main>
+  );
 }
 
 /**
- * Public guest course placeholder for T2.2 (Course Explorer). `/course` is the desk's course map,
- * so the guest guide lives at `/course-guide`; the guest shell sits in the public layout.
+ * Public guest Course Explorer. `/course` is the desk's course map, so the guest guide lives at
+ * `/course-guide` inside the public shell and its mounted guest navigation.
+ *
+ * It shows the same verified read-only content as `/my/course` through the anonymous client: the
+ * course name and holes only when `public_course_holes` reports the event's data confirmed and all
+ * 18 holes valid, start holes only from the frozen published pairings, and no private fields. A
+ * missing or failed RPC keeps the labelled illustration state.
  */
 export default async function PublicCourseGuidePage() {
   const { t } = await getI18n();
+  const kicker = t("golfer.tab.course");
+  const title = t("golfer.course.title");
+
+  if (!isSupabaseConfigured()) {
+    return (
+      <PublicCourseGuideView
+        kicker={kicker}
+        title={title}
+        courseName={null}
+        course={unconfirmedCourseHoles()}
+        startInfo={EMPTY_START_INFO}
+      />
+    );
+  }
+
+  const [courseResult, pairingsResult, releaseResult] = await Promise.allSettled([
+    readPublicCourseHoles(null),
+    readPublicPairings(null),
+    readPublicReleaseState(null),
+  ]);
+  const course =
+    courseResult.status === "fulfilled" ? courseResult.value : unconfirmedCourseHoles();
+  const pairingsData = pairingsResult.status === "fulfilled" ? pairingsResult.value : null;
+  const release = releaseResult.status === "fulfilled" ? releaseResult.value : null;
+  const groups = release?.pairings === false ? null : (pairingsData?.published?.groups ?? null);
+
+  const startInfo = buildStartHoleInfo({
+    groups,
+    entryPublished: false,
+    playerStarts: null,
+  });
+
   return (
-    <main className="public mobile-bar-space">
-      <header className="public-head tl-pub-page-head">
-        <p className="tl-pub-kicker">{t("golfer.tab.course")}</p>
-        <h1 className="tl-pub-title">{t("golfer.placeholder.courseTitle")}</h1>
-      </header>
-      <section className="card grid gap-3" role="status">
-        <p className="m-0">{t("golfer.placeholder.courseBody")}</p>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/pairings" className="btn ghost no-underline">
-            {t("player.app.openPairings")}
-          </Link>
-        </div>
-      </section>
-    </main>
+    <PublicCourseGuideView
+      kicker={kicker}
+      title={title}
+      courseName={course.status === "confirmed" ? course.courseName : null}
+      course={course}
+      startInfo={startInfo}
+    />
   );
 }

@@ -808,6 +808,9 @@ with expected (migration, objects) as (
         'index public.player_scorecards_round_status',
         'policy public.player_scorecards.player_scorecards_own_read',
         'policy public.player_scorecards.player_scorecards_staff_read'
+    ]::text[]),
+    ('20261231000100_public_course_holes', array[
+        'function public.public_course_holes(uuid)'
     ]::text[])
 ),
 counted as (

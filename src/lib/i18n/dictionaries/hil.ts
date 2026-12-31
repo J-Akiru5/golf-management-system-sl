@@ -167,7 +167,7 @@ export const hil: Dictionary = {
       linked: "Naka-link ang sini nga record sa imo account.",
     },
     course: {
-      title: "Mapa sang course",
+      title: "Course Explorer",
       subtitle: "Santa Barbara Golf Course",
       placeholder:
         "Ilustrasyon lang. Ginakumpirmar pa sang club ang numbering kag lokasyon sang mga hole, gani indi ini ginagamit sa pagplay.",
@@ -952,6 +952,34 @@ export const hil: Dictionary = {
       leaderboard: "Leaderboard",
       myGolf: "Ang golf ko",
       signIn: "Mag-sign in",
+    },
+    // Course Explorer: verified nga hole data lang. Ang tagsa ka numero halin sa nakumpirma nga
+    // course rows; ang yardage kag mapa tahas nga empty state.
+    course: {
+      title: "Course Explorer",
+      verifiedNote: "Ang par kag stroke index halin sa nakumpirma nga course data sang club.",
+      holeList: "Lista sang hole",
+      tableCaption: "Tanan nga 18 hole upod ang par kag stroke index",
+      colHole: "Hole",
+      colPar: "Par",
+      colSi: "SI",
+      out: "OUT",
+      in: "IN",
+      total: "Total",
+      yardagesNote: "Wala pa available nga mga yardage.",
+      holeDetail: "Detalye sang hole",
+      parLabel: "Par",
+      strokeIndexLabel: "Stroke index",
+      startingHole: "Starting hole",
+      yourStart: "Diri magasugod ang imo grupo",
+      day: "Adlaw {day}",
+      publishedStartsOne: "May 1 ka naka-publish nga grupo nga nagasugod diri",
+      publishedStartsMany: "May {count} ka naka-publish nga grupo nga nagasugod diri",
+      noStartHere: "Wala sing naka-publish nga grupo nga nagasugod sa hole nga ini.",
+      startsNotPublished: "Wala pa naka-publish ang mga starting hole.",
+      startHoleMarker: "Starting hole",
+      mapHeading: "Mapa sang course",
+      mapNotPublished: "Wala pa naka-publish ang mapa sang course.",
     },
     placeholder: {
       scheduleTitle: "Schedule kag flights",

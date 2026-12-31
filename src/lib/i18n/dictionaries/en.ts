@@ -167,7 +167,7 @@ export const en = {
       linked: "This record is linked to your account.",
     },
     course: {
-      title: "Course map",
+      title: "Course Explorer",
       subtitle: "Santa Barbara Golf Course",
       placeholder:
         "Illustration only. The club is still confirming the hole numbering and positions, so this map is not used for play.",
@@ -934,6 +934,34 @@ export const en = {
       leaderboard: "Leaderboard",
       myGolf: "My Golf",
       signIn: "Sign in",
+    },
+    // Course Explorer: verified hole data only. Every number comes from the confirmed course
+    // rows; yardages and the map stay explicit empty states.
+    course: {
+      title: "Course Explorer",
+      verifiedNote: "Par and stroke index come from the club's verified course data.",
+      holeList: "Hole list",
+      tableCaption: "All 18 holes with par and stroke index",
+      colHole: "Hole",
+      colPar: "Par",
+      colSi: "SI",
+      out: "OUT",
+      in: "IN",
+      total: "Total",
+      yardagesNote: "Yardages are not available yet.",
+      holeDetail: "Hole detail",
+      parLabel: "Par",
+      strokeIndexLabel: "Stroke index",
+      startingHole: "Starting hole",
+      yourStart: "Your group starts here",
+      day: "Day {day}",
+      publishedStartsOne: "1 published group starts here",
+      publishedStartsMany: "{count} published groups start here",
+      noStartHere: "No published group starts on this hole.",
+      startsNotPublished: "Start holes are not published yet.",
+      startHoleMarker: "Starting hole",
+      mapHeading: "Course map",
+      mapNotPublished: "Course map not published yet.",
     },
     placeholder: {
       scheduleTitle: "Schedule & flights",
