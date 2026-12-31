@@ -110,7 +110,9 @@ Schedule & Flights (`8cd3d0b2`); personal scorecard at `/my/score` (`4e71d36a`, 
 (`9ab07cd9`, 3,580 tests, `check:ui` 315 passed). The player scorecards migration stays local until
 the live project resumes. The owner approved the read-only holes RPC for Course Explorer v1, which
 shows verified hole data only (no yardages, no GPS). Next dispatches: T1.3 Leaderboard, T1.4 My
-Golf, T2.2 Course Explorer.
+Golf, T2.2 Course Explorer, and T3.1 Expo scaffold in `apps/mobile` (owner wants the mobile scaffold
+in parallel with the remaining web screens; an installable APK needs Expo/EAS or Android SDK
+credentials). Batch 1 is promoted to `staging` through PR #373 for preview testing.
 
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
