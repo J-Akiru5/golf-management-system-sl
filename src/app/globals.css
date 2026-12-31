@@ -10447,3 +10447,272 @@ html[data-textsize="large"] {
     transition: none;
   }
 }
+
+/* ---- merged from origin/develop ---- */
+
+/* ---------- Golfer Home (My Tournament) ----------
+   The signed-in Home in the golfer shell: event hero, greeting, tee-off card, flight partners and
+   quick tiles. All colour comes from the globals tokens, so light and dark themes both stay AA. */
+.golfer-home {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.golfer-home-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .golfer-home-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+}
+
+.golfer-home-col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.golfer-home-greeting {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-event {
+  gap: 10px;
+  /* Darker than the shared hero card so the 11px gold-on-forest labels stay AA on every stop. */
+  background: linear-gradient(150deg, #073d2e 0%, #093f30 55%, #0c4a38 100%);
+}
+
+.golfer-home-event-name {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-size: clamp(28px, 4.5vw, 36px);
+  line-height: 1.08;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-event-meta {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-forest);
+}
+
+.golfer-home-event-meta p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.golfer-home-event-meta svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--gold-on-forest);
+}
+
+.golfer-teeoff {
+  gap: 12px;
+  /* Same darker forest as the event hero: gold-on-forest labels pass AA at their 11px size. */
+  background: linear-gradient(150deg, #073d2e 0%, #093f30 55%, #0c4a38 100%);
+}
+
+.golfer-teeoff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.golfer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--f-sans);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.golfer-badge svg {
+  flex: none;
+}
+
+.golfer-badge-ok {
+  border-color: var(--gold-on-forest);
+  background: var(--gold-on-forest);
+  color: #171c19;
+}
+
+.golfer-badge-warn {
+  border-color: rgba(247, 245, 238, 0.42);
+  background: rgba(247, 245, 238, 0.12);
+  color: var(--on-forest);
+}
+
+.golfer-badge-bad {
+  border-color: var(--on-forest);
+  background: var(--on-forest);
+  color: #202522;
+}
+
+.golfer-home-time {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 58px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-time-empty {
+  font-family: var(--f-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.golfer-teeoff-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(238, 240, 234, 0.2);
+  border-radius: 12px;
+  background: rgba(238, 240, 234, 0.2);
+}
+
+.golfer-teeoff-facts > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: rgba(4, 34, 26, 0.55);
+}
+
+.golfer-teeoff-facts dd {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.golfer-teeoff-facts dd[data-empty="true"] {
+  color: var(--on-forest-muted);
+  font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .golfer-teeoff-facts {
+    grid-template-columns: 1fr;
+  }
+  .golfer-home-time {
+    font-size: 52px;
+  }
+}
+
+.golfer-home-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.golfer-home-section-title {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.golfer-home-empty {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+}
+
+.golfer-home-partner-list {
+  gap: 10px;
+}
+
+.golfer-home-partner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.golfer-home-partner-meta {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.golfer-home-partner-name {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-partner-role {
+  margin: 0;
+}
+
+.golfer-home-partner-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.golfer-home-quick-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
