@@ -1,4 +1,4 @@
-# Golfer app sprint — 15 January 2027
+﻿# Golfer app sprint — 15 January 2027
 
 Autonomous delivery board for the golfer app (plan engraved in `docs/spec/IGCC_Tournament_Desk.md`,
 "Golfer app and UX refresh"). Last updated: 31 December 2026 (batch 1 merged: Home, Schedule,
@@ -35,7 +35,7 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | done (`4e71d36a`, 3,545 tests; check:ui 315/0) |
 | T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | done (`9ab07cd9`, 3,580 tests; check:ui 315/0) |
 | T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | dispatched 31 Dec (read RPC approved; verified-data-only gate) |
-| T3.x | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app reusing core + tokens; TestFlight + Android internal | T0.3, T0.4 | queued |
+| T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; no APK yet | T0.3, T0.4 | dispatched 31 Dec |
 
 ## Rules for every task
 
@@ -79,6 +79,13 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 - **Known scorecard gap (T2.1b).** The portal does not yet expose an active round id in every state;
   first-time card entry can show "This round is not open for card entry yet." Follow-up after T1.3/
   T1.4 unless the builder already covers it.
+- **Staging (31 Dec).** PR #373 merged: `staging` is at `d6558910` (batch 1 plus the staging-branch UI check fixes) for preview testing.
+- **Parallel builders (31 Dec).** Dispatched T1.3 Leaderboard (`feat/golfer-leaderboard`), T1.4 My
+  Golf (`feat/golfer-profile`), T2.2 Course Explorer (`feat/golfer-course`, holes read RPC approved)
+  and T3.1 Expo scaffold (`feat/golfer-mobile`). Each runs focused typecheck/lint/tests in its own
+  worktree; the orchestrator runs full `pnpm check` and `pnpm check:ui` serially before merging.
+  An installable Android APK still needs Expo/EAS or Android SDK credentials; the scaffold is the
+  first step, and the owner asked for the scaffold to be merged after review.
 
 ## Owner gates pending
 
