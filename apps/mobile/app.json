@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "TeeLine",
+    "slug": "teeline",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "teeline",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#073D2E",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.syntaxurelabs.teeline"
+    },
+    "android": {
+      "package": "dev.syntaxurelabs.teeline",
+      "adaptiveIcon": {
+        "backgroundColor": "#073D2E",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#073D2E",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 180
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
