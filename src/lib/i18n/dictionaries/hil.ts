@@ -1,4 +1,4 @@
-import type { Dictionary } from "./en";
+﻿import type { Dictionary } from "./en";
 
 /**
  * Hiligaynon (Ilonggo). Golf terms stay in English on purpose (flight, tee, handicap, hole,
@@ -1277,5 +1277,6 @@ export const hil: Dictionary = {
       settingsTitle: "Profile kag settings",
       settingsBody: "Mga contact detail, privacy sang photo, lenguahe kag account.",
       nameFallback: "Manughampang",
+    },
   },
 };
