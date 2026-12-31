@@ -798,6 +798,16 @@ with expected (migration, objects) as (
         'policy public.github_user_map.github_user_map_delete',
         'policy public.github_user_map.github_user_map_edit',
         'policy public.github_user_map.github_user_map_read'
+    ]::text[]),
+    ('20261231000000_player_scorecards', array[
+        'table public.player_scorecards',
+        'function public.decide_player_scorecard(uuid, text, text, uuid)',
+        'function public.player_own_scorecards()',
+        'function public.player_submit_scorecard(uuid, text, jsonb, smallint)',
+        'index public.player_scorecards_player',
+        'index public.player_scorecards_round_status',
+        'policy public.player_scorecards.player_scorecards_own_read',
+        'policy public.player_scorecards.player_scorecards_staff_read'
     ]::text[])
 ),
 counted as (

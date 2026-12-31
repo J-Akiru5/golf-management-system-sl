@@ -89,6 +89,21 @@ new routes `/my/schedule`, `/my/leaderboard`, `/my/score`, `/my/course` existing
 guests, en/tl/hil copy, 3,412 tests and 315 browser checks pass. T1.1 Home and T1.2 Schedule are in
 progress in their worktrees.
 
+**Local database (31 Dec 2026).** Docker Desktop started and the local Supabase stack runs on
+Postgres 17 (127.0.0.1:54322, API 54321, Studio 54323) with the repository migrations applied and
+seeded. The deployed project host (`egfwfyznbndunqfqzxjx.supabase.co`, also the Vercel production
+env value) is NXDOMAIN, so the local stack is a schema replica plus seed for now;
+`scripts/local-db.mjs replicate --url <remote>` will copy the deployed rows into it once that
+project resumes. See `docs/LOCAL_DATABASE.md`.
+
+**Player scorecards backend merged (`a78a85d7`, commit `202e0cca`).** Migration
+`20261231000000_player_scorecards.sql`: `player_scorecards` table with state check and FKs, RLS
+(own read + staff read, no write policies), three security-definer RPCs (`player_submit_scorecard`,
+`player_own_scorecards`, `decide_player_scorecard`) with idempotent capture keys, supersession,
+revision cap, audit rows and the rule that acceptance only links an approved desk card. Applied and
+fixture-tested on the local Supabase stack; 18 migration guard tests; full suite 3,466 tests pass.
+Owner applies it to the real project when it resumes.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
