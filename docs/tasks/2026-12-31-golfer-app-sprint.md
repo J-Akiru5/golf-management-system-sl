@@ -24,9 +24,9 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | --- | --- | --- | --- | --- | --- |
 | T0.1 | `docs/golfer-app-ssot` | `.worktrees/teeo-accommodate` | SSOT, sprint board | — | done |
 | T0.3 | `feat/golfer-tokens` | `.worktrees/golfer-tokens` | `packages/tokens` from official tokens; contrast tests; no app CSS change | T0.1 | done (`bc83a41d`) |
-| T0.4 | `feat/golfer-shell` | `.worktrees/golfer-shell` | Golfer/public bottom-tab shell (Home, Schedule, Course, Leaderboard, My Golf, context Score), guest public version, reusing `(player)` + public shells | T0.1 | queued |
-| T1.1 | `feat/golfer-home` | `.worktrees/golfer-home` | Home: tee-off card, flight partners, quick tiles (signed-in + guest event home) | T0.4 | queued |
-| T1.2 | `feat/golfer-schedule` | `.worktrees/golfer-schedule` | Schedule & Flights: My Flight / Tournament Draw, `.ics`, directions, Teeo handoff | T0.4 | queued |
+| T0.4 | `feat/golfer-shell` | `.worktrees/golfer-shell` | Golfer/public bottom-tab shell (Home, Schedule, Course, Leaderboard, My Golf, context Score), guest public version, reusing `(player)` + public shells | T0.1 | done (`b798ea4b`) |
+| T1.1 | `feat/golfer-home` | `.worktrees/golfer-home` | Home: tee-off card, flight partners, quick tiles (signed-in `/my` + public guest event home) | T0.4 | in progress |
+| T1.2 | `feat/golfer-schedule` | `.worktrees/golfer-schedule` | Schedule & Flights: My Flight / Tournament Draw, `.ics`, directions, Teeo handoff | T0.4 | in progress |
 | T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | queued |
 | T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | queued |
 | T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
@@ -53,6 +53,18 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 3. Start the next queued task whose dependencies are met in its dedicated worktree (fresh from
    `origin/develop`), dispatch a builder subagent with the scope above.
 4. Stop on owner gates; report blockers on the board.
+
+## Notes and decisions
+
+- **Locales.** The app-wide i18n currently defines en, tl, hil only; Cebuano exists in Teeo's chat
+  copy. The SSOT target is four locales. Decision pending: add a full Cebuano app dictionary or scope
+  the app to three locales and four for Teeo. The shell keys were added to en, tl, hil.
+- **Guest Home route.** The guest Home tab currently points at `/` (the product landing page). T1.1
+  must keep that landing page intact and put the guest event home on its own public route.
+- **Legacy nav exports** (`PlayerBottomBar`, `PublicBottomBar`, `PlayerDesktopNav`) stay in
+  `MobileTabBar.tsx` until other tasks are clear; remove them in the cleanup task.
+- **Active round** is day-level (no live round state in the schema): Score replaces Course for the
+  whole playing day when the entry is published, status ok, today is a playing day and a start exists.
 
 ## Owner gates pending
 

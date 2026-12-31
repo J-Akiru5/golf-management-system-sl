@@ -83,7 +83,11 @@ owner approval. Course Explorer diagnosis merged (`docs/tasks/2026-12-31-course-
 `holes` holds only par and stroke index, no yardages; `tee_holes` absent at the 21 Nov probe and
 unused; reference maps unverified; needs an owner-approved read RPC for holes before v1 can show
 anything. The live Supabase host named in the primary checkout's `.env.local` did not resolve on
-31 Dec, so the diagnosis relies on the 21 Nov probe. Golfer shell is in progress in its worktree.
+31 Dec, so the diagnosis relies on the 21 Nov probe. Golfer shell merged (`b798ea4b`): five-tab
+bottom bar for signed-in players and public guests, context-aware Score tab (day-level active round),
+new routes `/my/schedule`, `/my/leaderboard`, `/my/score`, `/my/course` existing, `/course-guide` for
+guests, en/tl/hil copy, 3,412 tests and 315 browser checks pass. T1.1 Home and T1.2 Schedule are in
+progress in their worktrees.
 
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
