@@ -1,0 +1,25 @@
+-- TeeLine tournament presets, as a paste-ready script for the Supabase SQL editor.
+-- Generated from supabase/migrations/20261123000400_tournament_presets.sql (verbatim, below).
+-- The header is the only part written by hand; the script after it must match the migration.
+--
+-- What it does (additive: no existing table, column or row is changed):
+--   1. public.tournament_presets holds a saved standard: tees with their colour and card numbers,
+--      categories and age bands, classes, the handicap allowance, the highest index allowed, the
+--      playing-handicap cap, group sizes, the start format, each playing day's session starts and
+--      the gaps between starts. Members read the list; only an owner or organizer writes it.
+--   2. save_tournament_preset checks the rules with preset_settings_problem before writing a row.
+--      The desk builds the same shape (src/lib/data/presets.ts), so a preset the screen accepts is
+--      one this function accepts.
+--   3. apply_tournament_preset writes the event's tees, handicap rules and start settings through
+--      save_event_setup, the guarded path the Settings screen uses, then replaces its categories
+--      and classes with the preset's. An event that already has entries or a draw is refused before
+--      anything is written. The preset itself is never changed.
+--   4. seed_preset_from_tournament saves an existing event's own rules as a preset. Nothing is typed
+--      in by hand: run it once on the 24th Bamboo Tee to get the first preset.
+--
+-- Run it once on a project. It is wrapped in one transaction, so a failure changes nothing.
+-- The desk works before you run it: the preset controls say they are available after the next
+-- database update, and every other setting on the screen keeps working.
+
+begin;
+

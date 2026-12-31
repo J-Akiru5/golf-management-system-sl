@@ -1,0 +1,5 @@
+
+commit;
+
+-- After it runs, seed the first preset from the live event (section 9 above has the call and the
+-- read-only checks), then open Settings, Basics, "Start from a preset" and preview it.
