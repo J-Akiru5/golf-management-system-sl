@@ -30,7 +30,9 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | queued |
 | T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | queued |
 | T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
-| T2.1 | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Personal scorecard entry (offline queue, partner scores, submit to desk) | T2.0 + owner migration gate | blocked on owner approval of `20261231000000_player_scorecards.sql` |
+| T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | in progress (approved 31 Dec) |
+| T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | in progress |
+| T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | in progress |
 | T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | research done (`127e6c9a`); blocked on owner read RPC + verified hole data |
 | T3.x | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app reusing core + tokens; TestFlight + Android internal | T0.3, T0.4 | queued |
 
@@ -56,20 +58,27 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 
 ## Notes and decisions
 
-- **Locales.** The app-wide i18n currently defines en, tl, hil only; Cebuano exists in Teeo's chat
-  copy. The SSOT target is four locales. Decision pending: add a full Cebuano app dictionary or scope
-  the app to three locales and four for Teeo. The shell keys were added to en, tl, hil.
+- **Locales (owner, 31 Dec).** Keep the current app locales: en, tl, hil. Teeo keeps its fourth
+  (ceb). No full Cebuano app dictionary now.
+- **Store (owner, 31 Dec).** Default accepted: Android internal track and iOS TestFlight first.
 - **Guest Home route.** The guest Home tab currently points at `/` (the product landing page). T1.1
   must keep that landing page intact and put the guest event home on its own public route.
 - **Legacy nav exports** (`PlayerBottomBar`, `PublicBottomBar`, `PlayerDesktopNav`) stay in
   `MobileTabBar.tsx` until other tasks are clear; remove them in the cleanup task.
 - **Active round** is day-level (no live round state in the schema): Score replaces Course for the
   whole playing day when the entry is published, status ok, today is a playing day and a start exists.
+- **Local database.** Docker Desktop started 31 Dec and `supabase start` runs the local stack
+  (Postgres 17, API, Studio) from the migrations; live Supabase host (`egfwfyznbndunqfqzxjx`) was
+  NXDOMAIN on 31 Dec. Local data is the migration+seed baseline until the project resumes and can be
+  dumped into it.
 
 ## Owner gates pending
 
-- Approval of the additive migration `20261231000000_player_scorecards.sql` (player-submitted card intake: `player_scorecards` table + `player_submit_scorecard` / `player_own_scorecards` / `decide_player_scorecard` RPCs; design in `docs/tasks/2026-12-31-player-card-intake.md`). T2.1 is blocked on this approval.
-- A read RPC for `holes` (players and guests cannot read the table directly under RLS) and owner
-  confirmation of the verified par/stroke-index data for Course Explorer (T2.2). Design in
-  `docs/tasks/2026-12-31-course-explorer.md`. No yardages, map or GPS until verified data exists.
-- App store choice (default Android internal + iOS TestFlight first).
+- **Approved 31 Dec:** additive migration `20261231000000_player_scorecards.sql` (player-submitted
+  card intake: `player_scorecards` table + `player_submit_scorecard` / `player_own_scorecards` /
+  `decide_player_scorecard` RPCs; design in `docs/tasks/2026-12-31-player-card-intake.md`). Applied
+  locally once the local stack is up; the owner applies it to the real project when it resumes.
+- **Explained 31 Dec, awaiting yes:** a read-only RPC exposing the 18 golf holes (number, par, stroke
+  index) from `holes` to players/guests, because RLS blocks direct reads; Course Explorer v1 only
+  shows verified hole data and no yardages or GPS.
+- App store choice: default accepted (Android internal + iOS TestFlight).

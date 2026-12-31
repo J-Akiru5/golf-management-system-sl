@@ -368,7 +368,9 @@ Rules:
   for UI titles. The TeeLine wordmark is outlined artwork from `public/brand/*.svg`, never retyped.
   Logo clear space is at least the flag height; minimum widths 120 px stacked, 90 px horizontal,
   24 px symbol; reverse lockup on forest or charcoal; no stretch, recolour, outline, shadow or busy
-  background. WCAG 2.2 AA on every text pair, 44 px targets, locales en, tl, hil, ceb.
+  background. WCAG 2.2 AA on every text pair, 44 px targets. App locales are en, tl, hil; Teeo also
+  carries ceb. The owner chose to keep the current app locales rather than add a full Cebuano
+  dictionary (31 December 2026).
 - **Scorecard.** A player's scorecard entry is personal and labelled not official. The desk accepts
   a player-submitted card into its review queue as a source; a desk user confirms or rejects it and
   the desk-confirmed card stays authoritative. Offline entries queue and sync idempotently; a
