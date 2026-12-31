@@ -64,7 +64,7 @@ export function golferTabs({
     return [
       {
         id: "home",
-        href: "/",
+        href: "/event",
         labelKey: "golfer.tab.home",
         icon: "home",
         testId: "public-bar-home",
