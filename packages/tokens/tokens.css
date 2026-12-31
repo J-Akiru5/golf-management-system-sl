@@ -1,0 +1,46 @@
+/* TeeLine Golf brand tokens. Generated from src/index.ts (`tokensCss()`); index.test.ts fails if
+   this file differs. Values follow Brand Guidelines v1.0 (November 2026). */
+:root {
+  --forest: #073d2e;
+  --gold: #b89550;
+  --gold-on-forest: #d7b568;
+  --gold-ink: #755719;
+  --surface: #f7f5ee;
+  --on-forest-quiet: #8db39b;
+  --ink: #202522;
+  --ink-muted: #626b64;
+  --gold-soft: #f2e9d4;
+
+  --font-display: "Bebas Neue", "Oswald", Impact, sans-serif;
+  --font-event: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-title: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-card: 18px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --touch-target: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #171c19;
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface: #171c19;
+}
