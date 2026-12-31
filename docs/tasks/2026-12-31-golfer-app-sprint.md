@@ -1,8 +1,8 @@
 ﻿# Golfer app sprint — 15 January 2027
 
 Autonomous delivery board for the golfer app (plan engraved in `docs/spec/IGCC_Tournament_Desk.md`,
-"Golfer app and UX refresh"). Last updated: 31 December 2026 (batch 1 merged: Home, Schedule,
-Scorecard, Desk queue).
+"Golfer app and UX refresh"). Last updated: 31 December 2026 (all six web screens and the Expo
+scaffold merged; batch 2 ready for staging).
 
 **Deadline:** live and usable before **15 January 2027**.
 **Authority:** `docs/spec/IGCC_Tournament_Desk.md`, plus `docs/brand/README.md` and the brand
@@ -28,14 +28,14 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T0.4 | `feat/golfer-shell` | `.worktrees/golfer-shell` | Golfer/public bottom-tab shell (Home, Schedule, Course, Leaderboard, My Golf, context Score), guest public version, reusing `(player)` + public shells | T0.1 | done (`b798ea4b`) |
 | T1.1 | `feat/golfer-home` | `.worktrees/golfer-home` | Home: tee-off card, flight partners, quick tiles (signed-in `/my` + public guest event home) | T0.4 | done (`f1947cab`, check:ui 315/0) |
 | T1.2 | `feat/golfer-schedule` | `.worktrees/golfer-schedule` | Schedule & Flights: My Flight / Tournament Draw, `.ics`, directions, Teeo handoff | T0.4 | done (`8cd3d0b2`, 3,514 tests; check:ui 315/0) |
-| T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | dispatched 31 Dec |
-| T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | dispatched 31 Dec |
+| T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | done (`cc3d5b52`, 3,615 tests; check:ui 315/0) |
+| T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | done (`c2695487`, 3,596 tests; check:ui 315/0) |
 | T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
 | T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | done (`202e0cca`, merged `a78a85d7`) |
 | T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | done (`4e71d36a`, 3,545 tests; check:ui 315/0) |
 | T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | done (`9ab07cd9`, 3,580 tests; check:ui 315/0) |
-| T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | dispatched 31 Dec (read RPC approved; verified-data-only gate) |
-| T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; no APK yet | T0.3, T0.4 | dispatched 31 Dec |
+| T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | done (`ad01c18b`, 3,653 tests; check:ui 315/0; local migration apply pending) |
+| T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; no APK yet | T0.3, T0.4 | done (`2b9919de`, 3,653 tests; check:ui 315/0; mobile typecheck pass) |
 
 ## Rules for every task
 
@@ -86,6 +86,20 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   worktree; the orchestrator runs full `pnpm check` and `pnpm check:ui` serially before merging.
   An installable Android APK still needs Expo/EAS or Android SDK credentials; the scaffold is the
   first step, and the owner asked for the scaffold to be merged after review.
+- **Batch 2 merged 31 Dec.** My Golf `c2695487`, Leaderboard `cc3d5b52`, Course Explorer `ad01c18b`
+  (equivalent tree to branch commit `5508c182`, rebuilt on C: after S: git writes stalled), Expo
+  scaffold `2b9919de`. Full gates passed: 319 files / 3,653 tests, build, 315 browser checks, 0
+  console errors. Course Explorer ships migration `20261231000100_public_course_holes.sql`; local
+  apply and fixture test are pending because the local Docker DB volume is unhealthy.
+- **Storage incident (31 Dec).** `S:` (ReFS) stalled on FlushFileBuffers under heavy writes several
+  times; repeated reboots cleared it temporarily. Old worktrees were removed after remote backup
+  (41 removed, 8 `backup/wt-*-2026-12-31` branches pushed; S: free 3.5 GB -> 22.5 GB). Final gates
+  and the Course/mobile merge were run from a clone on `C:` (`C:\Dev\opencode-wt\ops-repo`) because
+  `S:` git writes stalled. Treat `S:` as unreliable for builds; prefer `C:` for heavy checks.
+- **Local Docker (31 Dec).** Docker Desktop data lives on `S:`; the Supabase DB volume went
+  unhealthy after unclean shutdowns. `supabase stop --no-backup` / `docker rm` hung; the stack
+  needs a clean Docker restart and volume reset before `supabase start` will apply migration 101
+  and the holes RPC can be fixture-tested locally.
 
 ## Owner gates pending
 
@@ -98,3 +112,12 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   hole data and no yardages or GPS. Build ships it as an additive migration (local apply; owner
   applies to the real project when it resumes).
 - App store choice: default accepted (Android internal + iOS TestFlight).
+- **Needed for a testable APK (owner):** confirm app name `TeeLine`, slug `teeline`, and package /
+  bundle id `dev.syntaxurelabs.teeline`; log in to Expo/EAS (`npx eas-cli login`), run
+  `npx eas-cli init` in `apps/mobile` to write the EAS project id; provide Play Console service
+  account (Android internal track) and Apple Developer/App Store Connect credentials (TestFlight).
+  Then `npx eas-cli build --platform android --profile preview` produces an internal APK (see
+  `apps/mobile/README.md`). No credentials are in the repo; no APK exists yet.
+- **Follow-ups after staging:** scorecard active-round id gap (first-time submission may say "not
+  open for card entry yet"); local apply/fixture test for both new migrations; wire Expo screens to
+  live data (`packages/core`, auth); remove legacy nav exports; promote batch 2 to staging.

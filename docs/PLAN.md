@@ -114,6 +114,20 @@ Golf, T2.2 Course Explorer, and T3.1 Expo scaffold in `apps/mobile` (owner wants
 in parallel with the remaining web screens; an installable APK needs Expo/EAS or Android SDK
 credentials). Batch 1 is promoted to `staging` through PR #373 for preview testing.
 
+**Golfer screens batch 2 and Expo scaffold merged (31 Dec 2026).** All six golfer web screens are
+now on `develop`: My Golf (`c2695487`), Leaderboard (`cc3d5b52`), Course Explorer (`ad01c18b`,
+equivalent tree to branch commit `5508c182`), and the Expo app scaffold in `apps/mobile`
+(`2b9919de`, `@teeline/mobile` with tokens, tab shell, EAS profiles and README). Full gates: 319
+test files / 3,653 tests, production build, 315 browser checks with 0 console errors; mobile
+typecheck passed. Course Explorer v1 adds migration `20261231000100_public_course_holes.sql` (owner
+approved, read-only holes RPC gated on `course_data_confirmed` and 18 complete holes; par and
+stroke index only, no yardages, GPS or map guessing). Local apply and fixture test are pending
+because the local Docker DB volume was unhealthy after the storage stalls. No APK exists yet: the
+scaffold needs the owner's Expo/EAS login, package-id confirmation (`dev.syntaxurelabs.teeline`)
+and store credentials; steps are in `apps/mobile/README.md`. Old `teeline-*` worktrees were removed
+after pushing 8 backup branches to `origin`; `S:` free space rose to ~22.5 GB. Batch 2 is ready
+for a staging promotion PR.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
