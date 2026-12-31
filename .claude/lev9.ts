@@ -1,0 +1,10 @@
+import { createClient } from "@supabase/supabase-js";
+process.loadEnvFile(".env.local");
+const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const R3 = "7d74d5ac-9595-4fe0-9785-c59ec99e79b8";
+const { data: pub } = await db.from("round_publications").select("*").eq("round_id", R3).order("version", { ascending: false }).limit(1).single();
+const s = pub!.snapshot as Record<string, any>;
+console.log({ ...pub, snapshot: undefined }); console.log(Object.keys(s));
+const { cards, ...rest } = s; console.log(JSON.stringify(rest).slice(0, 700));
+const c = cards.find((x: any) => x.playerName.includes("LEVISTE")); console.log(JSON.stringify(c).slice(0, 900));
+const { data: h } = await db.from("holes").select("hole_number,par,stroke_index,course_id").order("hole_number").limit(40); console.log(h?.length, h?.slice(0,3));

@@ -41,8 +41,8 @@ export async function readPairingsVersion(): Promise<PairingsVersion> {
   };
 }
 
-/** Shared caching absorbs the polling: about one database read per 10 seconds per edge. */
-export const PAIRINGS_VERSION_CACHE = "public, s-maxage=10, stale-while-revalidate=20";
+/** Shared caching absorbs the polling: about one database read per 30 seconds per edge. */
+export const PAIRINGS_VERSION_CACHE = "public, s-maxage=30, stale-while-revalidate=60";
 export const PAIRINGS_VERSION_NO_STORE = "no-store";
 
 /** A weak ETag is enough: two responses with the same signature are interchangeable. */

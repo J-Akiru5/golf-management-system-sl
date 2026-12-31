@@ -77,9 +77,10 @@ describe("handicap", () => {
     expect(playingHandicap(14.2, tee, 1)).toBe(14);
   });
 
-  it("applies the allowance before rounding", () => {
+  it("rounds the course handicap before applying the allowance, as the card does", () => {
     const tee = tees[0] as Tee;
-    expect(playingHandicap(20, tee, 0.95)).toBe(Math.round(rawCourseHandicap(20, tee) * 0.95));
+    const course = Math.round(rawCourseHandicap(20, tee));
+    expect(playingHandicap(20, tee, 0.95)).toBe(Math.round(course * 0.95));
   });
 
   it("handles plus handicaps", () => {

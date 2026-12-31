@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>24th Bamboo Tee — top 10</title>
+<!-- board d1 v42 2026-11-15T10:00:19.444164+00:00 | d2 v54 2026-11-15T10:19:11.321869+00:00 | d3 v99 2026-11-15T10:41:42.780137+00:00 | d4 v110 2026-11-15T10:39:45.636907+00:00 -->
+<style>
+  @page { margin: 12mm 10mm 16mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #111; font-size: 9pt; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 6mm; border-bottom: 2pt solid #111; padding-bottom: 3mm; margin-bottom: 4mm; }
+  header img { height: 16mm; }
+  h1 { margin: 0; font-size: 15pt; letter-spacing: .02em; }
+  .sub { margin-top: 1mm; font-size: 8.5pt; color: #333; }
+  .meta { text-align: right; font-size: 8pt; line-height: 1.5; }
+  .meta b { display: block; font-size: 9pt; }
+  section { break-inside: avoid; page-break-inside: avoid; margin-bottom: 6mm; }
+  section.page { break-before: page; page-break-before: always; }
+  h2 { margin: 0 0 2mm; font-size: 12pt; letter-spacing: .06em; text-transform: uppercase; }
+  h2 span { display: block; margin-top: 1mm; font-size: 7.5pt; font-weight: 600; letter-spacing: 0; text-transform: none; color: #444; }
+  table.grid { width: 100%; border-collapse: collapse; }
+  table.grid th, table.grid td { border-bottom: .6pt solid #bbb; padding: 1.6mm 1.8mm; text-align: left; font-size: 8.5pt; }
+  table.grid th { background: #e8e8e8; border-top: 1pt solid #111; border-bottom: 1pt solid #111; font-size: 7.5pt; letter-spacing: .06em; text-transform: uppercase; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.grid td.num, table.grid th.num { text-align: right; }
+  table.grid td.rank { font-weight: 800; }
+  table.grid td.total { font-weight: 800; }
+  tbody tr:nth-child(even) td { background: #f6f6f6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .note { margin: 3mm 0 0; font-size: 7.5pt; color: #444; }
+  .sign { display: flex; gap: 12mm; margin-top: 8mm; }
+  .sign div { flex: 1; }
+  .sign span { font-size: 7.5pt; letter-spacing: .06em; text-transform: uppercase; }
+  .sign i { display: block; margin-top: 9mm; border-top: .8pt solid #111; }
+  .pageFoot { position: fixed; bottom: 4mm; left: 0; right: 0; font-size: 6.5pt; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div>
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAuMCAwLjAgNjYyLjkgMTc3LjgiIHJvbGU9ImltZyIgYXJpYS1sYWJlbGxlZGJ5PSJ0aXRsZSI+DQogIDx0aXRsZSBpZD0idGl0bGUiPlRlZUxpbmUgR29sZjwvdGl0bGU+DQogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xOC4wOCAtMjM3LjA1KSI+DQogICAgPHBhdGggZmlsbD0iIzA3M0QyRSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNzguMDAgMzAwLjAwTDc4LjAwIDI1MS4wMEw0OC42MCAyNTEuMDBMMTkuMjAgMjUxLjAwTDE4LjQ5IDI0NC45MUMxOC4wOCAyNDEuNDAgMTguMTggMjM4LjQyIDE4LjcyIDIzNy44OEMxOS4zMCAyMzcuMzAgNDUuMzEgMjM3LjA1IDg1LjU4IDIzNy4yMkwxNTEuNTAgMjM3LjUwTDE1MS44MCAyNDQuMjRMMTUyLjA5IDI1MC45N0wxMjIuMzAgMjUxLjI0TDkyLjUwIDI1MS41MEw5Mi4yNCAzMDAuMjVMOTEuOTggMzQ5LjAwTDg0Ljk5IDM0OS4wMEw3OC4wMCAzNDkuMDBMNzguMDAgMzAwLjAwWk0xNjAuNjQgMzQ3LjQwQzE1My43OSAzNDUuMjUgMTQ2LjY1IDMzNy45NCAxNDQuNTggMzMwLjk0QzE0Mi4yOCAzMjMuMjIgMTQyLjM0IDI5My4yOCAxNDQuNjcgMjg2LjQ2QzE0Ny4wMiAyNzkuNTYgMTU0LjE4IDI3Mi42MiAxNjEuMDYgMjcwLjU4QzE2OC40OCAyNjguMzcgMjExLjI3IDI2OC4yOSAyMTguNTcgMjcwLjQ3QzIyNS4yNSAyNzIuNDcgMjMwLjMyIDI3Ni45MiAyMzMuNjUgMjgzLjcxQzIzNi4xMSAyODguNzUgMjM2LjQ3IDI5MC43NSAyMzYuODMgMzAxLjUzTDIzNy4yMyAzMTMuNjdMMjEyLjM3IDMxNC4zM0MxOTguNjkgMzE0LjcwIDE4MC42NCAzMTUuMDAgMTcyLjI1IDMxNS4wMEwxNTcuMDAgMzE1LjAwTDE1Ny4wMiAzMTkuMjVDMTU3LjA1IDMyNS4yNSAxNjAuMTQgMzMxLjQ5IDE2NC4xNyAzMzMuNjhDMTY3LjExIDMzNS4yOSAxNzAuMTYgMzM1LjUwIDE5MC41MCAzMzUuNTBDMjEyLjYxIDMzNS41MCAyMTMuNjQgMzM1LjQxIDIxNy4xMiAzMzMuMjVDMjE5Ljk5IDMzMS40NyAyMjIuMjEgMzMxLjAwIDIyNy44NyAzMzEuMDBDMjM2LjI2IDMzMS4wMCAyMzYuNTIgMzMxLjUyIDIzMS43NSAzMzguNjBDMjI5LjU3IDM0MS44MyAyMjYuODcgMzQ0LjI1IDIyMy41MyAzNDUuOTZDMjE4LjYxIDM0OC40NyAyMTguMjggMzQ4LjUwIDE5Mi4wMyAzNDguNzFDMTcwLjYyIDM0OC44OCAxNjQuNTYgMzQ4LjYzIDE2MC42NCAzNDcuNDBaTTI3Mi44OCAzNDcuNjJDMjU3Ljk2IDM0Mi4yOSAyNTMuMTkgMzMxLjA4IDI1NC4yNyAzMDMuODdDMjU0Ljg4IDI4OC4zMyAyNTYuNDkgMjgzLjE4IDI2Mi43NiAyNzYuNzRDMjY5LjUwIDI2OS44MiAyNzMuNjEgMjY5LjAwIDMwMS41MCAyNjkuMDBDMzMwLjEwIDI2OS4wMCAzMzMuNzkgMjY5Ljc5IDM0MC44NCAyNzcuNDRDMzQ2LjI4IDI4My4zNCAzNDguMDAgMjg5LjU0IDM0OC4wMCAzMDMuMThMMzQ4LjAwIDMxNC4wMEwzMzMuMjUgMzE0LjE0QzMyNS4xNCAzMTQuMjIgMzA3LjI1IDMxNC41NSAyOTMuNTAgMzE0Ljg5TDI2OC41MCAzMTUuNTBMMjY4Ljc2IDMyMC40MkMyNjkuMDggMzI2LjQ4IDI3MS40OCAzMzAuNzkgMjc2LjA0IDMzMy40NkMyNzkuMjQgMzM1LjM1IDI4MS4xNyAzMzUuNTAgMzAyLjAwIDMzNS41MEMzMjMuNTQgMzM1LjUwIDMyNC42NiAzMzUuNDAgMzI4LjMxIDMzMy4yNUMzMzMuMzUgMzMwLjI3IDM0Ni4wMCAzMjkuOTEgMzQ2LjAwIDMzMi43NUMzNDUuOTkgMzM3LjYwIDMzOC43MCAzNDQuNzggMzMxLjA2IDM0Ny40OEMzMjUuMzAgMzQ5LjUxIDI3OC40OSAzNDkuNjIgMjcyLjg4IDM0Ny42MlpNMzgzLjUwIDM0Ny4xMUMzNzguOTIgMzQ1LjAwIDM3NS41OSAzNDEuNjkgMzc0LjEyIDMzNy44M0MzNzMuNTMgMzM2LjI2IDM3Mi44MyAzMTUuMzQgMzcyLjQ0IDI4Ny4wOEwzNzEuNzYgMjM5LjAwTDM3OC44OCAyMzkuMDBMMzg2LjAwIDIzOS4wMEwzODYuMDAgMjg0LjU4TDM4Ni4wMCAzMzAuMTVMMzg4LjkyIDMzMy4wOEwzOTEuODUgMzM2LjAwTDQyMC45MiAzMzYuMDBMNDUwLjAwIDMzNi4wMEw0NTAuMDAgMzQyLjUwTDQ1MC4wMCAzNDkuMDBMNDE4Ljc1IDM0OC45OEMzOTAuNTEgMzQ4Ljk2IDM4Ny4xMiAzNDguNzggMzgzLjUwIDM0Ny4xMVpNNDY3LjAwIDMwOS41MEw0NjcuMDAgMjcwLjAwTDQ3My4wMCAyNzAuMDBMNDc5LjAwIDI3MC4wMEw0NzkuMDAgMzA5LjUwTDQ3OS4wMCAzNDkuMDBMNDczLjAwIDM0OS4wMEw0NjcuMDAgMzQ5LjAwTDQ2Ny4wMCAzMDkuNTBaTTQ5OC4wMCAzMjEuMTRDNDk4LjAwIDMwNS44MSA0OTguNDYgMjkwLjg1IDQ5OS4wMiAyODcuOTBDNTAwLjMwIDI4MS4xNSA1MDQuMDcgMjc2LjI3IDUxMC41NSAyNzMuMDBDNTE1LjIyIDI3MC42NCA1MTYuNTcgMjcwLjQ4IDUzNC4zMSAyNzAuMTdDNTUwLjk3IDI2OS44OCA1NTMuODkgMjcwLjA4IDU1OS44MyAyNzEuODhDNTY4LjI3IDI3NC40NCA1NzMuOTIgMjc5LjE0IDU3Ny4wOCAyODYuMjFDNTc5LjM2IDI5MS4zMCA1NzkuNDYgMjkyLjU5IDU3OS44MiAzMjAuMjVMNTgwLjE4IDM0OS4wMEw1NzQuMjIgMzQ5LjAwTDU2OC4yNSAzNDkuMDBMNTY3LjgxIDMyMi4yNUM1NjcuMzMgMjkzLjU0IDU2Ny4xMSAyOTIuMjIgNTYxLjc2IDI4Ny4yM0M1NTcuOTkgMjgzLjcxIDU1My43OCAyODMuMDAgNTM2LjcyIDI4My4wMEM1MTguMjUgMjgzLjAwIDUxNC43NyAyODMuOTIgNTEyLjQ2IDI4OS40M0M1MTEuMzAgMjkyLjIzIDUxMS4wMCAyOTguNjIgNTExLjAwIDMyMC45N0w1MTEuMDAgMzQ5LjAwTDUwNC41MCAzNDkuMDBMNDk4LjAwIDM0OS4wMEw0OTguMDAgMzIxLjE0Wk02MTMuMzkgMzQ3LjQyQzYwNy4zNiAzNDUuMjMgNjAxLjYyIDMzOS44NCA1OTguODkgMzMzLjc5QzU5Ni42NCAzMjguODEgNTk2LjUwIDMyNy40MCA1OTYuNTAgMzA5LjUwQzU5Ni41MCAyOTAuNjIgNTk2LjUyIDI5MC40NiA1OTkuMzYgMjg0LjY4QzYwMi43MiAyNzcuODQgNjA3Ljg0IDI3My42OCA2MTUuNzUgMjcxLjM5QzYyMC4wMyAyNzAuMTQgNjI1LjIwIDI2OS44OSA2NDEuMzEgMjcwLjE2TDY2MS41MCAyNzAuNTBMNjY3LjAwIDI3My42MEM2NzYuOTUgMjc5LjIyIDY4MC45NyAyODguMTIgNjgwLjk5IDMwNC42MEw2ODEuMDAgMzEzLjY5TDY2OC44NCAzMTQuMzVDNjYyLjE2IDMxNC43MSA2NDguOTkgMzE1LjAwIDYzOS41OSAzMTUuMDFDNjMwLjE5IDMxNS4wMSA2MTkuNDYgMzE1LjMwIDYxNS43NSAzMTUuNjVMNjA5LjAwIDMxNi4yOUw2MDkuMDAgMzIwLjM5QzYwOS4wMCAzMjUuNzkgNjExLjY3IDMzMC45MSA2MTUuOTggMzMzLjc4QzYxOS4zOCAzMzYuMDYgNjE5LjkxIDMzNi4xMCA2NDAuMTUgMzM1LjgwQzY2MC4wMiAzMzUuNTEgNjYwLjk0IDMzNS40MSA2NjMuMjQgMzMzLjI1QzY2NS4yMyAzMzEuMzggNjY2Ljc2IDMzMS4wMCA2NzIuMzEgMzMxLjAwQzY3Ny42OSAzMzEuMDAgNjc5LjAwIDMzMS4zMCA2NzkuMDAgMzMyLjU1QzY3OS4wMCAzMzYuNjkgNjczLjQ1IDM0My4yMCA2NjcuMDAgMzQ2LjY0QzY2My45MSAzNDguMjggNjYwLjc4IDM0OC41MiA2NDAuNTAgMzQ4LjcwQzYyMi4yMSAzNDguODcgNjE2LjY2IDM0OC42MCA2MTMuMzkgMzQ3LjQyWk02NjguMDAgMjk3Ljc1QzY2Ny45OSAyOTIuODUgNjY1LjM3IDI4Ny45NCA2NjEuMzQgMjg1LjMwQzY1OC45MiAyODMuNzIgNjU2LjE3IDI4My41MCA2MzguMzcgMjgzLjUwQzYxOS40OSAyODMuNTAgNjE3Ljk2IDI4My42NCA2MTUuMzIgMjg1LjU3QzYxMS42NCAyODguMjcgNjA5LjAwIDI5My41NiA2MDkuMDAgMjk4LjI1TDYwOS4wMCAzMDIuMDBMNjM4LjUwIDMwMi4wMEw2NjguMDAgMzAyLjAwTDY2OC4wMCAyOTcuNzVaTTIyMi45OCAyOTcuNzVDMjIyLjk0IDI5Mi42NiAyMTkuNjAgMjg2LjM3IDIxNS44MyAyODQuMzJDMjEyLjk3IDI4Mi43NiAyMDkuNTAgMjgyLjQ1IDE5MS4zMCAyODIuMThDMTcxLjk1IDI4MS44OSAxNjkuNzIgMjgyLjAzIDE2NS42NCAyODMuODRDMTYwLjE0IDI4Ni4yNyAxNTcuODQgMjg5LjYxIDE1Ny4yMiAyOTYuMDZMMTU2Ljc1IDMwMS4wMEwxODkuODcgMzAxLjAwTDIyMy4wMCAzMDEuMDBMMjIyLjk4IDI5Ny43NVpNMzM0LjAwIDI5Ny4yNUMzMzQuMDAgMjkyLjU2IDMzMS4zNiAyODcuMjggMzI3LjY4IDI4NC41N0MzMjUuMDggMjgyLjY2IDMyMy4yMyAyODIuNDcgMzA0LjI0IDI4Mi4xN0MyODEuNTQgMjgxLjgyIDI3Ni43NiAyODIuNTIgMjcyLjY4IDI4Ni44NkMyNzAuMzEgMjg5LjM3IDI2OC4wMiAyOTUuNDUgMjY4LjAxIDI5OS4yNUMyNjguMDAgMzAwLjg4IDI3MC4yNCAzMDEuMDAgMzAxLjAwIDMwMS4wMEwzMzQuMDAgMzAxLjAwTDMzNC4wMCAyOTcuMjVaTTQ2Ny42NSAyNTYuMTdDNDY1LjUyIDI1My44MSA0NjUuNDcgMjQ2LjY3IDQ2Ny41NyAyNDQuNTdDNDY5LjgxIDI0Mi4zNCA0NzUuNTcgMjQyLjU3IDQ3OC4wMCAyNDUuMDBDNDgwLjQxIDI0Ny40MSA0ODAuNjMgMjUyLjY2IDQ3OC40NCAyNTUuNzhDNDc2LjQ0IDI1OC42NCA0NzAuMTAgMjU4Ljg3IDQ2Ny42NSAyNTYuMTdaIi8+DQoNCiAgICA8cGF0aCBmaWxsPSIjQjg5NTUwIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0zMjguNDcgNDE0LjQxQzMyNy45NCA0MTQuMjcgMzI1LjgzIDQxMy44OCAzMjMuNzggNDEzLjU0QzMxNy4wNiA0MTIuNDIgMzEwLjA3IDQwNC4wMSAzMTAuMDMgMzk3LjAwQzMwOS45MyAzODEuNTEgMzI2LjM4IDM3Mi42MiAzNDAuMjEgMzgwLjY5QzM1MS42MyAzODcuMzYgMzUxLjMxIDQwNS42MiAzMzkuNjYgNDExLjY5QzMzNi40NyA0MTMuMzUgMzMwLjI4IDQxNC44NiAzMjguNDcgNDE0LjQxWk0yNTAuNTAgNDEyLjU4QzI0Ni43NyA0MTAuOTIgMjQyLjQ3IDQwNi40MCAyNDEuMDYgNDAyLjY4QzIzOC4wNiAzOTQuNzMgMjQxLjU3IDM4NC4yNSAyNDguNTggMzgwLjI3QzI1My45MCAzNzcuMjMgMjY0Ljk5IDM3Ny4wOSAyNjkuNzUgMzc5Ljk5QzI3My4zNCAzODIuMTggMjczLjcwIDM4My4xNyAyNzEuNTcgMzg0Ljk0QzI3MC40NiAzODUuODYgMjY5LjQ4IDM4NS43OCAyNjcuMTIgMzg0LjU2QzI2NS40NiAzODMuNzAgMjYxLjgyIDM4My4wMCAyNTkuMDMgMzgzLjAwQzI1NC43MCAzODMuMDAgMjUzLjQ1IDM4My40OCAyNTAuMzkgMzg2LjI4QzI0MS40MCAzOTQuNTIgMjQ3LjAyIDQwOS4wMCAyNTkuMjAgNDA5LjAwQzI2Ni43NiA0MDkuMDAgMjY4LjAwIDQwNy45NCAyNjguMDAgNDAxLjQ2QzI2OC4wMCAzOTYuMDYgMjY4LjAzIDM5Ni4wMCAyNzEuMDAgMzk2LjAwTDI3NC4wMCAzOTYuMDBMMjc0LjAwIDQwMy4wNUwyNzQuMDAgNDEwLjEwTDI2OS43NSA0MTIuMDNDMjY0Ljc0IDQxNC4zMCAyNTQuOTggNDE0LjU4IDI1MC41MCA0MTIuNThaTTM4NS4wMCAzOTYuMDNMMzg1LjAwIDM3OC4wMEwzODguMDAgMzc4LjAwTDM5MS4wMCAzNzguMDBMMzkxLjAwIDM5My41MEwzOTEuMDAgNDA5LjAwTDQwMS4wNyA0MDkuMDBDNDEwLjk0IDQwOS4wMCA0MTEuMTMgNDA5LjA0IDQxMC44MiA0MTEuMjVDNDEwLjUxIDQxMy40MyA0MTAuMTEgNDEzLjUxIDM5Ny43NSA0MTMuNzhMMzg1LjAwIDQxNC4wNkwzODUuMDAgMzk2LjAzWk00NDUuNDQgNDEyLjcxQzQ0NS4xNyA0MTIuMDAgNDQ1LjA3IDQwNC4wMiA0NDUuMjIgMzk0Ljk2TDQ0NS41MCAzNzguNTBMNDU4LjI1IDM3OC4yMkw0NzEuMDAgMzc3Ljk0TDQ3MS4wMCAzODAuNDdMNDcxLjAwIDM4My4wMEw0NjAuOTUgMzgzLjAwTDQ1MC45MCAzODMuMDBMNDUxLjIwIDM4OC43NUw0NTEuNTAgMzk0LjUwTDQ2MC4yNSAzOTQuNzlDNDY4LjgwIDM5NS4wNyA0NjkuMDAgMzk1LjEzIDQ2OS4wMCAzOTcuNTRDNDY5LjAwIDM5OS45NyA0NjguOTAgNDAwLjAwIDQ2MC4wMCA0MDAuMDBMNDUxLjAwIDQwMC4wMEw0NTEuMDAgNDA3LjAwQzQ1MS4wMCA0MTMuODIgNDUwLjk0IDQxNC4wMCA0NDguNDcgNDE0LjAwQzQ0Ny4wOCA0MTQuMDAgNDQ1LjcxIDQxMy40MiA0NDUuNDQgNDEyLjcxWk0zMzYuNzMgNDA3LjM5QzM0MS44OCA0MDQuMTMgMzQzLjc3IDM5NS4zMiAzNDAuNjIgMzg5LjIzQzMzOC41MSAzODUuMTYgMzM0LjMzIDM4My4wMCAzMjguNTMgMzgzLjAwQzMyNC43MyAzODMuMDAgMzIzLjM1IDM4My41NyAzMjAuMjQgMzg2LjQyQzMxNi43MiAzODkuNjUgMzE2LjUwIDM5MC4xOSAzMTYuNTAgMzk1Ljg2QzMxNi41MCA0MDEuMTYgMzE2Ljg1IDQwMi4yMyAzMTkuNDYgNDA0Ljk2QzMyNC4yMyA0MDkuOTQgMzMxLjE3IDQxMC45MSAzMzYuNzMgNDA3LjM5Wk01MDQuMDAgMzk2LjE5QzUwNC4wMCAzOTUuMTIgNTE0LjUyIDM5NC45MSA1NjEuMDAgMzk1LjA4QzU5Mi4zNSAzOTUuMTkgNjE4LjAwIDM5NS42NiA2MTguMDAgMzk2LjEyQzYxOC4wMCAzOTYuNTkgNTkyLjM1IDM5Ny4wOSA1NjEuMDAgMzk3LjIzQzUxNC40OSAzOTcuNDUgNTA0LjAwIDM5Ny4yNiA1MDQuMDAgMzk2LjE5Wk05NC4wMCAzOTYuMDBDOTQuMDAgMzk1LjM1IDExMy41MCAzOTUuMDAgMTUwLjUwIDM5NS4wMEMxODcuNTAgMzk1LjAwIDIwNy4wMCAzOTUuMzUgMjA3LjAwIDM5Ni4wMEMyMDcuMDAgMzk2LjY1IDE4Ny41MCAzOTcuMDAgMTUwLjUwIDM5Ny4wMEMxMTMuNTAgMzk3LjAwIDk0LjAwIDM5Ni42NSA5NC4wMCAzOTYuMDBaIi8+DQogIDwvZz4NCjwvc3ZnPg0K" alt="TeeLine">
+      <h1>24th Bamboo Tee — top 10</h1>
+      <p class="sub">Pairs by class, then the field by gross and by net. Net Stableford points.</p>
+    </div>
+    <div class="meta">
+      <b>As of Nov 15, 2026, 7:00 PM</b>
+      Provisional results<br>
+      159 pairs with a card · 4 published days
+    </div>
+  </header>
+
+  
+    <section>
+      <h2>Class A — top 10 pairs<span>Highest net first · pair total of both players</span></h2>
+      
+  <table class="grid">
+    <colgroup><col style="width:8%"><col style="width:9%"><col style="width:27%"><col style="width:27%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:7%"></colgroup>
+    <thead><tr><th class="num">#</th><th class="num">Pair</th><th>Member</th><th>Guest</th><th class="num">Avg idx</th><th class="num">CH</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+    <tbody>
+      
+        <tr>
+          <td class="num rank">1</td>
+          <td class="num">23</td>
+          <td>CELINO, ALAN</td>
+          <td>MALAGA, ARNEL</td>
+          <td class="num">5.0</td>
+          <td class="num">9</td>
+          <td class="num">123</td>
+          <td class="num total">141</td>
+        </tr>
+        <tr>
+          <td class="num rank">2</td>
+          <td class="num">27</td>
+          <td>CORNEJO, ANDREI</td>
+          <td>CORNEJO, AJ</td>
+          <td class="num">8.6</td>
+          <td class="num">19</td>
+          <td class="num">101</td>
+          <td class="num total">138</td>
+        </tr>
+        <tr>
+          <td class="num rank">3</td>
+          <td class="num">98</td>
+          <td>SALDANA, BOY</td>
+          <td>TAYAO, KEVIN</td>
+          <td class="num">2.4</td>
+          <td class="num">3</td>
+          <td class="num">130</td>
+          <td class="num total">136</td>
+        </tr>
+        <tr>
+          <td class="num rank">4</td>
+          <td class="num">121</td>
+          <td>VILCHES, ZOSIMO</td>
+          <td>RANIDO, LEO</td>
+          <td class="num">11.5</td>
+          <td class="num">24</td>
+          <td class="num">89</td>
+          <td class="num total">135</td>
+        </tr>
+        <tr>
+          <td class="num rank">5</td>
+          <td class="num">124</td>
+          <td>VILLARUZ, RICHIE</td>
+          <td>VILLAROSA, II</td>
+          <td class="num">9.6</td>
+          <td class="num">22</td>
+          <td class="num">94</td>
+          <td class="num total">134</td>
+        </tr>
+        <tr>
+          <td class="num rank">6</td>
+          <td class="num">21</td>
+          <td>CAPAROS, MARVIN</td>
+          <td>SUMULONG, BENJIE</td>
+          <td class="num">4.6</td>
+          <td class="num">6</td>
+          <td class="num">117</td>
+          <td class="num total">129</td>
+        </tr>
+        <tr>
+          <td class="num rank">7</td>
+          <td class="num">25</td>
+          <td>CHUA, DODO</td>
+          <td>PADUANO, JOSEPH STEPHAN</td>
+          <td class="num">7.8</td>
+          <td class="num">15</td>
+          <td class="num">100</td>
+          <td class="num total">129</td>
+        </tr>
+        <tr>
+          <td class="num rank">8</td>
+          <td class="num">1</td>
+          <td>ADORIO, RONNEL</td>
+          <td>ASENCIO, JOHN MARK</td>
+          <td class="num">0.9</td>
+          <td class="num">2</td>
+          <td class="num">121</td>
+          <td class="num total">125</td>
+        </tr>
+        <tr>
+          <td class="num rank">9</td>
+          <td class="num">7</td>
+          <td>ARENAS, OSKIE</td>
+          <td>ESO, MANDO</td>
+          <td class="num">6.2</td>
+          <td class="num">12</td>
+          <td class="num">101</td>
+          <td class="num total">125</td>
+        </tr>
+        <tr>
+          <td class="num rank">10</td>
+          <td class="num">96</td>
+          <td>ROSALES, IAN</td>
+          <td>ESPEJO, JOHN</td>
+          <td class="num">2.0</td>
+          <td class="num">4</td>
+          <td class="num">111</td>
+          <td class="num total">119</td>
+        </tr>
+    </tbody>
+  </table>
+    </section>
+    <section class="page">
+      <h2>Class B — top 10 pairs<span>Highest net first · pair total of both players</span></h2>
+      
+  <table class="grid">
+    <colgroup><col style="width:8%"><col style="width:9%"><col style="width:27%"><col style="width:27%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:7%"></colgroup>
+    <thead><tr><th class="num">#</th><th class="num">Pair</th><th>Member</th><th>Guest</th><th class="num">Avg idx</th><th class="num">CH</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+    <tbody>
+      
+        <tr>
+          <td class="num rank">1</td>
+          <td class="num">137</td>
+          <td>YU, PATRICK WILSON</td>
+          <td>YU, DAVE WILSON</td>
+          <td class="num">14.6</td>
+          <td class="num">33</td>
+          <td class="num">90</td>
+          <td class="num total">150</td>
+        </tr>
+        <tr>
+          <td class="num rank">2</td>
+          <td class="num">63</td>
+          <td>LEE, YOUNG JI</td>
+          <td>SILVA, PINKY</td>
+          <td class="num">12.6</td>
+          <td class="num">32</td>
+          <td class="num">88</td>
+          <td class="num total">150</td>
+        </tr>
+        <tr>
+          <td class="num rank">3</td>
+          <td class="num">57</td>
+          <td>JON, CARLO</td>
+          <td>ANG, JIMMY</td>
+          <td class="num">13.7</td>
+          <td class="num">31</td>
+          <td class="num">77</td>
+          <td class="num total">134</td>
+        </tr>
+        <tr>
+          <td class="num rank">4</td>
+          <td class="num">79</td>
+          <td>MELOSANTOS, RANDY</td>
+          <td>TERAZONA, JAN</td>
+          <td class="num">14.0</td>
+          <td class="num">32</td>
+          <td class="num">74</td>
+          <td class="num total">133</td>
+        </tr>
+        <tr>
+          <td class="num rank">5</td>
+          <td class="num">119</td>
+          <td>VENTULAN, FELIPE</td>
+          <td>CINIO, ETHELENNE</td>
+          <td class="num">16.0</td>
+          <td class="num">36</td>
+          <td class="num">67</td>
+          <td class="num total">133</td>
+        </tr>
+        <tr>
+          <td class="num rank">6</td>
+          <td class="num">109</td>
+          <td>STUMMER, HELEN</td>
+          <td>MARQUEZ, MIKE</td>
+          <td class="num">16.7</td>
+          <td class="num">40</td>
+          <td class="num">61</td>
+          <td class="num total">133</td>
+        </tr>
+        <tr>
+          <td class="num rank">7</td>
+          <td class="num">26</td>
+          <td>COO, EARL STEPHEN</td>
+          <td>CO, JB</td>
+          <td class="num">17.1</td>
+          <td class="num">38</td>
+          <td class="num">65</td>
+          <td class="num total">132</td>
+        </tr>
+        <tr>
+          <td class="num rank">8</td>
+          <td class="num">52</td>
+          <td>ITA-AS, TINA</td>
+          <td>YUSAY, JAIME</td>
+          <td class="num">11.6</td>
+          <td class="num">28</td>
+          <td class="num">73</td>
+          <td class="num total">129</td>
+        </tr>
+        <tr>
+          <td class="num rank">9</td>
+          <td class="num">134</td>
+          <td>YOUNG, JOHNNY</td>
+          <td>GOCELA, VICTOR</td>
+          <td class="num">12.9</td>
+          <td class="num">28</td>
+          <td class="num">73</td>
+          <td class="num total">127</td>
+        </tr>
+        <tr>
+          <td class="num rank">10</td>
+          <td class="num">138</td>
+          <td>ZARAGOZA, AMOR</td>
+          <td>RODRIGUEZ, CHRISTOPPHER JOHN</td>
+          <td class="num">15.9</td>
+          <td class="num">36</td>
+          <td class="num">65</td>
+          <td class="num total">127</td>
+        </tr>
+    </tbody>
+  </table>
+    </section>
+    <section class="page">
+      <h2>Class C — top 10 pairs<span>Highest net first · pair total of both players</span></h2>
+      
+  <table class="grid">
+    <colgroup><col style="width:8%"><col style="width:9%"><col style="width:27%"><col style="width:27%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:7%"></colgroup>
+    <thead><tr><th class="num">#</th><th class="num">Pair</th><th>Member</th><th>Guest</th><th class="num">Avg idx</th><th class="num">CH</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+    <tbody>
+      
+        <tr>
+          <td class="num rank">1</td>
+          <td class="num">125</td>
+          <td>VIOS, GREGG</td>
+          <td>AMADOR, JOEMARIE</td>
+          <td class="num">22.8</td>
+          <td class="num">52</td>
+          <td class="num">59</td>
+          <td class="num total">151</td>
+        </tr>
+        <tr>
+          <td class="num rank">2</td>
+          <td class="num">50</td>
+          <td>HERRERA, PETE</td>
+          <td>PANAGUITON, EMMIT</td>
+          <td class="num">19.6</td>
+          <td class="num">40</td>
+          <td class="num">67</td>
+          <td class="num total">146</td>
+        </tr>
+        <tr>
+          <td class="num rank">3</td>
+          <td class="num">30</td>
+          <td>DABAO, RAYMOND</td>
+          <td>MERCADO, MARK STEVE</td>
+          <td class="num">22.0</td>
+          <td class="num">50</td>
+          <td class="num">58</td>
+          <td class="num total">142</td>
+        </tr>
+        <tr>
+          <td class="num rank">4</td>
+          <td class="num">114</td>
+          <td>TENEDERO, REY</td>
+          <td>DESTREZA, GILDO</td>
+          <td class="num">18.8</td>
+          <td class="num">38</td>
+          <td class="num">68</td>
+          <td class="num total">140</td>
+        </tr>
+        <tr>
+          <td class="num rank">5</td>
+          <td class="num">33</td>
+          <td>DELA CRUZ, FRANCIS</td>
+          <td>DACLES, GERARD</td>
+          <td class="num">18.4</td>
+          <td class="num">42</td>
+          <td class="num">64</td>
+          <td class="num total">137</td>
+        </tr>
+        <tr>
+          <td class="num rank">6</td>
+          <td class="num">24</td>
+          <td>CELIS, RAY</td>
+          <td>LOCSIN, BEBOT</td>
+          <td class="num">18.9</td>
+          <td class="num">38</td>
+          <td class="num">62</td>
+          <td class="num total">135</td>
+        </tr>
+        <tr>
+          <td class="num rank">7</td>
+          <td class="num">120</td>
+          <td>VESTUIR, NOEL</td>
+          <td>JABILLES, RONEL</td>
+          <td class="num">19.4</td>
+          <td class="num">39</td>
+          <td class="num">62</td>
+          <td class="num total">133</td>
+        </tr>
+        <tr>
+          <td class="num rank">8</td>
+          <td class="num">44</td>
+          <td>GOMEZ, RAY</td>
+          <td>FUENTESFINA, LITO</td>
+          <td class="num">22.2</td>
+          <td class="num">45</td>
+          <td class="num">51</td>
+          <td class="num total">131</td>
+        </tr>
+        <tr>
+          <td class="num rank">9</td>
+          <td class="num">105</td>
+          <td>SO, JAN LAWRENCE</td>
+          <td>CHUA, JANZEN</td>
+          <td class="num">20.9</td>
+          <td class="num">47</td>
+          <td class="num">51</td>
+          <td class="num total">130</td>
+        </tr>
+        <tr>
+          <td class="num rank">10</td>
+          <td class="num">47</td>
+          <td>GURREA, FELIX</td>
+          <td>TAUTHO, RICO</td>
+          <td class="num">21.0</td>
+          <td class="num">45</td>
+          <td class="num">51</td>
+          <td class="num total">129</td>
+        </tr>
+    </tbody>
+  </table>
+    </section>
+    <section class="page">
+      <h2>Class D — top 10 pairs<span>Highest net first · pair total of both players</span></h2>
+      
+  <table class="grid">
+    <colgroup><col style="width:8%"><col style="width:9%"><col style="width:27%"><col style="width:27%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:7%"></colgroup>
+    <thead><tr><th class="num">#</th><th class="num">Pair</th><th>Member</th><th>Guest</th><th class="num">Avg idx</th><th class="num">CH</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+    <tbody>
+      
+        <tr>
+          <td class="num rank">1</td>
+          <td class="num">66</td>
+          <td>LOCSIN, FRANKIE</td>
+          <td>LOCSIN, LUIS</td>
+          <td class="num">23.0</td>
+          <td class="num">48</td>
+          <td class="num">59</td>
+          <td class="num total">139</td>
+        </tr>
+        <tr>
+          <td class="num rank">2</td>
+          <td class="num">368</td>
+          <td>JUNSAY, MELVIN</td>
+          <td>TY, ALOYSIUS</td>
+          <td class="num">26.4</td>
+          <td class="num">55</td>
+          <td class="num">44</td>
+          <td class="num total">139</td>
+        </tr>
+        <tr>
+          <td class="num rank">3</td>
+          <td class="num">81</td>
+          <td>MONSALE, REX</td>
+          <td>PONO, PHILAM</td>
+          <td class="num">24.9</td>
+          <td class="num">54</td>
+          <td class="num">47</td>
+          <td class="num total">138</td>
+        </tr>
+        <tr>
+          <td class="num rank">4</td>
+          <td class="num">18</td>
+          <td>BUSCAR, JUANITO</td>
+          <td>COLUBIO, ATILANO</td>
+          <td class="num">25.9</td>
+          <td class="num">56</td>
+          <td class="num">35</td>
+          <td class="num total">132</td>
+        </tr>
+        <tr>
+          <td class="num rank">5</td>
+          <td class="num">14</td>
+          <td>BERNARDO, JENNIFER</td>
+          <td>UY, RIZALINA</td>
+          <td class="num">26.0</td>
+          <td class="num">63</td>
+          <td class="num">34</td>
+          <td class="num total">122</td>
+        </tr>
+        <tr>
+          <td class="num rank">6</td>
+          <td class="num">144</td>
+          <td>CAMBAY, JESUS</td>
+          <td>CAMBAY, JESSE CHARLO</td>
+          <td class="num">23.0</td>
+          <td class="num">52</td>
+          <td class="num">36</td>
+          <td class="num total">118</td>
+        </tr>
+        <tr>
+          <td class="num rank">7</td>
+          <td class="num">149</td>
+          <td>DIAZ, JAN JASON</td>
+          <td>DEMONTEVERDE, EDWIN</td>
+          <td class="num">25.4</td>
+          <td class="num">57</td>
+          <td class="num">27</td>
+          <td class="num total">114</td>
+        </tr>
+        <tr>
+          <td class="num rank">8</td>
+          <td class="num">146</td>
+          <td>MIN, HYANG GEE</td>
+          <td>CAMOT, ARRIANE</td>
+          <td class="num">20.7</td>
+          <td class="num">50</td>
+          <td class="num">32</td>
+          <td class="num total">112</td>
+        </tr>
+        <tr>
+          <td class="num rank">9</td>
+          <td class="num">133</td>
+          <td>YBANEZ, BAY</td>
+          <td>TRIA, FRANCISCO EMER</td>
+          <td class="num">23.7</td>
+          <td class="num">52</td>
+          <td class="num">37</td>
+          <td class="num total">111</td>
+        </tr>
+        <tr>
+          <td class="num rank">10</td>
+          <td class="num">15</td>
+          <td>BRAGA, NONOY</td>
+          <td>VINUYA, FERNANDO</td>
+          <td class="num">24.1</td>
+          <td class="num">50</td>
+          <td class="num">30</td>
+          <td class="num total">108</td>
+        </tr>
+    </tbody>
+  </table>
+    </section>
+
+  <section class="page">
+    <h2>Top 10 gross pairs<span>Pair total gross Stableford points, all published days</span></h2>
+    
+  <table class="grid">
+    <colgroup><col style="width:8%"><col style="width:9%"><col style="width:27%"><col style="width:27%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:7%"></colgroup>
+    <thead><tr><th class="num">#</th><th class="num">Pair</th><th>Member</th><th>Guest</th><th class="num">Avg idx</th><th class="num">CH</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+    <tbody>
+      
+        <tr>
+          <td class="num rank">1</td>
+          <td class="num">98</td>
+          <td>SALDANA, BOY</td>
+          <td>TAYAO, KEVIN</td>
+          <td class="num">2.4</td>
+          <td class="num">3</td>
+          <td class="num">130</td>
+          <td class="num total">136</td>
+        </tr>
+        <tr>
+          <td class="num rank">2</td>
+          <td class="num">23</td>
+          <td>CELINO, ALAN</td>
+          <td>MALAGA, ARNEL</td>
+          <td class="num">5.0</td>
+          <td class="num">9</td>
+          <td class="num">123</td>
+          <td class="num total">141</td>
+        </tr>
+        <tr>
+          <td class="num rank">3</td>
+          <td class="num">1</td>
+          <td>ADORIO, RONNEL</td>
+          <td>ASENCIO, JOHN MARK</td>
+          <td class="num">0.9</td>
+          <td class="num">2</td>
+          <td class="num">121</td>
+          <td class="num total">125</td>
+        </tr>
+        <tr>
+          <td class="num rank">4</td>
+          <td class="num">21</td>
+          <td>CAPAROS, MARVIN</td>
+          <td>SUMULONG, BENJIE</td>
+          <td class="num">4.6</td>
+          <td class="num">6</td>
+          <td class="num">117</td>
+          <td class="num total">129</td>
+        </tr>
+        <tr>
+          <td class="num rank">5</td>
+          <td class="num">96</td>
+          <td>ROSALES, IAN</td>
+          <td>ESPEJO, JOHN</td>
+          <td class="num">2.0</td>
+          <td class="num">4</td>
+          <td class="num">111</td>
+          <td class="num total">119</td>
+        </tr>
+        <tr>
+          <td class="num rank">6</td>
+          <td class="num">27</td>
+          <td>CORNEJO, ANDREI</td>
+          <td>CORNEJO, AJ</td>
+          <td class="num">8.6</td>
+          <td class="num">19</td>
+          <td class="num">101</td>
+          <td class="num total">138</td>
+        </tr>
+        <tr>
+          <td class="num rank">7</td>
+          <td class="num">7</td>
+          <td>ARENAS, OSKIE</td>
+          <td>ESO, MANDO</td>
+          <td class="num">6.2</td>
+          <td class="num">12</td>
+          <td class="num">101</td>
+          <td class="num total">125</td>
+        </tr>
+        <tr>
+          <td class="num rank">8</td>
+          <td class="num">25</td>
+          <td>CHUA, DODO</td>
+          <td>PADUANO, JOSEPH STEPHAN</td>
+          <td class="num">7.8</td>
+          <td class="num">15</td>
+          <td class="num">100</td>
+          <td class="num total">129</td>
+        </tr>
+        <tr>
+          <td class="num rank">9</td>
+          <td class="num">124</td>
+          <td>VILLARUZ, RICHIE</td>
+          <td>VILLAROSA, II</td>
+          <td class="num">9.6</td>
+          <td class="num">22</td>
+          <td class="num">94</td>
+          <td class="num total">134</td>
+        </tr>
+        <tr>
+          <td class="num rank">10</td>
+          <td class="num">137</td>
+          <td>YU, PATRICK WILSON</td>
+          <td>YU, DAVE WILSON</td>
+          <td class="num">14.6</td>
+          <td class="num">33</td>
+          <td class="num">90</td>
+          <td class="num total">150</td>
+        </tr>
+    </tbody>
+  </table>
+  </section>
+
+  <section class="page">
+    <h2>Top 10 net pairs<span>Pair total net Stableford points, all published days</span></h2>
+    
+  <table class="grid">
+    <colgroup><col style="width:8%"><col style="width:9%"><col style="width:27%"><col style="width:27%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:7%"></colgroup>
+    <thead><tr><th class="num">#</th><th class="num">Pair</th><th>Member</th><th>Guest</th><th class="num">Avg idx</th><th class="num">CH</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+    <tbody>
+      
+        <tr>
+          <td class="num rank">1</td>
+          <td class="num">125</td>
+          <td>VIOS, GREGG</td>
+          <td>AMADOR, JOEMARIE</td>
+          <td class="num">22.8</td>
+          <td class="num">52</td>
+          <td class="num">59</td>
+          <td class="num total">151</td>
+        </tr>
+        <tr>
+          <td class="num rank">2</td>
+          <td class="num">137</td>
+          <td>YU, PATRICK WILSON</td>
+          <td>YU, DAVE WILSON</td>
+          <td class="num">14.6</td>
+          <td class="num">33</td>
+          <td class="num">90</td>
+          <td class="num total">150</td>
+        </tr>
+        <tr>
+          <td class="num rank">3</td>
+          <td class="num">63</td>
+          <td>LEE, YOUNG JI</td>
+          <td>SILVA, PINKY</td>
+          <td class="num">12.6</td>
+          <td class="num">32</td>
+          <td class="num">88</td>
+          <td class="num total">150</td>
+        </tr>
+        <tr>
+          <td class="num rank">4</td>
+          <td class="num">50</td>
+          <td>HERRERA, PETE</td>
+          <td>PANAGUITON, EMMIT</td>
+          <td class="num">19.6</td>
+          <td class="num">40</td>
+          <td class="num">67</td>
+          <td class="num total">146</td>
+        </tr>
+        <tr>
+          <td class="num rank">5</td>
+          <td class="num">30</td>
+          <td>DABAO, RAYMOND</td>
+          <td>MERCADO, MARK STEVE</td>
+          <td class="num">22.0</td>
+          <td class="num">50</td>
+          <td class="num">58</td>
+          <td class="num total">142</td>
+        </tr>
+        <tr>
+          <td class="num rank">6</td>
+          <td class="num">23</td>
+          <td>CELINO, ALAN</td>
+          <td>MALAGA, ARNEL</td>
+          <td class="num">5.0</td>
+          <td class="num">9</td>
+          <td class="num">123</td>
+          <td class="num total">141</td>
+        </tr>
+        <tr>
+          <td class="num rank">7</td>
+          <td class="num">114</td>
+          <td>TENEDERO, REY</td>
+          <td>DESTREZA, GILDO</td>
+          <td class="num">18.8</td>
+          <td class="num">38</td>
+          <td class="num">68</td>
+          <td class="num total">140</td>
+        </tr>
+        <tr>
+          <td class="num rank">8</td>
+          <td class="num">66</td>
+          <td>LOCSIN, FRANKIE</td>
+          <td>LOCSIN, LUIS</td>
+          <td class="num">23.0</td>
+          <td class="num">48</td>
+          <td class="num">59</td>
+          <td class="num total">139</td>
+        </tr>
+        <tr>
+          <td class="num rank">9</td>
+          <td class="num">368</td>
+          <td>JUNSAY, MELVIN</td>
+          <td>TY, ALOYSIUS</td>
+          <td class="num">26.4</td>
+          <td class="num">55</td>
+          <td class="num">44</td>
+          <td class="num total">139</td>
+        </tr>
+        <tr>
+          <td class="num rank">10</td>
+          <td class="num">27</td>
+          <td>CORNEJO, ANDREI</td>
+          <td>CORNEJO, AJ</td>
+          <td class="num">8.6</td>
+          <td class="num">19</td>
+          <td class="num">101</td>
+          <td class="num total">138</td>
+        </tr>
+    </tbody>
+  </table>
+  </section>
+
+  <p class="note">All six lists are pairs. Ties break on the other points total, then the pair number. A dash means no published card for that player. Gross and net are the Stableford points shown on the public board, not strokes.</p>
+  <div class="sign"><div><span>Prepared by</span><i></i></div><div><span>Verified by</span><i></i></div></div>
+  <div class="pageFoot">TeeLine Golf | 24th Bamboo Tee</div>
+</div>
+</body>
+</html>

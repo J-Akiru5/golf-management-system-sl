@@ -3,12 +3,14 @@
 import { useI18n } from "@/lib/i18n/context";
 import {
   boardScoreText,
+  heldLanes,
   type LaneReveal,
   type LaneRevealMap,
   lanePhase,
   laneSignature,
   REVEAL_LANES,
   type RevealLaneId,
+  revealPollBaseMs,
   tieMark,
 } from "@/lib/public/results-reveal";
 import { RevealPoller } from "./RevealPoller";
@@ -56,9 +58,38 @@ export function AwardingPodium({
           />
         ))}
       </div>
-      <RevealPoller rendered={laneSignature(lanes)} baseMs={2_500} />
+      <PodiumPoller lanes={lanes} serverNow={serverNow} demo={demo} />
     </div>
   );
+}
+
+/**
+ * The poll under the boards.
+ *
+ * Its interval follows the soonest countdown still running, the way the holding screen's follows
+ * the page's reveal time: five seconds while nothing is imminent, 2.5 seconds in the last half
+ * minute so a board appears with its countdown. Once every lane has been released there is nothing
+ * left to wait for, so the poll stops rather than asking all evening. The demo is the one
+ * exception: its sequence loops, so it keeps asking to reach the next cycle.
+ */
+function PodiumPoller({
+  lanes,
+  serverNow,
+  demo,
+}: {
+  lanes: LaneRevealMap;
+  serverNow: string | null;
+  demo: boolean;
+}) {
+  const held = heldLanes(lanes);
+  const soonest =
+    held
+      .map((laneId) => lanes[laneId].releaseAt)
+      .filter((at): at is string => at !== null)
+      .sort()[0] ?? null;
+  const remaining = useRevealCountdown(soonest, serverNow);
+  if (!demo && held.length === 0) return null;
+  return <RevealPoller rendered={laneSignature(lanes)} baseMs={revealPollBaseMs(remaining)} />;
 }
 
 function AwardingBoard({

@@ -156,13 +156,10 @@ export function planEventHandicap(input: EventHandicapPlanInput): EventHandicapP
   });
   if (!handicap.ok) return { ok: false, message: `${player.playerName}: ${handicap.message}` };
 
+  // A card may carry a different figure from the stored snapshot on a round that is still live. The
+  // save writes the new snapshot and the database audit records the old and new playing handicaps, so
+  // a last-minute correction is allowed. A final round never reaches this point: it is refused above.
   const needsSnapshotWrite = player.handicap?.playingHandicap !== handicap.playingHandicap;
-  if (needsSnapshotWrite && player.handicap !== null && input.roundStatus !== "open") {
-    return {
-      ok: false,
-      message: `${player.playerName} already has a handicap snapshot of ${player.handicap.playingHandicap}, and it is frozen once scoring starts, so it cannot change to the WHS figure of ${handicap.playingHandicap}. An owner or organizer can use Correct handicap on the Scores screen and then save the card.`,
-    };
-  }
 
   return {
     ok: true,

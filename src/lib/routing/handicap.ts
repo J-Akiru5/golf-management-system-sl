@@ -17,8 +17,10 @@ export function courseHandicap(index: number, tee: Tee): number {
 }
 
 /**
- * Playing handicap: the course handicap with the allowance applied, rounded once at the end. At the
- * 100% allowance these events use, it equals the course handicap.
+ * Playing handicap: the course handicap from the tee, then the allowance, rounded once more at the
+ * end. That is the WHS order and the order `eventPlayingHandicap` and the database's `whs` rounding
+ * use, so the draw, the desk and the scoring card cannot disagree by a stroke. At the 100% allowance
+ * every event here uses, it equals the course handicap.
  * Math.round sends .5 up toward positive infinity, which matches the WHS rounding rule.
  *
  * `cap` is the event's maximum handicap (owner's decision, 14 Nov 2026): nobody plays off more than
@@ -32,7 +34,8 @@ export function playingHandicap(
   allowance: number,
   cap?: number | null,
 ): number {
-  return capPlayingHandicap(roundStrokes(rawCourseHandicap(index, tee) * allowance), cap);
+  const course = roundStrokes(rawCourseHandicap(index, tee));
+  return capPlayingHandicap(roundStrokes(course * allowance), cap);
 }
 
 /** A playing handicap held to the event maximum. No cap, or a handicap under it, is unchanged. */

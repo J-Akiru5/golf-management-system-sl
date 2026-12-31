@@ -742,7 +742,9 @@ const valid = v => v === "" || v === "X" || isNum(v);
 // <handicap-rules>
 // The playing handicap is the system's WHS figure for the player's index on the tee written on the
 // card, and nothing else decides it (owner's rule, 14 Nov 2026):
-//   min( round( min(index, 30) x Slope / 113 + (Rating - Par) ) x allowance, 30 )
+//   min( round( round( min(index, 30) x Slope / 113 + (Rating - Par) ) x allowance ), 30 )
+// The course handicap is rounded first and the allowance applied to that whole number, which is the
+// order the database's `whs` rounding and src/lib/scoring/event-rules.ts use.
 // The playing handicap is held to the event maximum too (owner's decision, 14 Nov 2026): nobody plays
 // off more than 30, so an index of 30 on a tee that works out to 34 plays off 30.
 // It is the same rule as the draw (src/lib/routing/handicap.ts and src/lib/scoring/handicap.ts);
@@ -777,7 +779,8 @@ function whsHcp(index, code) {
   const value = Number(index);
   if (!Number.isFinite(value)) return null;
   const capped = Math.min(value, MAX_INDEX);
-  return capPlaying(wholeStrokes((capped * tee.slope / 113 + (tee.rating - teePar(tee))) * ALLOWANCE));
+  const course = wholeStrokes(capped * tee.slope / 113 + (tee.rating - teePar(tee)));
+  return capPlaying(wholeStrokes(course * ALLOWANCE));
 }
 // The playing handicap this page scores with, from the field list: the player's index on the tee
 // written on the card. An index of 0, or none on file, is a missing value rather than a scratch

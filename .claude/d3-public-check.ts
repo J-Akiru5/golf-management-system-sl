@@ -1,0 +1,11 @@
+import { createClient } from "@supabase/supabase-js";
+import { loadPublicPairings } from "../src/lib/data/supabase/public-pairings";
+process.loadEnvFile(".env.local");
+const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+const r = (await loadPublicPairings(anon as never)) as unknown as Record<string, unknown> | null;
+const pub = (r && ("published" in r ? r.published : r)) as { version?: number; groups?: { dayNumber?: number; time: string; startHole: number; players: string[] }[] } | null;
+const groups = pub?.groups ?? [];
+const by: Record<string, number> = {};
+for (const g of groups) by[`D${g.dayNumber} ${g.time}`] = (by[`D${g.dayNumber} ${g.time}`] ?? 0) + 1;
+console.log("version", pub?.version, by);
+console.log(groups.filter((g) => g.dayNumber === 3).slice(0, 2).map((g) => `${g.time} h${g.startHole}: ${g.players.join("; ")}`).join("\n"));

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index check</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2a24;--muted:#5d6a62;--line:#d9d5ca;--accent:#0b5d3b;--accent-ink:#fff;--warn:#9a5b00;--warn-bg:#fff4dd;--ok:#0b6b3a;--ok-bg:#e3f4ea;--bad:#a12b2b;--bad-bg:#fbe5e5;--field:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141815;--card:#1d231f;--ink:#e8ece9;--muted:#9aa69f;--line:#323b35;--accent:#3fa572;--accent-ink:#0d130f;--warn:#f0b955;--warn-bg:#3a2e14;--ok:#7fd3a3;--ok-bg:#183326;--bad:#f09a9a;--bad-bg:#3b1d1d;--field:#141815}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input[type=search]{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-size:16px}
+button,.btn{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer;min-height:44px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:15px}
+.progress{margin-top:10px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);width:0}
+.count{font-size:14px;color:var(--muted);margin-top:4px}
+main{max-width:980px;margin:0 auto;padding:12px 16px 80px}
+.help{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.help ol{margin:6px 0 0;padding-left:20px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.p.done{border-left:6px solid var(--ok)}
+.p.flag{border-left:6px solid var(--warn)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.name{font-size:18px;font-weight:700}
+.meta{color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+.new{font-weight:700}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px}
+.form label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.form input[type=number],.form input[type=text],.form select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-size:16px}
+.status{font-size:13px;padding:2px 8px;border-radius:999px;display:inline-block}
+.s-open{background:var(--warn-bg);color:var(--warn)}
+.s-ok{background:var(--ok-bg);color:var(--ok)}
+.s-bad{background:var(--bad-bg);color:var(--bad)}
+.err{color:var(--bad);font-size:13px;margin-top:4px}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;display:none;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <h1>Index check: players with no index on file</h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Find a player" aria-label="Find a player">
+    <label class="chk"><input type="checkbox" id="openOnly"> Not verified only</label>
+    <button class="primary" id="save">Save to my computer</button>
+    <button id="exp">Export JSON</button>
+    <button id="imp">Import JSON</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+  <div class="progress"><div id="pbar"></div></div>
+  <div class="count" id="count"></div>
+</header>
+<main>
+  <div class="help">
+    <strong>How to check each player</strong>
+    <ol>
+      <li>Look the player up in the WHS admin.</li>
+      <li>If they have an index, type it in <em>WHS index</em> and choose <em>Index corrected</em>. If they really are scratch, choose <em>0 is correct</em>. If they are not in WHS, choose <em>Not in WHS</em>.</li>
+      <li>Check the new playing handicap in the table: it is worked out for the tee each card was played from (index x slope / 113 + rating - par, rounded, capped at index 30).</li>
+      <li>Tick <em>Verified against WHS</em> and add your initials.</li>
+      <li>Press <em>Save to my computer</em>, then send the file. The cards are recalculated and republished from it.</li>
+    </ol>
+    Your work is also kept in this browser, but the saved file is what gets applied.
+  </div>
+  <div id="list"></div>
+</main>
+<div id="msg" role="status"></div>
+<script>
+const SRC = {"tees":[{"id":"9e7ef900-185d-4995-9470-49f02b913d05","name":"Blue","rating":69.6,"slope":130,"par":70},{"id":"6d7cb6d0-ba84-44e3-9744-0e6c87b1a3b7","name":"Red","rating":72.1,"slope":126,"par":70},{"id":"b4661691-3791-40ed-bbb9-f494fadef538","name":"Silver","rating":67.9,"slope":127,"par":70},{"id":"acc66759-4379-42af-84de-a054c5e7cf11","name":"White","rating":67.9,"slope":127,"par":70}],"maxIndex":30,"rows":[{"day":1,"playerId":"b93eb73f-ede6-4b9b-b06c-0a07b6c982f8","regId":"ded4daeb-7db2-4514-81c1-35a2ab8a99f5","name":"CABREROS, VICTOR","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":0,"net":7,"gross":7},{"day":1,"playerId":"e7c58c78-d453-462d-8991-a95690eaa43e","regId":"d35e4834-7853-46d8-8778-c5cf8dbcd26e","name":"CHIN, MARVIN","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":0,"net":1,"gross":1},{"day":1,"playerId":"68be3c2b-ea7b-4dc5-a3a8-2e0de6878b92","regId":"7f707a53-6eac-40ad-9b68-4649584cdc55","name":"CLAVERO, AMBROSS","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":0,"net":11,"gross":11},{"day":1,"playerId":"95a54e2b-5aff-4f2e-a710-2e5c2e39d1fc","regId":"7ea7fb3d-604a-43bc-823e-a9ac530cbf98","name":"FERNANDEZ, TESS","index":0,"regTee":"Blue","cardLetter":"L","otherDayLetter":null,"teeUsed":"Red","playsOff":0,"net":1,"gross":1},{"day":1,"playerId":"f56c755c-9975-4bef-b3c2-ee565e16aaf7","regId":"b26097ff-2b98-4096-9eb1-586eacaf76c5","name":"GUZMAN, JOEL","index":0,"regTee":"Blue","cardLetter":null,"otherDayLetter":"B","teeUsed":"Blue","playsOff":0,"net":10,"gross":10},{"day":1,"playerId":"4d8d48b2-3bd9-4ace-a3d4-c585553cf9d4","regId":"ddac3473-0b82-4935-8d25-afc9a7a8ba57","name":"HONG, KEUN SEON","index":null,"regTee":null,"cardLetter":null,"otherDayLetter":"L","teeUsed":"Red","playsOff":0,"net":5,"gross":5},{"day":1,"playerId":"5b04857d-00f4-4f16-ab97-43197b9d1aa7","regId":"52960e55-486f-4720-b576-e58a5f73cc73","name":"JABINIGAY, EDGAR","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":0,"net":18,"gross":18},{"day":1,"playerId":"c26ca080-585a-4b9b-91d3-850ebae9cb22","regId":"41ee69ab-c447-4cb9-81e6-45ee6891f256","name":"LASTIMOSO, ROMEL","index":0,"regTee":"Blue","cardLetter":null,"otherDayLetter":"B","teeUsed":"Blue","playsOff":0,"net":18,"gross":18},{"day":1,"playerId":"63aaf0f4-6205-4b7d-8701-c6941b503e49","regId":"5a73d4a9-a1f0-4aae-b67f-b3bcf5e22cec","name":"LIBUNAO, BENEDICT","index":0,"regTee":"Blue","cardLetter":null,"otherDayLetter":"B","teeUsed":"Blue","playsOff":0,"net":0,"gross":0},{"day":1,"playerId":"3460b964-8d47-4185-8337-bc9986af23e1","regId":"8649c655-f17e-43cd-9fb4-a3e02d1f7c5f","name":"MANGALINDAN, VICTOR","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":0,"net":7,"gross":7},{"day":1,"playerId":"fb829a4f-6993-4920-be9d-96f8370a3509","regId":"19441156-b493-4858-848e-afee89adf57b","name":"MENDEZ, PAUL","index":0,"regTee":null,"cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":0,"net":25,"gross":25},{"day":1,"playerId":"024332ec-3ece-41e8-90d4-b5c4ed9ff99e","regId":"954b436e-e655-476c-9d9a-75b7ddd0ec45","name":"SANTA MARIA, JOEY","index":null,"regTee":null,"cardLetter":null,"otherDayLetter":"W","teeUsed":"White","playsOff":0,"net":10,"gross":10},{"day":1,"playerId":"13c475fa-0e3c-4ac4-8e38-ae1c569e48a8","regId":"fe109f74-4c57-4d24-bdae-51db945e24c4","name":"SICADA, ROBERT","index":null,"regTee":null,"cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":0,"net":3,"gross":3},{"day":1,"playerId":"e2424a51-08c5-4949-b21b-9056ea5b9501","regId":"1cbde7cf-c16d-44ab-a47a-52543e756b5e","name":"YEE, EDWARD","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":0,"net":14,"gross":14},{"day":2,"playerId":"79b78f83-7895-4a9b-96ca-850fc9fe63e4","regId":"d5748ecd-7493-42ff-af35-182bf0a94b8e","name":"ASENCIO, JOHN MARK","index":0,"regTee":null,"cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":26,"gross":26},{"day":2,"playerId":"4be1daba-6393-4431-8769-fc125c6f7104","regId":"339da74e-fe95-400b-b25f-37c162ddbff5","name":"BERMEJO, VICTOR LEX JR","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":2,"gross":2},{"day":2,"playerId":"bdd4ca1b-c62e-4a2c-9653-dd7d69437063","regId":"6ad18f67-87ab-4eed-b780-e8ad1c755591","name":"BINAS, MATT","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":8,"gross":8},{"day":2,"playerId":"e7c58c78-d453-462d-8991-a95690eaa43e","regId":"d35e4834-7853-46d8-8778-c5cf8dbcd26e","name":"CHIN, MARVIN","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":6,"gross":6},{"day":2,"playerId":"68be3c2b-ea7b-4dc5-a3a8-2e0de6878b92","regId":"7f707a53-6eac-40ad-9b68-4649584cdc55","name":"CLAVERO, AMBROSS","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":8,"gross":8},{"day":2,"playerId":"95a54e2b-5aff-4f2e-a710-2e5c2e39d1fc","regId":"7ea7fb3d-604a-43bc-823e-a9ac530cbf98","name":"FERNANDEZ, TESS","index":0,"regTee":"Blue","cardLetter":"L","otherDayLetter":null,"teeUsed":"Red","playsOff":null,"net":2,"gross":2},{"day":2,"playerId":"fee7089b-9870-4886-aa40-f9051cf0d5e0","regId":"26f5f61c-93a2-4423-8cef-9b5ae796249a","name":"GRIFFITHS, KIM","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":10,"gross":10},{"day":2,"playerId":"4d8d48b2-3bd9-4ace-a3d4-c585553cf9d4","regId":"ddac3473-0b82-4935-8d25-afc9a7a8ba57","name":"HONG, KEUN SEON","index":null,"regTee":null,"cardLetter":"L","otherDayLetter":null,"teeUsed":"Red","playsOff":null,"net":2,"gross":2},{"day":2,"playerId":"5b04857d-00f4-4f16-ab97-43197b9d1aa7","regId":"52960e55-486f-4720-b576-e58a5f73cc73","name":"JABINIGAY, EDGAR","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":19,"gross":19},{"day":2,"playerId":"3b51fa25-de73-46b9-886e-bb8eea422c2b","regId":"db3254d0-d12e-4bba-b510-02951f6b8f46","name":"LASTIMOSO, ROBERTO","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":8,"gross":8},{"day":2,"playerId":"c26ca080-585a-4b9b-91d3-850ebae9cb22","regId":"41ee69ab-c447-4cb9-81e6-45ee6891f256","name":"LASTIMOSO, ROMEL","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":11,"gross":11},{"day":2,"playerId":"63aaf0f4-6205-4b7d-8701-c6941b503e49","regId":"5a73d4a9-a1f0-4aae-b67f-b3bcf5e22cec","name":"LIBUNAO, BENEDICT","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":2,"gross":2},{"day":2,"playerId":"158e05d3-4bb5-44bf-ac26-298e590469f3","regId":"fbdd21c7-8698-45fc-872d-ef2a1edb8a96","name":"MACCSLIN, BRIAN","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":6,"gross":6},{"day":2,"playerId":"fb829a4f-6993-4920-be9d-96f8370a3509","regId":"19441156-b493-4858-848e-afee89adf57b","name":"MENDEZ, PAUL","index":0,"regTee":null,"cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":20,"gross":20},{"day":2,"playerId":"83762296-b93a-48fb-8f24-ce0e796193cf","regId":"bd1113e8-264b-4d71-9d0f-461501cdf3f1","name":"NG, LARRY","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":5,"gross":5},{"day":2,"playerId":"498b82ad-e385-4670-b25b-6ec84eaf0330","regId":"1274370b-3071-42b4-a3f8-a3e66c487351","name":"NG, ROCKY","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":6,"gross":6},{"day":2,"playerId":"024332ec-3ece-41e8-90d4-b5c4ed9ff99e","regId":"954b436e-e655-476c-9d9a-75b7ddd0ec45","name":"SANTA MARIA, JOEY","index":null,"regTee":null,"cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":14,"gross":14},{"day":2,"playerId":"13c475fa-0e3c-4ac4-8e38-ae1c569e48a8","regId":"fe109f74-4c57-4d24-bdae-51db945e24c4","name":"SICADA, ROBERT","index":null,"regTee":null,"cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":7,"gross":7},{"day":2,"playerId":"2d0dbf18-1893-49a3-9fb6-41c572b38468","regId":"c783c2e4-7be6-40e1-aa2c-fbf84566438d","name":"TICAO, JOSHUA","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":2,"gross":2},{"day":2,"playerId":"e2424a51-08c5-4949-b21b-9056ea5b9501","regId":"1cbde7cf-c16d-44ab-a47a-52543e756b5e","name":"YEE, EDWARD","index":0,"regTee":"Blue","cardLetter":"W","otherDayLetter":null,"teeUsed":"White","playsOff":null,"net":15,"gross":15},{"day":3,"playerId":"2eb7c5e9-1165-4341-8251-1599d954a304","regId":"f8063cb8-0d10-4b72-806f-acba72a6f181","name":"BACANI, LUIGI","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":3,"gross":3},{"day":3,"playerId":"bdd4ca1b-c62e-4a2c-9653-dd7d69437063","regId":"6ad18f67-87ab-4eed-b780-e8ad1c755591","name":"BINAS, MATT","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":4,"gross":4},{"day":3,"playerId":"b93eb73f-ede6-4b9b-b06c-0a07b6c982f8","regId":"ded4daeb-7db2-4514-81c1-35a2ab8a99f5","name":"CABREROS, VICTOR","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":9,"gross":9},{"day":3,"playerId":"7bbe5e37-3582-4469-ba51-0403c544e2ff","regId":"a38339e0-fd43-4dbf-8d95-988b144a13bd","name":"GABARLAN, KATHERINE","index":0,"regTee":"Blue","cardLetter":"L","otherDayLetter":null,"teeUsed":"Red","playsOff":null,"net":1,"gross":1},{"day":3,"playerId":"7594a60a-afcf-41cf-b308-54a810975652","regId":"bab2ce27-044e-4317-a54c-58f2285ac4d7","name":"JACAR, JANINE","index":0,"regTee":"Blue","cardLetter":"L","otherDayLetter":null,"teeUsed":"Red","playsOff":null,"net":5,"gross":5},{"day":3,"playerId":"d558d445-9192-40dd-a489-812e2bb00f47","regId":"e531914b-129b-48d3-a71e-de7a2d8f597d","name":"JAVA, MEGGY","index":0,"regTee":"Blue","cardLetter":"L","otherDayLetter":null,"teeUsed":"Red","playsOff":null,"net":3,"gross":3},{"day":3,"playerId":"3460b964-8d47-4185-8337-bc9986af23e1","regId":"8649c655-f17e-43cd-9fb4-a3e02d1f7c5f","name":"MANGALINDAN, VICTOR","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":9,"gross":9},{"day":3,"playerId":"10c88c31-e89f-44d3-a96c-d462c7f868d5","regId":"3ff564d9-9fab-439d-84df-c760e9923d4a","name":"MORENO, JUSTIN RAYNIER","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":2,"gross":2},{"day":3,"playerId":"32fc5162-baa7-4fd1-9f1e-0e661ecbaefa","regId":"1c50f76b-5b68-4f6f-b2d4-3a786594d0d8","name":"PAGDONSOLAN, MARK","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":2,"gross":2},{"day":3,"playerId":"46a012ef-13c7-4d4f-ac42-b29bdf758062","regId":"40f58259-aee1-40db-a7ef-fbf88ef48c17","name":"REYES, LLEWELYN","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":4,"gross":4},{"day":3,"playerId":"09c6b82a-b456-4c79-9692-38288f7e20aa","regId":"9b23172a-626b-4a56-9241-06773ba2e6ea","name":"SMITH, MICHAEL","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":9,"gross":9},{"day":3,"playerId":"4c495fd9-0cff-4992-b238-716ad48672c1","regId":"905ba98b-c296-498d-aad6-970abc27c56a","name":"TAYAO, KEVIN","index":0,"regTee":"Blue","cardLetter":null,"otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":31,"gross":31},{"day":3,"playerId":"d4e7dac3-8ef6-4bde-b4f4-4338dbc613fe","regId":"0b532a00-a7d7-4535-b080-8da5549054ce","name":"TECSON, BRYAN NEIL CHUA","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":14,"gross":14},{"day":3,"playerId":"2d0dbf18-1893-49a3-9fb6-41c572b38468","regId":"c783c2e4-7be6-40e1-aa2c-fbf84566438d","name":"TICAO, JOSHUA","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":3,"gross":3},{"day":3,"playerId":"b57c2d77-5a2e-4325-a41d-35bb6453507f","regId":"cf07258f-d58f-46f5-8b17-9dd0caf554f3","name":"TOLEDO, ANGELICA","index":0,"regTee":"Blue","cardLetter":"L","otherDayLetter":null,"teeUsed":"Red","playsOff":null,"net":6,"gross":6},{"day":3,"playerId":"dfcc4a3c-d582-41ca-a977-ebffd6b0d4a8","regId":"ddcb4178-229a-4d5b-a87b-57e3b61c48a6","name":"VASQUEZ, RUSSEL VANDRICK","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":24,"gross":6},{"day":3,"playerId":"b16e3b2b-639e-4185-bc24-5a4fbb69c229","regId":"3fe37c88-4499-41df-98b1-654e4b04b87b","name":"YAO, JOHNNIE","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":13,"gross":13},{"day":3,"playerId":"d5b1fc05-cd5a-40f9-93e6-38a1dd375e52","regId":"df8cb0cd-ac0d-48f4-b894-ad70093a98f5","name":"ZHANG, TOMMY","index":0,"regTee":"Blue","cardLetter":"B","otherDayLetter":null,"teeUsed":"Blue","playsOff":null,"net":1,"gross":1}],"builtAt":"11/14/2026, 8:08:57 PM"};
+const KEY = "teeline-index-check-2026-11-14-v1";
+const $ = (id) => document.getElementById(id);
+const tee = (name) => SRC.tees.find((t) => t.name === name);
+const playing = (idx, t) => { if (!t || idx === null || idx === "" || isNaN(idx)) return null; const used = Math.min(Number(idx), SRC.maxIndex ?? 99); const raw = used * (t.slope / 113) + (t.rating - t.par); return Math.floor(raw + 0.5); };
+const players = [];
+for (const r of SRC.rows) {
+  let p = players.find((x) => x.playerId === r.playerId);
+  if (!p) { p = { playerId: r.playerId, regId: r.regId, name: r.name, index: r.index, regTee: r.regTee, days: [] }; players.push(p); }
+  p.days.push(r);
+}
+players.sort((a, b) => a.name.localeCompare(b.name));
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+const get = (id) => (state[id] ??= { status: "", index: "", verified: false, by: "", note: "" });
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const say = (t) => { const m = $("msg"); m.textContent = t; m.style.display = "block"; clearTimeout(say.t); say.t = setTimeout(() => (m.style.display = "none"), 3500); };
+function problem(s) {
+  if (!s.status) return "Choose what the WHS admin shows.";
+  if (s.status === "corrected" && (s.index === "" || isNaN(Number(s.index)))) return "Type the WHS index.";
+  if (s.status === "corrected" && (Number(s.index) < -10 || Number(s.index) > 54)) return "An index is between -10 and 54.";
+  if (s.status === "corrected" && Number(s.index) === 0) return "Index 0: choose 0 is correct instead.";
+  if (s.verified && !s.by.trim()) return "Add your initials.";
+  return "";
+}
+function render() {
+  const q = $("q").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const openOnly = $("openOnly").checked;
+  const list = $("list"); list.innerHTML = "";
+  let done = 0;
+  for (const p of players) {
+    const s = get(p.playerId);
+    const ok = s.verified && !problem(s);
+    if (ok) done++;
+    const key = p.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, " ");
+    if (q && !q.split(/\s+/).every((w) => key.includes(w))) continue;
+    if (openOnly && ok) continue;
+    const idx = s.status === "zero" ? 0 : s.status === "corrected" ? Number(s.index) : null;
+    const el = document.createElement("section");
+    el.className = "p " + (ok ? "done" : "flag");
+    const badge = ok ? '<span class="status s-ok">Verified</span>' : s.status === "missing" ? '<span class="status s-bad">Not in WHS</span>' : '<span class="status s-open">To check</span>';
+    const rows = p.days.map((d) => {
+      const n = playing(idx, tee(d.teeUsed));
+      const cls = n === null || d.playsOff === null ? "" : n > d.playsOff ? "up" : n < d.playsOff ? "down" : "";
+      const src = d.cardLetter ? "card " + d.cardLetter : d.otherDayLetter ? "card " + d.otherDayLetter + " (other day)" : "registration";
+      return `<tr><td>Day ${d.day}</td><td>${d.teeUsed} <span class="meta">(${src})</span></td><td>${d.playsOff ?? "-"}</td><td class="new ${cls}">${n ?? "-"}</td><td>${d.net}</td><td>${d.gross}</td></tr>`;
+    }).join("");
+    el.innerHTML = `
+      <div class="top"><span class="name">${p.name}</span>${badge}</div>
+      <div class="meta">Index on file: ${p.index ?? "none"} · Registration tee: ${p.regTee ?? "none"}</div>
+      <div class="tw"><table><thead><tr><th>Day</th><th>Tee</th><th>Plays off now</th><th>New playing hcp</th><th>Net pts now</th><th>Gross pts</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="form">
+        <div><label for="st-${p.playerId}">What WHS shows</label><select id="st-${p.playerId}" data-f="status">
+          <option value="">Choose</option><option value="corrected">Index corrected</option><option value="zero">0 is correct (scratch)</option><option value="missing">Not in WHS</option></select></div>
+        <div><label for="ix-${p.playerId}">WHS index</label><input id="ix-${p.playerId}" type="number" step="0.1" inputmode="decimal" data-f="index" placeholder="e.g. 18.4"></div>
+        <div><label for="by-${p.playerId}">Checked by (initials)</label><input id="by-${p.playerId}" type="text" maxlength="12" data-f="by"></div>
+        <div><label for="nt-${p.playerId}">Note</label><input id="nt-${p.playerId}" type="text" data-f="note"></div>
+        <div><label class="chk"><input type="checkbox" data-f="verified"> Verified against WHS</label></div>
+      </div>
+      <div class="err">${s.verified ? problem(s) : ""}</div>`;
+    for (const inp of el.querySelectorAll("[data-f]")) {
+      const f = inp.dataset.f;
+      if (inp.type === "checkbox") inp.checked = !!s[f]; else inp.value = s[f] ?? "";
+      if (f === "index") inp.disabled = s.status !== "corrected";
+      inp.addEventListener(inp.type === "checkbox" || inp.tagName === "SELECT" ? "change" : "input", () => {
+        s[f] = inp.type === "checkbox" ? inp.checked : inp.value;
+        if (f === "status" && s.status !== "corrected") s.index = "";
+        persist();
+        if (inp.type === "checkbox" || inp.tagName === "SELECT") render(); else updateLive(el, p, s);
+      });
+    }
+    list.appendChild(el);
+  }
+  $("pbar").style.width = (players.length ? (100 * done) / players.length : 0) + "%";
+  $("count").textContent = `${done} of ${players.length} players verified against WHS`;
+}
+function updateLive(el, p, s) {
+  const idx = s.status === "zero" ? 0 : s.status === "corrected" ? Number(s.index) : null;
+  el.querySelectorAll("tbody tr").forEach((tr, i) => {
+    const d = p.days[i]; const n = playing(idx, tee(d.teeUsed)); const td = tr.children[3];
+    td.textContent = n ?? "-"; td.className = "new " + (n === null || d.playsOff === null ? "" : n > d.playsOff ? "up" : n < d.playsOff ? "down" : "");
+  });
+  el.querySelector(".err").textContent = s.verified ? problem(s) : "";
+}
+const payload = () => JSON.stringify({ format: "teeline-index-check", version: 1, exportedAt: new Date().toISOString(),
+  players: players.map((p) => ({ playerId: p.playerId, regId: p.regId, name: p.name, indexOnFile: p.index, ...get(p.playerId), index: get(p.playerId).index === "" ? null : Number(get(p.playerId).index), problem: problem(get(p.playerId)) || null })) }, null, 2);
+function download(name) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([payload()], { type: "application/json" })); a.download = name; a.click(); URL.revokeObjectURL(a.href); }
+$("save").onclick = async () => {
+  try {
+    if (window.showSaveFilePicker) {
+      const h = await window.showSaveFilePicker({ suggestedName: "index-check-progress.json", types: [{ description: "Index check", accept: { "application/json": [".json"] } }] });
+      const w = await h.createWritable(); await w.write(payload()); await w.close(); say("Saved to " + h.name + "."); return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  download("index-check-progress.json"); say("Saved index-check-progress.json to your Downloads folder.");
+};
+$("exp").onclick = () => { download("index-check-export.json"); say("Exported."); };
+$("imp").onclick = () => $("file").click();
+$("file").onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.format !== "teeline-index-check") throw new Error("This is not an index check file.");
+    let n = 0;
+    for (const x of j.players) if (players.some((p) => p.playerId === x.playerId)) { state[x.playerId] = { status: x.status ?? "", index: x.index ?? "", verified: !!x.verified, by: x.by ?? "", note: x.note ?? "" }; n++; }
+    persist(); render(); say(`Loaded ${n} players from the file.`);
+  } catch (e) { say("Could not load the file: " + e.message); }
+  ev.target.value = "";
+};
+$("q").oninput = render; $("openOnly").onchange = render;
+$("sub").textContent = `${players.length} players, ${SRC.rows.length} published cards held at their current handicap until the index is checked. Built ${SRC.builtAt}.`;
+render();
+</script>
+</body>
+</html>

@@ -1589,6 +1589,8 @@ export default function DrawPage() {
               players={playerById}
               regs={regById}
               names={names}
+              tees={tees}
+              maxIndex={tournament.config.maxIndex}
               shotgun={Boolean(shotgun)}
               selection={selection}
               activeId={active?.id ?? null}

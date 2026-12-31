@@ -8,7 +8,7 @@ import type { DeskRegistration, PlayerRecord } from "@/lib/data/types";
 import type { DrawGroup } from "@/lib/draw/validate";
 import { fmtHcp, fmtTime, photoOf } from "@/lib/format";
 import { matchesText } from "@/lib/names";
-import { UNCLASSIFIED_LABEL } from "@/lib/routing";
+import { type Tee, UNCLASSIFIED_LABEL } from "@/lib/routing";
 import { cn } from "@/lib/ui/cn";
 
 export type Selection = { kind: "player"; id: string } | { kind: "group"; n: number } | null;
@@ -98,6 +98,10 @@ export function SidePanel(props: {
   players: Map<string, PlayerRecord>;
   regs: Map<string, DeskRegistration>;
   names: Names;
+  /** The event's tees, for the course handicap on the player card. */
+  tees: Tee[];
+  /** The event's maximum index, held to before the course conversion. */
+  maxIndex: number;
   shotgun: boolean;
   selection: Selection;
   activeId: string | null;
@@ -115,7 +119,7 @@ export function SidePanel(props: {
   onSwapGroups: (a: number, b: number) => void;
   explain: (playerId: string) => RoutingExplanation | null;
 }) {
-  const { tab, draw, unplaced, players, regs, names, selection } = props;
+  const { tab, draw, unplaced, players, regs, names, tees, maxIndex, selection } = props;
   const [q, setQ] = useState("");
   const query = q.trim();
   const found = query
@@ -272,11 +276,12 @@ export function SidePanel(props: {
               const pl = players.get(selection.id);
               const r = regs.get(selection.id);
               if (!pl || !r) return <p className="muted">That player is no longer here.</p>;
+              const tee = r.teeId ? (tees.find((item) => item.id === r.teeId) ?? null) : null;
               const g = draw.find((x) => x.playerIds.includes(pl.id));
               const explanation = props.explain(pl.id);
               return (
                 <>
-                  <PlayerCard player={pl} reg={r} names={names} />
+                  <PlayerCard player={pl} reg={r} names={names} tee={tee} maxIndex={maxIndex} />
                   {r.provisional && (
                     <p className="notice warn" role="status">
                       <b>Provisional.</b> Missing {r.missing.join(", ")}. The player is in an

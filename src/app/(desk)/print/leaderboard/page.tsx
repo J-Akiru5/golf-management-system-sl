@@ -38,7 +38,7 @@ function dateLabel(date: string | null | undefined): string | null {
  * cards the desk has, not a stale public snapshot. The public page is the frozen publication.
  */
 export default function PrintLeaderboardPage() {
-  const { tournament, entries, regById, players, names, days, scoring } = useDesk();
+  const { tournament, entries, regById, players, names, days, scoring, tees } = useDesk();
   const playingDays = useMemo(() => playingDaysOfEvent(days), [days]);
   const [rounds, setRounds] = useState<Record<number, ScoringRoundView | null>>({});
   const [loading, setLoading] = useState(true);
@@ -136,7 +136,12 @@ export default function PrintLeaderboardPage() {
         playerId: entry?.playerId ?? null,
         name: player?.name ?? "—",
         side,
-        courseHandicap: registration?.playingHandicap ?? null,
+        // The sheet's column is the course handicap, so it is worked out from the index and tee
+        // below, in the model, rather than read from the capped playing figure.
+        index: registration?.frozenIndex ?? null,
+        tee: registration?.teeId
+          ? (tees.find((tee) => tee.id === registration.teeId) ?? null)
+          : null,
         cells: cellsFor(entry),
         total: null,
       };
@@ -159,13 +164,14 @@ export default function PrintLeaderboardPage() {
       });
     }
     return result;
-  }, [entries, regById, players, names, playingDays, rounds, days, tournament]);
+  }, [entries, regById, players, names, playingDays, rounds, days, tournament, tees]);
 
   const sheet = useMemo(
     () =>
       buildLeaderboardSheet({
         eventName: tournament?.name ?? "",
         asOf,
+        maxIndex: tournament ? tournament.config.maxIndex : null,
         days: playingDays.map((day) => ({
           dayNumber: day.dayNumber,
           label: day.label || `Day ${day.dayNumber}`,
@@ -173,7 +179,7 @@ export default function PrintLeaderboardPage() {
         })),
         pairs,
       }),
-    [tournament?.name, asOf, playingDays, pairs],
+    [tournament, asOf, playingDays, pairs],
   );
 
   if (!tournament) return <NeedsTournament what="The scores leaderboard" />;

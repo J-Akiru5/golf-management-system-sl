@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "web", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 3000 },
+    { "name": "demo", "runtimeExecutable": "node", "runtimeArgs": [".claude/demo-dev.cjs"], "port": 3010 },
+    { "name": "demo-qa", "runtimeExecutable": "node", "runtimeArgs": [".claude/demo-qa.cjs"], "port": 3011 }
+  ]
+}

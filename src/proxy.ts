@@ -105,6 +105,7 @@ export const config = {
     "/auth/:path*",
     "/my/:path*",
     "/admin/:path*",
+    "/awarding/:path*",
     "/tournaments/:path*",
     "/calendar/:path*",
     "/register/:path*",

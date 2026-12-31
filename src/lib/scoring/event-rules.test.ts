@@ -4,6 +4,7 @@ import {
   BAMBOO_TEE_2026_RULES,
   cardBoxNote,
   EVENT_SCORING_RULE_SETS,
+  eventCourseHandicap,
   eventHandicapSnapshot,
   eventPlayingHandicap,
   eventRulesFor,
@@ -143,6 +144,49 @@ describe("the event handicap rule", () => {
     });
     expect(allowance.ok).toBe(false);
     if (!allowance.ok) expect(allowance.code).toBe("invalid_rule");
+  });
+});
+
+describe("the course handicap a surface prints", () => {
+  /** The Blue tee from the owner's example: index 30 works out to 34 and plays off 30. */
+  const blue: TeeRatings = {
+    id: "blue",
+    name: "Men's Blue",
+    courseRating: 69.6,
+    slope: 130,
+    par: 70,
+  };
+
+  it("shows the tee's figure for a capped player while the card plays the capped number", () => {
+    const course = eventCourseHandicap({ index: 30, tee: blue, maxIndex: 30 });
+    expect(course).toBe(34);
+    expect(playing(30, blue)).toBe(30);
+  });
+
+  it("shows the same number as the playing handicap when nothing is cut", () => {
+    const course = eventCourseHandicap({ index: 12.4, tee: blue, maxIndex: 30 });
+    expect(course).toBe(14);
+    expect(playing(12.4, blue)).toBe(14);
+  });
+
+  it("caps the index at the event maximum before converting, and never caps the result", () => {
+    // 40 held to 30 gives the table's 34, not the 46 an uncapped index would give.
+    expect(eventCourseHandicap({ index: 40, tee: blue, maxIndex: 30 })).toBe(34);
+    expect(eventCourseHandicap({ index: 30, tee: blue, maxIndex: 24 })).toBe(27);
+  });
+
+  it("is a dash when the index or the tee is missing, never a guess", () => {
+    for (const index of [null, undefined]) {
+      expect(eventCourseHandicap({ index, tee: blue, maxIndex: 30 })).toBeNull();
+    }
+    expect(eventCourseHandicap({ index: 12.4, tee: null, maxIndex: 30 })).toBeNull();
+  });
+
+  it("is a dash for a tee or maximum the card itself would refuse", () => {
+    expect(
+      eventCourseHandicap({ index: 12.4, tee: { ...blue, slope: 0 }, maxIndex: 30 }),
+    ).toBeNull();
+    expect(eventCourseHandicap({ index: 12.4, tee: blue, maxIndex: Number.NaN })).toBeNull();
   });
 });
 

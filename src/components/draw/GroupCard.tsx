@@ -315,10 +315,10 @@ function GroupCardImpl(p: GroupCardProps) {
                 className="hcp mono"
                 title={
                   r.playingHandicap !== null
-                    ? "Course handicap"
+                    ? "Playing handicap"
                     : r.frozenIndex !== null
-                      ? "Index on the entry. No course handicap until the category is set."
-                      : "No course handicap"
+                      ? "Index on the entry. No playing handicap until the category is set."
+                      : "No playing handicap"
                 }
               >
                 {r.playingHandicap !== null

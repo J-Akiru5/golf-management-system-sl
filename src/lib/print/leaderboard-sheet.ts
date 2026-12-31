@@ -6,6 +6,8 @@
  * database. Days are the event's playing days, in day order; a day the player did not play is a
  * dash, never a zero.
  */
+import type { Tee } from "@/lib/routing";
+import { eventCourseHandicap } from "@/lib/scoring/event-rules";
 
 export interface LeaderboardDay {
   dayNumber: number;
@@ -26,8 +28,15 @@ export interface LeaderboardPlayer {
   playerId: string | null;
   name: string;
   side: "member" | "guest";
-  /** The course handicap the event scores this player from, or null. */
-  courseHandicap: number | null;
+  /** The registration's frozen index, or null when the player has none on file. */
+  index: number | null;
+  /** The tee on the registration, or null when it has none. */
+  tee: Tee | null;
+  /**
+   * Filled by `buildLeaderboardSheet`: the tee's course handicap for `index`, never capped. Null
+   * when the index or tee is missing, and the sheet prints a dash.
+   */
+  courseHandicap?: number | null;
   /** One entry per day, in the same order as the sheet's days. */
   cells: LeaderboardCell[];
   /** Filled by `buildLeaderboardSheet`. Null when no day has a result. */
@@ -89,12 +98,34 @@ export function orderPairs(pairs: readonly LeaderboardPair[]): LeaderboardPair[]
 export function buildLeaderboardSheet(input: {
   eventName: string;
   asOf: string;
+  /**
+   * The event's maximum index, held to before the course conversion, as the scoring card does. The
+   * result is never capped: the column is the course handicap, not the playing handicap. Null when
+   * the event has not loaded, and the column then prints a dash rather than a number from no rule.
+   */
+  maxIndex: number | null;
   days: readonly LeaderboardDay[];
   pairs: readonly LeaderboardPair[];
 }): LeaderboardSheet {
+  const courseOf = (player: LeaderboardPlayer) =>
+    input.maxIndex === null
+      ? null
+      : eventCourseHandicap({
+          index: player.index,
+          tee: player.tee,
+          maxIndex: input.maxIndex,
+        });
   const pairs = input.pairs.map((pair) => {
-    const member = { ...pair.member, total: playerTotal(pair.member.cells) };
-    const guest = { ...pair.guest, total: playerTotal(pair.guest.cells) };
+    const member = {
+      ...pair.member,
+      courseHandicap: courseOf(pair.member),
+      total: playerTotal(pair.member.cells),
+    };
+    const guest = {
+      ...pair.guest,
+      courseHandicap: courseOf(pair.guest),
+      total: playerTotal(pair.guest.cells),
+    };
     const withTotals: LeaderboardPair = { ...pair, member, guest };
     return { ...withTotals, teamTotal: pairTotal(withTotals) };
   });

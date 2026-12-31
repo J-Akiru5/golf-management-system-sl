@@ -47,9 +47,134 @@ Not blockers for the roster, still open: 39 public players have no class and 47 
 their entries were never routed. `SIASON, TIM` carries `203` on the sheet; the live index is 20.3 and
 is correct. `MANGALINDAN, VIC` on the sheet is the already-public `MANGALINDAN, VICTOR`.
 
+**Pair change applied on 15 Nov 2026**, at the owner's instruction and pair only: `ADORIO, RONNEL`
+(member) and `ASENCIO, JOHN MARK` (guest) now share pair 1 in `registration_pairs` and in
+`answers.teamNo` / `answers.role`. `SULPICO, RANDY` held pair 1 only through the legacy `answers.teamNo`
+fallback; that fallback is cleared and he has no pair. No day, session, tee time, group or round entry
+moved: `registration_days` and `round_entries` were fingerprinted before and after the change and are
+identical. The public team leaderboard reads the pair tables live, so both players show as `pair:1`
+without a republish.
+
+The same pass fixed the five pairs the organiser listed on the floor sheet, again pair only:
+
+| Pair | Member | Guest |
+| --- | --- | --- |
+| 90 | `PAMONAG, RAYMART` | `OMAYAN, TITO` |
+| 115 | `UY BRILLANTES, DENNIS` | `GUANZON, PAOLO` |
+| 165 | `BAUTISTA, ERNESTO` | `GALLAGA, ERIC` (no show, no card) |
+| 371 | `TAMBA, DAL` | `PELAYO, JUN REY` (different schedules, already paired) |
+| 372 | `BARCARLOS, GRETCHEN` | `BENEDICTO, ANDIE` (already paired) |
+
+`GUANZON` moved out of the one-sided pair 365, which is deleted. `GALLAGA` had `membership_type`
+`member` but no club membership record and the sheet lists him as the guest, so his registration is
+now `guest`; that is the only role correction in the pass. Schedules were fingerprinted again before
+and after: identical. The printed sheet now builds its roster from the pair tables, so a pair with a
+no-show side still prints and shows a dash instead of disappearing.
+
+**Tee correction, 15 Nov 2026.** `ITA-AS, TINA` was registered on the Blue tee, which gives a playing
+handicap of 22 from her index of 19.6. She plays the ladies (Red) tee: 19.6 × 126/113 + (72.1 − 70) =
+23.96, rounded to 24, which is the figure the owner gave. Her registration now points at the Red tee.
+The published snapshots for Day 2 and Day 3 still hold 22 because a snapshot is frozen once scoring
+starts, and only an owner or organizer session can correct it (`correct_handicap_snapshot` returns
+42501 to the service key). The desk's `Correct handicap` action on her card writes 24 from the Red tee
+and republishes both days; the expected public change is Day 2 net 33 → 35 and Day 3 net 40 → 42.
+
+**Freeze removed for live rounds (15 Nov 2026).** The owner asked for last-minute handicap corrections
+to go through from the floor. The card save no longer refuses a snapshot that differs from the WHS
+figure (`src/lib/scoring/event-card.ts`); a final round still refuses the card itself, which is the
+only status that keeps the lock. The database counterpart is
+`supabase/migrations/20261115000500_unfreeze_last_minute_handicap.sql`, which holds the handicap
+snapshot guard to a final round only. **The migration must be applied before the build ships**, or a
+card save with a changed figure fails with the old "frozen once scoring starts" error from the
+database. Until both land, `Correct handicap` is the path that works on the live site.
+
+**Admin handicap edit carries the tee (15 Nov 2026).** The player page's `Edit index` dialog now has a
+Tee select, defaulting to the registration tee and saved with the index, so a wrong tee on the paper
+card can be corrected from the desk. The dialog shows the course handicap and the playing handicap and
+runs the conversion through `eventPlayingHandicap`, the same function the scoring card uses, so index →
+course → allowance → cap cannot drift between the desk and the card. The Handicap card on the same
+page shows the tee-derived course handicap and notes when the registration holds a different number.
+`ITA-AS, TINA` now holds 24 on her registration, and the public board carries Day 2 net 35 and Day 3
+net 42 from that figure.
+
 ---
 
-## Final day of the 24th Bamboo Tee (plan of 15 Nov 2026)
+## Hardening mission (18 November 2026)
+
+The 24th Bamboo Tee is finished. The work now is to harden the app for the next event (21–22 December
+2026) without touching the database: everything that matters is deployed on `staging` and **no
+migration from 14–15 November has been applied**. Code must therefore stay correct when a function it
+names is still absent, and say so plainly instead of failing silently.
+
+Standing decisions for this mission:
+
+- `develop` is the integration branch; `staging` is the preview. No production promotion without a
+  release.
+- No schema, auth or RLS change is made as part of hardening. Migrations stay as files until the owner
+  applies them by name.
+- The owner's 17 November review is recorded in `docs/spec/IGCC_Tournament_Desk.md` and is the
+  authority for future-event rules (tee/age bands, live updates, QR, registration, events, privacy).
+
+Workstreams delegated on 18 November: a security and privacy audit, a performance and
+migration-readiness audit, and a builder pass that makes every "Course handicap" label show the course
+handicap rather than the capped playing handicap. Findings and their fixes are recorded in this
+section as they land.
+
+### Performance and migration audit, 18 November 2026
+
+Measured against the project `.env.local` names. Payloads: `public_team_leaderboard` 307 KB / 603 rows,
+674 ms warm and 4.9 s cold; `public_pairings_by_day` 286 KB; the leaderboard page makes **20**
+`public_player_scorecard` calls, each re-parsing all four published snapshots (1.87 MB) to return one
+card; the awarding podium polls **every 2.5 s** (48 RPCs/min per viewer); `/` is uncached and pays the
+full 307 KB per visit. Fixes taken now, all app-only: the home page reads through the public cache
+again, the pairings version cache is 30 s, the reveal cache is 5 s, and the podium's poll interval is
+adaptive and stops once every lane is released. Deferred to a migration: the scorecard RPC's snapshot
+scan, the leaderboard's per-card par sum, and the two missing indexes (`registrations (player_id)`,
+`registration_pair_members (pair_id)`).
+
+Known residual: the podium still passes `laneSignature` where the poller compares `revealSignature`, so
+a held lane can still trigger one `router.refresh()` per poll. The interval change and the stop reduce
+it; the clean fix needs the poller's contract.
+
+
+**Migration state is contested and must be settled before anything is applied.** The owner's brief says
+no 14–15 November migration is applied. The live project the local keys name has every object those
+files introduce, and 0 of 409 handicap snapshots disagree with the capped formula, while 38 would
+disagree without it. Most likely the local keys name production and staging is a different project, or
+the brief is stale. Do not apply a file twice; first read
+`select pg_get_functiondef('public.handicap_snapshot_guard()'::regprocedure);` and check whether it
+says `status = 'final'`.
+
+
+
+Verified against the live project and the repository. The database posture is otherwise careful: every
+public table is RLS default-deny, the anon-granted functions are the public read surfaces plus the
+entry form, every authenticated function checks a club role or the caller's own record, and public
+payloads carry no phone, email, birthdate or NGAP id.
+
+- **Critical, owner action.** The live project has `admin@gmail.com` as an **owner** of the club, and
+  the 17 November review recorded that account being used with `password123`. Rotate its password and
+  revoke its sessions before December. The app never printed these credentials; they were shared out
+  of band, which is why nothing in the code caught it. Rotating a production credential is an owner
+  decision, so it is not done here.
+- **High, owner action.** `member1@gmail.com` and `staff@gmail.com` still hold `desk`, and the four
+  `tabulator[n]@example.com` accounts still hold write access to the live scorecard documents. Disable
+  them now that the event is over, or give each volunteer a unique password.
+- **Fixed in code.** `/awarding` now requires a staff session (`src/lib/auth/routes.ts`,
+  `src/proxy.ts`), and the password reset refuses to build its link from a caller-controlled host when
+  `NEXT_PUBLIC_SITE_URL` is unset (`src/lib/auth/actions.ts`).
+- **Open, needs a migration.** An unauthenticated caller can still file an entry against an existing
+  member by exact name and create player rows (`submit_registration`), and `claim_player_record`
+  answers differently for "no match", "ambiguous" and "taken". Both are latent while entries are
+  closed; they matter before the December entry window opens.
+- **Operational.** One orphaned portrait for a deleted player is still readable from the public photo
+  bucket. Deleting it is a dashboard action.
+- **Policy.** The 24th field sheet with 161 real names, indexes and playing days is committed as
+  `supabase/seed/bamboo-tee-2026-field.sql`. It carries no contact data, but future sheets should load
+  from a gitignored path.
+
+
+
 
 Production is `v0.57.0`. Day 4 is the last playing day: every score and every handicap has to be final
 by the awarding. The owner is on the floor; the orchestrator builds, reviews and releases.

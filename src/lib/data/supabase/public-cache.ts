@@ -6,8 +6,10 @@ import type { PublicTeamLeaderboardData } from "@/lib/data/public-team-leaderboa
 import { loadPublicTeamLeaderboard } from "@/lib/data/public-team-leaderboard";
 import type { PublicProgramme } from "@/lib/data/types";
 import type { PublicAdvisory } from "@/lib/public/advisory";
+import type { PublicEvent } from "@/lib/public/highlights";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { loadPublicAdvisory } from "./public-advisory";
+import { loadPublicEvents } from "./public-events";
 import { loadPublicPairings } from "./public-pairings";
 import {
   loadPublicProgramme,
@@ -57,6 +59,13 @@ export function readPublicPairings(
 ): Promise<Awaited<ReturnType<typeof loadPublicPairings>>> {
   return cachedPublicRead(publicCacheKey("public-pairings", [tournamentKey(tournamentId)]), () =>
     loadPublicPairings(createSupabasePublicClient(), tournamentId),
+  );
+}
+
+/** The announced events the landing page's strip shows. Not tied to one event. */
+export function readPublicEvents(): Promise<PublicEvent[] | null> {
+  return cachedPublicRead(publicCacheKey("public-events", ["announced"]), () =>
+    loadPublicEvents(createSupabasePublicClient()),
   );
 }
 

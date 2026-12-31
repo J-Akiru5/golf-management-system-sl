@@ -270,10 +270,12 @@ describe("saving a desk-checked card under the event rules", () => {
     expect(view?.cards).toEqual([]);
   });
 
-  it("refuses to swap a frozen snapshot once the round is scoring", async () => {
+  it("swaps a differing snapshot while the round is scoring", async () => {
     const repo = repository({ roundStatus: "scoring" });
-    await expect(repo.saveEventCard("tournament-1", save())).rejects.toThrow("frozen");
-    // A player with no snapshot yet can still take the WHS figure while scoring.
+    const { view } = await repo.saveEventCard("tournament-1", save());
+    expect(view.cards).toHaveLength(1);
+    expect(view.players[0]?.handicap?.playingHandicap).toBe(18);
+    // A player with no snapshot yet takes the WHS figure the same way.
     const bravo = await repo.saveEventCard(
       "tournament-1",
       save({ playerId: "p2", captureKey: "key-2", cardHandicap: "9.4" }),

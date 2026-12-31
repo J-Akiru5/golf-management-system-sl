@@ -44,6 +44,7 @@ import { formatName } from "@/lib/names";
 import { nextPairNumber } from "@/lib/pairs/pairs";
 import { shrinkPhoto } from "@/lib/photo";
 import { rawCourseHandicap } from "@/lib/routing";
+import { eventCourseHandicap, eventPlayingHandicap } from "@/lib/scoring/event-rules";
 import { useDesk } from "@/lib/store/desk-store";
 
 const SOURCE_LABEL = {
@@ -129,8 +130,35 @@ export default function PlayerProfile({ params }: { params: Promise<{ id: string
   const latest = records[0] ?? null;
   const cutOff = selectIndexForCutOff(records, tournament.cutOffDate ?? "");
   const teeDef = reg?.teeId ? tees.find((t) => t.id === reg.teeId) : undefined;
+  // The index the conversion actually uses: held to the event maximum first, exactly as the card does.
+  const indexForConversion =
+    reg && reg.frozenIndex !== null ? Math.min(reg.frozenIndex, tournament.config.maxIndex) : null;
   const raw =
-    teeDef && reg && reg.frozenIndex !== null ? rawCourseHandicap(reg.frozenIndex, teeDef) : null;
+    teeDef && indexForConversion !== null ? rawCourseHandicap(indexForConversion, teeDef) : null;
+  // What the tee gives now, by the same function the scoring card uses. Kept beside the stored number
+  // so a stale registration is visible on this page instead of only on the card.
+  const handicapNow =
+    teeDef && reg && reg.frozenIndex !== null
+      ? eventPlayingHandicap({
+          index: reg.frozenIndex,
+          tee: teeDef,
+          rule: {
+            source: "whs",
+            maxIndex: tournament.config.maxIndex,
+            allowance: tournament.config.allowance,
+          },
+        })
+      : null;
+  const courseNow = handicapNow?.ok ? handicapNow.courseHandicap : null;
+  const playingNow = handicapNow?.ok ? handicapNow.playingHandicap : null;
+  const storedPlayingDiffers =
+    playingNow !== null && reg !== undefined && reg.playingHandicap !== playingNow;
+  // The poster's course handicap is the tee's figure, worked out the same way the player card's is.
+  const posterCourse = eventCourseHandicap({
+    index: reg?.frozenIndex ?? null,
+    tee: teeDef ?? null,
+    maxIndex: tournament.config.maxIndex,
+  });
 
   const shotgun = tournament.config.startFormat === "shotgun";
   const group = draw?.find((g) => g.playerIds.includes(player.id)) ?? null;
@@ -153,14 +181,19 @@ export default function PlayerProfile({ params }: { params: Promise<{ id: string
     ...(reg && reg.frozenIndex !== null
       ? [{ id: "index", label: "Handicap Index", value: fmtIndex(reg.frozenIndex) }]
       : []),
-    ...(reg && reg.playingHandicap !== null
-      ? [{ id: "playing", label: "Course handicap", value: fmtHcp(reg.playingHandicap) }]
+    // The poster offers both numbers, labelled for what they are: the tee's course handicap, and
+    // the playing handicap the event scores with after the allowance and the cap.
+    ...(reg && posterCourse !== null
+      ? [{ id: "course", label: "Course handicap", value: fmtHcp(posterCourse) }]
       : []),
     ...(reg?.categoryId
       ? [{ id: "category", label: "Category", value: names.category(reg.categoryId) }]
       : []),
     ...(reg?.flightId
       ? [{ id: "flight", label: "Flight", value: names.flight(reg.flightId) }]
+      : []),
+    ...(reg && reg.playingHandicap !== null
+      ? [{ id: "playing", label: "Playing handicap", value: fmtHcp(reg.playingHandicap) }]
       : []),
     ...(player.homeCourse ? [{ id: "home", label: "Home course", value: player.homeCourse }] : []),
   ];
@@ -233,6 +266,8 @@ export default function PlayerProfile({ params }: { params: Promise<{ id: string
               player={player}
               reg={reg}
               names={names}
+              tee={teeDef ?? null}
+              maxIndex={tournament.config.maxIndex}
               profileLink={false}
               variant="hero"
             />
@@ -303,13 +338,30 @@ export default function PlayerProfile({ params }: { params: Promise<{ id: string
             subtitle="The index comes from the NGAP import. The playing handicap is worked out for the tee."
           >
             {reg && raw !== null && reg.frozenIndex !== null && teeDef ? (
-              <p className="calc mono">
-                {fmtIndex(reg.frozenIndex)} × ({teeDef.slope} ÷ 113) + ({teeDef.courseRating} −{" "}
-                {teeDef.par}) = {raw.toFixed(1)}
-                {tournament.config.allowance !== 1 &&
-                  ` × ${Math.round(tournament.config.allowance * 100)}%`}{" "}
-                → <b>{fmtHcp(reg.playingHandicap)}</b>
-              </p>
+              <>
+                <p className="calc mono">
+                  {fmtIndex(indexForConversion)} × ({teeDef.slope} ÷ 113) + ({teeDef.courseRating} −{" "}
+                  {teeDef.par}) = {raw.toFixed(1)} → <b>{courseNow}</b> course handicap
+                  {tournament.config.allowance !== 1 && (
+                    <> × {Math.round(tournament.config.allowance * 100)}%</>
+                  )}{" "}
+                  → <b>{playingNow}</b> playing handicap
+                </p>
+                {reg.frozenIndex > tournament.config.maxIndex && (
+                  <p className="hint">
+                    The index on file is {fmtIndex(reg.frozenIndex)}. The event maximum holds it to{" "}
+                    {tournament.config.maxIndex} for the conversion, so the course handicap and the
+                    playing handicap above are worked out from {tournament.config.maxIndex}.
+                  </p>
+                )}
+                {storedPlayingDiffers && (
+                  <p className="hint">
+                    The registration holds {fmtHcp(reg.playingHandicap)} for this event. The tee and
+                    index above work out to {playingNow}; a committee adjustment or a tee saved
+                    after the registration explains the difference.
+                  </p>
+                )}
+              </>
             ) : (
               <p className="muted">
                 {reg?.frozenIndex === null

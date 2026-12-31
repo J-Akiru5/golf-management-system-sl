@@ -158,10 +158,11 @@ describe("planning a card under the event rules", () => {
     expect(message).toContain("field list");
   });
 
-  it("refuses to change a frozen snapshot that differs from the WHS figure", () => {
-    const message = refusal(withPlayer("p1", { handicap: makeSnapshotFor(30) }));
-    expect(message).toContain("frozen once scoring starts");
-    expect(message).toContain("WHS figure of 18");
+  it("changes a differing snapshot while the round is being scored", () => {
+    const plan = planEventCardSave(input(withPlayer("p1", { handicap: makeSnapshotFor(30) })));
+    if (!plan.ok) throw new Error(plan.message);
+    expect(plan.needsSnapshotWrite).toBe(true);
+    expect(plan.snapshot.playingHandicap).toBe(18);
   });
 
   it("may change a differing snapshot while the round is still open", () => {
@@ -228,7 +229,7 @@ describe("the handicap a card is scored with, for a save or an approval", () => 
     expect(plan.needsSnapshotWrite).toBe(false);
   });
 
-  it("names Correct handicap when a differing snapshot is frozen", () => {
+  it("plans the snapshot write when the stored figure differs", () => {
     const plan = planEventHandicap(
       handicapInput({
         player: {
@@ -239,10 +240,9 @@ describe("the handicap a card is scored with, for a save or an approval", () => 
         },
       }),
     );
-    if (plan.ok) throw new Error("The frozen snapshot was expected to be refused.");
-    expect(plan.message).toContain("frozen once scoring starts");
-    expect(plan.message).toContain("WHS figure of 18");
-    expect(plan.message).toContain("Correct handicap");
+    if (!plan.ok) throw new Error(plan.message);
+    expect(plan.needsSnapshotWrite).toBe(true);
+    expect(plan.snapshot.playingHandicap).toBe(18);
   });
 
   it("flags an index of 0 instead of refusing the card", () => {

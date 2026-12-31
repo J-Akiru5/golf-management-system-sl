@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeskRegistration, PlayerRecord } from "@/lib/data/types";
 import { fmtHcp, fmtIndex, photoOf } from "@/lib/format";
+import type { Tee } from "@/lib/routing";
+import { eventCourseHandicap } from "@/lib/scoring/event-rules";
 import { cn } from "@/lib/ui/cn";
 import { Avatar, StatusPill } from "./bits";
 
@@ -15,15 +17,17 @@ interface Names {
 
 /**
  * One consistent player card for the directory, the draw and the profile page.
- * Handicap Index (from NGAP) and course handicap (worked out from the tee) are always labelled
- * apart, because mixing them up is the commonest scoring mistake on the day. The event runs at a
- * 100% allowance, so the course handicap is also the number that scores.
+ * Handicap Index (from NGAP) and course handicap (the tee's own figure) are always labelled apart,
+ * because mixing them up is the commonest scoring mistake on the day. The course handicap is never
+ * capped: a capped player's card says 34 while they play off 30.
  * `hero` is the profile page's header: the name is the page heading.
  */
 export function PlayerCard({
   player,
   reg,
   names,
+  tee,
+  maxIndex,
   profileLink = true,
   variant = "compact",
   children,
@@ -31,12 +35,17 @@ export function PlayerCard({
   player: PlayerRecord;
   reg: DeskRegistration;
   names: Names;
+  /** The tee on the registration. Null when it has none, and the card prints a dash. */
+  tee: Tee | null;
+  /** The event's maximum index, held to before the conversion, as the scoring card does. */
+  maxIndex: number;
   profileLink?: boolean;
   variant?: "compact" | "hero";
   children?: ReactNode;
 }) {
   const hero = variant === "hero";
   const Name = hero ? "h1" : "h3";
+  const course = eventCourseHandicap({ index: reg.frozenIndex, tee, maxIndex });
   return (
     <div className={cn("card grid gap-4", hero && "gap-5 sm:p-6")}>
       <div className="flex min-w-0 items-center gap-3.5">
@@ -73,7 +82,7 @@ export function PlayerCard({
       </div>
       <dl className="m-0 grid grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-line bg-line">
         <Fact label="Handicap Index" value={fmtIndex(reg.frozenIndex)} num />
-        <Fact label="Course handicap" value={fmtHcp(reg.playingHandicap)} num strong />
+        <Fact label="Course handicap" value={fmtHcp(course)} num strong />
         <Fact label="Flight" value={names.flight(reg.flightId)} />
       </dl>
       {reg.reasons.length > 0 && (

@@ -12,10 +12,13 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getDeskMember } from "./member";
 import { safeRedirectPath } from "./redirect";
 
-/** The public address used in email links: the configured site URL wins, the request host is the fallback. */
-async function siteBase(): Promise<string> {
+/** The public address used in email links: the configured site URL wins, the request host is a local fallback. */
+async function siteBase(): Promise<string | null> {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
   if (configured) return configured;
+  // In production the link must never be built from a header the caller controls. Return nothing and
+  // let the caller refuse the request instead of mailing a link to an attacker's host.
+  if (process.env.NODE_ENV === "production") return null;
   const requestHeaders = await headers();
   const host =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
@@ -178,8 +181,10 @@ export async function requestPasswordReset(formData: FormData): Promise<void> {
   }
 
   const client = await createSupabaseServerClient();
+  const base = await siteBase();
+  if (!base) redirect("/forgot-password?error=site_url_missing");
   const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: `${await siteBase()}/auth/confirm?next=/reset-password`,
+    redirectTo: `${base}/auth/confirm?next=/reset-password`,
   });
   if (error) redirect("/forgot-password?error=reset_failed");
   redirect("/login?message=reset_sent");

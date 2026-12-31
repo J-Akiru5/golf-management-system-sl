@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { fmtHcp } from "@/lib/format";
 import {
   formatPoints,
   type LeaderboardPair,
@@ -32,7 +33,7 @@ function PairRow({
         )}
       </th>
       <td className={styles.classCell}>{pair.className ?? "—"}</td>
-      <td className={styles.hcpCell}>{player.courseHandicap ?? "—"}</td>
+      <td className={styles.hcpCell}>{fmtHcp(player.courseHandicap ?? null)}</td>
       {player.cells.map((cell, index) => (
         <td key={index} className={styles.dayCell}>
           {cell.points === null ? (

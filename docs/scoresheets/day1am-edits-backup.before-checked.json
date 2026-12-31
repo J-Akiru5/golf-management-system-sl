@@ -1,0 +1,19 @@
+{
+  "note": "Corrections typed into the Day 1 AM scores page, copied out of the open page on 12 Nov 2026 (second copy, about 17:00 PHT). Keyed by card id; holes are keyed by hole number. A card added by hand is stored whole.",
+  "mode": "written",
+  "edits": {
+    "d1-g17-sicada-robert": { "tee": "B", "hdcp": "0" },
+    "d1-g12-alinsangan-neil": { "tee": "B", "hdcp": "15" },
+    "d1-g8-gormley-robert-anthony": { "tee": "B", "holes": { "7": "X" } },
+    "d1-g2-henares-fidel": { "tee": "B", "hdcp": "8", "holes": { "11": "6" } },
+    "d1-g5-bernardo-jennifer": {
+      "hdcp": "30",
+      "holes": { "2": "X", "5": "4", "6": "X", "7": "X", "10": "X", "12": "5", "13": "4", "14": "X", "15": "6", "16": "4", "17": "5", "18": "5" }
+    },
+    "manual-mwdb186b": {
+      "id": "manual-mwdb186b", "manual": true, "name": "Charles Matiling", "group": "11", "tee": "B", "hdcp": "19",
+      "written": "", "verified": false,
+      "holes": ["6", "5", "X", "X", "5", "X", "X", "5", "5", "4", "X", "5", "3", "6", "6", "4", "6", "4"]
+    }
+  }
+}

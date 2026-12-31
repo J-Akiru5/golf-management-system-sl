@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Tee } from "@/lib/routing";
 import {
   buildLeaderboardSheet,
   formatPoints,
@@ -10,6 +11,9 @@ import {
   playerTotal,
 } from "./leaderboard-sheet";
 
+/** The owner's example: index 30 works out to 34 on this tee, and plays off 30 under the cap. */
+const BLUE: Tee = { id: "blue", name: "Men's Blue", courseRating: 69.6, slope: 130, par: 70 };
+
 const cell = (points: number | null, session: "AM" | "PM" | null = null): LeaderboardCell => ({
   points,
   session,
@@ -19,9 +23,10 @@ function player(
   name: string,
   side: "member" | "guest",
   cells: LeaderboardCell[],
-  courseHandicap: number | null = 18,
+  index: number | null = 12.4,
+  tee: Tee | null = BLUE,
 ): LeaderboardPlayer {
-  return { playerId: name, name, side, courseHandicap, cells };
+  return { playerId: name, name, side, index, tee, cells };
 }
 
 function pair(
@@ -33,8 +38,20 @@ function pair(
     pairNumber,
     className: "Class D",
     member: player("Member", "member", memberCells),
-    guest: player("Guest", "guest", guestCells, 22),
+    guest: player("Guest", "guest", guestCells, 16.4),
   };
+}
+
+const ONE_DAY = [{ dayNumber: 1, label: "Day 1", dateLabel: "Nov 12" }];
+
+function sheetFor(players: { member: LeaderboardPlayer; guest: LeaderboardPlayer }) {
+  return buildLeaderboardSheet({
+    eventName: "24th Bamboo Tee",
+    asOf: "15 Nov 2026, 10:32 AM",
+    maxIndex: 30,
+    days: ONE_DAY,
+    pairs: [{ pairNumber: 1, className: null, ...players }],
+  });
 }
 
 describe("playerTotal", () => {
@@ -100,6 +117,7 @@ describe("buildLeaderboardSheet", () => {
     const sheet = buildLeaderboardSheet({
       eventName: "24th Bamboo Tee",
       asOf: "15 Nov 2026, 10:32 AM",
+      maxIndex: 30,
       days: [
         { dayNumber: 1, label: "Day 1", dateLabel: "Nov 12" },
         { dayNumber: 2, label: "Day 2", dateLabel: "Nov 13" },
@@ -113,8 +131,56 @@ describe("buildLeaderboardSheet", () => {
     expect(sheet.pairs[0]?.teamTotal).toBe(134);
     expect(sheet.pairs[0]?.member.total).toBe(73);
     expect(sheet.pairs[0]?.guest.total).toBe(61);
-    expect(sheet.pairs[0]?.member.courseHandicap).toBe(18);
-    expect(sheet.pairs[0]?.guest.courseHandicap).toBe(22);
+    // 12.4 on the Blue tee is 14, and 16.4 is 18: nothing is capped at these indexes.
+    expect(sheet.pairs[0]?.member.courseHandicap).toBe(14);
+    expect(sheet.pairs[0]?.guest.courseHandicap).toBe(18);
+  });
+});
+
+describe("the course handicap column", () => {
+  it("is the tee's figure for a capped player, not the number the event scores with", () => {
+    const sheet = sheetFor({
+      member: player("Capped", "member", [cell(30)], 30),
+      guest: player("Partner", "guest", [cell(24)], 12.4),
+    });
+    // Index 30 on Blue is 34 in the club's table; the playing handicap is held to 30.
+    expect(sheet.pairs[0]?.member.courseHandicap).toBe(34);
+    expect(sheet.pairs[0]?.guest.courseHandicap).toBe(14);
+  });
+
+  it("caps the index at the event maximum before converting, never the result", () => {
+    const sheet = sheetFor({
+      member: player("Over", "member", [cell(30)], 40),
+      guest: player("Partner", "guest", [cell(24)], 12.4),
+    });
+    expect(sheet.pairs[0]?.member.courseHandicap).toBe(34);
+  });
+
+  it("prints a dash when the index or tee is missing, never a guess", () => {
+    const sheet = sheetFor({
+      member: player("No index", "member", [cell(30)], null),
+      guest: player("No tee", "guest", [cell(24)], 12.4, null),
+    });
+    expect(sheet.pairs[0]?.member.courseHandicap).toBeNull();
+    expect(sheet.pairs[0]?.guest.courseHandicap).toBeNull();
+  });
+
+  it("prints a dash when the event has not loaded a maximum", () => {
+    const sheet = buildLeaderboardSheet({
+      eventName: "24th Bamboo Tee",
+      asOf: "15 Nov 2026, 10:32 AM",
+      maxIndex: null,
+      days: ONE_DAY,
+      pairs: [
+        {
+          pairNumber: 1,
+          className: null,
+          member: player("Member", "member", [cell(30)], 12.4),
+          guest: player("Guest", "guest", [cell(24)], 16.4),
+        },
+      ],
+    });
+    expect(sheet.pairs[0]?.member.courseHandicap).toBeNull();
   });
 });
 

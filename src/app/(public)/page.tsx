@@ -9,9 +9,11 @@ import { TournamentCarousel } from "@/components/public/TournamentCarousel";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { TeeLineLogo } from "@/components/TeeLineLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { loadPublicTeamLeaderboard } from "@/lib/data/public-team-leaderboard";
-import { loadPublicEvents } from "@/lib/data/supabase/public-events";
-import { loadPublicReleaseState } from "@/lib/data/supabase/public-programme";
+import {
+  readPublicEvents,
+  readPublicReleaseState,
+  readPublicTeamLeaderboard,
+} from "@/lib/data/supabase/public-cache";
 import { demoOpenEvents } from "@/lib/public/demo-events";
 import {
   cutOffLabel,
@@ -34,7 +36,6 @@ import {
   twitterFor,
 } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { APP_VERSION_LABEL } from "@/lib/version";
 
 /**
@@ -85,7 +86,7 @@ function eventDayNumber(event: PublicEvent, today: string): number {
 async function openEvents(today: string): Promise<PublicEvent[]> {
   if (!isSupabaseConfigured()) return demoOpenEvents(today);
   try {
-    return (await loadPublicEvents(createSupabasePublicClient())) ?? [];
+    return (await readPublicEvents()) ?? [];
   } catch {
     return [];
   }
@@ -102,12 +103,11 @@ async function openEvents(today: string): Promise<PublicEvent[]> {
 async function leaderboardTeaser(): Promise<LeaderboardTeaserData | null> {
   if (!isSupabaseConfigured()) return null;
   try {
-    const client = createSupabasePublicClient();
     // The release state is asked first: while the desk is holding the results, the landing page
     // does not read a score at all.
-    const release = await loadPublicReleaseState(client).catch(() => null);
+    const release = await readPublicReleaseState().catch(() => null);
     if (release?.leaderboard === false) return null;
-    const board = await loadPublicTeamLeaderboard(client);
+    const board = await readPublicTeamLeaderboard();
     if (!board) return null;
     return buildLeaderboardTeaser(board);
   } catch {

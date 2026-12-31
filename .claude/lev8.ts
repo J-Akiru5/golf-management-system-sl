@@ -1,0 +1,12 @@
+import { createClient } from "@supabase/supabase-js";
+process.loadEnvFile(".env.local");
+const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const R3 = "7d74d5ac-9595-4fe0-9785-c59ec99e79b8", P = "3ef5d1a6-7e73-4cea-a96b-4129153b584a";
+const { data: a } = await db.from("scoring_audit").select("entity,action,created_at,reason,after").eq("round_id", R3).order("created_at", { ascending: false }).limit(8);
+console.log(JSON.stringify(a?.map((x) => [x.entity, x.action, x.created_at, JSON.stringify(x.after).slice(0, 160)]), null, 1));
+const { data: ha } = await db.from("approved_hole_scores").select("*").eq("round_id", R3).eq("player_id", P).limit(3);
+console.log(ha);
+const { data: ents } = await db.from("round_entries").select("*").eq("round_id", R3).limit(2); console.log(ents?.[0]);
+const { count: n } = await db.from("handicap_snapshots").select("*", { count: "exact", head: true }); console.log("all snapshots", n);
+const { data: pub } = await db.from("round_publications").select("*").eq("round_id", R3).order("version", { ascending: false }).limit(1).single();
+console.log(Object.keys(pub ?? {}), pub?.published_by, (pub?.snapshot as Record<string, unknown>)?.["source"]);

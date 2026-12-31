@@ -1,0 +1,14 @@
+import { createClient } from "@supabase/supabase-js";
+process.loadEnvFile(".env.local");
+const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const P = "3ef5d1a6-7e73-4cea-a96b-4129153b584a";
+const { data: pubs } = await db.from("round_publications").select("round_id,version,state,published_at").order("published_at", { ascending: false }).limit(6);
+console.log(pubs);
+const { data: sn } = await db.from("handicap_snapshots").select("id,round_id,round_entry_id,handicap_index,tee_id,slope,course_rating,course_par,allowance,rounding,course_handicap,playing_handicap,index_source,index_effective_date,created_at");
+const { data: ents } = await db.from("round_entries").select("id,round_id,registration_id,status");
+const { data: regs } = await db.from("registrations").select("id,player_id").eq("player_id", P);
+const myEnts = new Set((ents ?? []).filter((e) => regs?.some((r) => r.id === e.registration_id)).map((e) => e.id));
+console.log("my entries", [...myEnts].length, "snapshots total", sn?.length);
+for (const s of sn ?? []) if (myEnts.has(s.round_entry_id)) console.log("MINE", s);
+const { data: cards } = await db.from("scorecards").select("id,round_id,player_id,status,revision").eq("player_id", P);
+console.log("cards", cards);

@@ -7,6 +7,8 @@ const ERRORS: Record<string, string> = {
   email_required: "Enter the email address on your account.",
   reset_failed: "We could not send the email. Wait a minute and try again.",
   supabase_not_configured: "Email is off in this build because Supabase is not configured.",
+  site_url_missing:
+    "Password reset is unavailable because this deployment has no site address set. Ask the organizer to set NEXT_PUBLIC_SITE_URL.",
 };
 
 export default async function ForgotPasswordPage({

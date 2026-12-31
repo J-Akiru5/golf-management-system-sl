@@ -20,7 +20,7 @@ Answers from the organizer, 17 Oct 2026. These go into the system as tournament 
 | Handicap allowance | 100% | Per tournament |
 | Index cut-off date | Set per tournament. The index on that date is frozen for the event. | Per tournament |
 | Senior | 60+ | Per tournament |
-| Super Senior | 70+, Silver tee | Per tournament |
+| Super Senior | 75+, Silver tee (owner review, 17 November 2026; was 70+) | Per tournament |
 | Ladies | Own category and own tees | Per tournament |
 | Maximum handicap | 30, checked on the NGAP index. An index above 30 is capped at 30: the player still registers and the draw uses 30 (confirmed 8 November 2026, issue 190). | Per tournament |
 | Flights | Fixed handicap ranges, grouped by flight | Per tournament |
@@ -68,6 +68,50 @@ At the 100% allowance these events use, the playing handicap is the same number.
 | Women's Red | 72.1 | 126 | 70 |
 
 Men 70 and over play the Silver markers but use the White conversion, so Silver carries the White numbers. The committee may adjust a player's course handicap; the desk records the adjusted number against the override reason.
+
+## Owner review, 17 November 2026
+
+Source: the owner's review meeting of 17 November 2026. These are decisions and direction after the
+24th Bamboo Tee. Where a rule here differs from an earlier row, this section wins and the row above is
+updated in place.
+
+### The event that ran
+
+- 324 amateur participants at Iloilo Golf & Country Club, Santa Barbara. Positive feedback, and
+  inquiries from Manila and Cebu; Cebu alone has eight golf courses.
+- The desk ran shotgun draws, rotation schedules, member-guest pairs, 18 holes, and Stableford scoring
+  from the WHS playing handicap.
+
+### Tees and categories, confirmed 17 November 2026
+
+| Category | Age | Tee |
+| --- | --- | --- |
+| Men | under 60 | Blue |
+| Senior men | 60 to 74 | White |
+| Super senior men | 75 and over | Silver |
+| Ladies | any age | Ladies (Red) |
+
+The system converts the index to the course and playing handicap from the category's tee
+automatically. The desk does not type a converted number, and a category change carries the
+conversion with it.
+
+This supersedes the 17 October "Super Senior 70+" row and the tee line in the 24th Bamboo Tee
+conditions for events from December 2026 onward. The 24th Bamboo Tee keeps the tees it played.
+
+### Next event and scope
+
+- Next tournament: **21–22 December 2026**.
+- Complete system implementation targeted for the end of November 2026, then a three-month rollout
+  across Cebu, Negros and Manila.
+- **Registration page** for participants that collects every required field.
+- **Events section** that segregates tournaments, so historical data is read per event.
+- **QR codes**: pull a player's profile and index into a digital scorecard; public and admin scanners;
+  a manual override when computer vision misreads a name or a score.
+- **Live updates**: handicap and scorecard changes refresh without a reload (auto-refresh).
+- **Privacy**: historical tournament scores, private links for player cards, and a clear line between
+  public and private data. The zero-score and top-10 ranking questions are with Sir Phillips.
+- **Roles**: development lead (technology architecture) and technical implementation support officer
+  (platform configuration and testing), with an org chart and a named person per event site.
 
 ## Conditions of play: 24th IGCCI Bamboo Tee Invitational
 

@@ -15,6 +15,7 @@ export type Area = "public" | "player" | "staff";
 /** The desk. Every path here needs a club_members row. */
 export const STAFF_PREFIXES = [
   "/admin",
+  "/awarding",
   "/tournaments",
   "/calendar",
   "/register",

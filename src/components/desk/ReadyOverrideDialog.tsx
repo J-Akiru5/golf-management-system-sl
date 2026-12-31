@@ -12,8 +12,9 @@ import type {
   RegistrationEntry,
   Tournament,
 } from "@/lib/data/types";
-import { ageOn, playingHandicap, type Tee } from "@/lib/routing";
+import { ageOn, type Tee } from "@/lib/routing";
 import { matchFlights, teamClassValue } from "@/lib/routing/classify";
+import { eventPlayingHandicap } from "@/lib/scoring/event-rules";
 
 const INDEX_MIN = -10;
 const INDEX_MAX = 54;
@@ -92,27 +93,38 @@ export function ReadyOverrideDialog({
     indexValue === null ||
     (Number.isFinite(indexValue) && indexValue >= INDEX_MIN && indexValue <= INDEX_MAX);
   const overLimit = indexValue !== null && indexValid && indexValue > tournament.config.maxIndex;
-  // The event caps an index above its maximum. The index is kept as entered, and the class and the
-  // playing handicap are worked out from the capped number, exactly as the draw does.
-  const cappedIndex =
-    indexValue === null || !indexValid ? null : Math.min(indexValue, tournament.config.maxIndex);
   const age = birthdate ? ageOn(birthdate, tournament.config.date) : null;
   const category = tournament.categories.find((item) => item.id === categoryId) ?? null;
-  // The tee the category carries is only the fallback. The registration's own tee, set from the
-  // paper cards, is the one the event scores with, so it wins here and it is what the save sends.
-  const tee = overrideTee(
-    {
-      entryTeeId: entry.teeId,
-      registrationTeeId: registration.teeId,
-      categoryTeeId: category?.teeId,
-    },
-    tees,
-  );
-  const teeFromRegistration = Boolean(entry.teeId || registration.teeId);
-  const playing =
-    cappedIndex !== null && tee
-      ? playingHandicap(cappedIndex, tee, tournament.config.allowance, tournament.config.maxIndex)
-      : null;
+  // The tee the conversion runs on. The registration's own tee, set from the paper cards, is the
+  // default because that is the tee the event scores with. The desk can change it here, and the save
+  // writes it to the registration, so the card and the desk read the same number.
+  const [teeId, setTeeId] = useState(entry.teeId ?? registration.teeId ?? "");
+  const tee =
+    tees.find((item) => item.id === teeId) ??
+    overrideTee(
+      {
+        entryTeeId: entry.teeId,
+        registrationTeeId: registration.teeId,
+        categoryTeeId: category?.teeId,
+      },
+      tees,
+    );
+  // The same function the scoring card uses, so the admin page cannot disagree with the card by a
+  // stroke: index (capped at the event maximum) → course handicap on the tee → allowance → cap.
+  const handicap =
+    indexValue === null || !indexValid || !tee
+      ? null
+      : eventPlayingHandicap({
+          index: indexValue,
+          tee,
+          rule: {
+            source: "whs",
+            maxIndex: tournament.config.maxIndex,
+            allowance: tournament.config.allowance,
+          },
+        });
+  const course = handicap?.ok ? handicap.courseHandicap : null;
+  const playing = handicap?.ok ? handicap.playingHandicap : null;
   // The conditions of play let the committee adjust a course handicap. The adjustment is strokes on
   // the computed number, and it is stored with the reason below.
   const adjustmentValue = adjustment.trim() === "" ? 0 : Number(adjustment);
@@ -207,7 +219,7 @@ export function ReadyOverrideDialog({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        title={editing ? "Edit index and class" : "Mark player ready"}
+        title={editing ? "Edit index, tee and class" : "Mark player ready"}
         description={`${player.name} · ${tournament.name}`}
         className="w-[min(520px,calc(100vw-24px))]"
       >
@@ -222,8 +234,8 @@ export function ReadyOverrideDialog({
             <p className="m-0 text-[13px]">
               {editing ? (
                 <>
-                  <b>Correct the index this event uses.</b> The playing handicap is worked out again
-                  from the capped index and the class follows{" "}
+                  <b>Correct the index and the tee this event uses.</b> The playing handicap is
+                  worked out again from the capped index and the tee, and the class follows{" "}
                   {paired ? "the average of both partners" : "the new index"} unless you choose one.
                   Redraw or move the player on the board if the group should change too.
                 </>
@@ -292,7 +304,7 @@ export function ReadyOverrideDialog({
           </label>
 
           <label className="field">
-            <span>Category and tee</span>
+            <span>Category</span>
             <select
               value={categoryId}
               onChange={(event) => setCategoryId(event.target.value)}
@@ -311,15 +323,33 @@ export function ReadyOverrideDialog({
               })}
             </select>
             <span className="hint">
+              {categoryId === ""
+                ? "Leave it blank when the class is not known yet. The player still plays today."
+                : category === null
+                  ? "That category is no longer in the event settings."
+                  : "The category carries the age group and gender. The tee below decides the course handicap."}
+            </span>
+          </label>
+
+          <label className="field">
+            <span>Tee</span>
+            <select
+              value={tee?.id ?? ""}
+              onChange={(event) => setTeeId(event.target.value)}
+              aria-label="Tee"
+            >
+              {tees.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name} · rating {item.courseRating} · slope {item.slope}
+                </option>
+              ))}
+            </select>
+            <span className="hint">
               {tee
-                ? teeFromRegistration
-                  ? `This entry plays the ${tee.name} tee, so the playing handicap uses it.`
-                  : `No tee on the registration, so the category tee (${tee.name}) is used.`
-                : categoryId === ""
-                  ? "Leave it blank when the class is not known yet."
-                  : teeFromRegistration
-                    ? "The tee on this registration is not one of this event's tees, so the playing handicap cannot be worked out."
-                    : "This category has no tee set up in Settings."}
+                ? `${tee.name} is the tee the course handicap is worked out on. It is saved on the registration, so the card and the desk read the same number.`
+                : category?.teeId
+                  ? "This category names a tee that is not in the event's tees. Pick the tee the card carries."
+                  : "No tee is set for this entry. Pick the tee the card carries."}
             </span>
           </label>
 
@@ -356,15 +386,19 @@ export function ReadyOverrideDialog({
             </span>
           </label>
 
-          <div className="grid grid-cols-2 gap-3 rounded-[12px] bg-surface-sunken p-3 text-[13px]">
+          <div className="grid grid-cols-3 gap-3 rounded-[12px] bg-surface-sunken p-3 text-[13px]">
             <div>
-              <span className="overline !text-[10px]">Playing handicap</span>
-              <b className="block font-display text-xl">{adjusted ?? "—"}</b>
+              <span className="overline !text-[10px]">Course handicap</span>
+              <b className="block font-display text-xl">{course ?? "—"}</b>
               {tee ? (
                 <span className="hint block">on the {tee.name} tee</span>
               ) : (
                 <span className="hint block">No tee set for this entry yet.</span>
               )}
+            </div>
+            <div>
+              <span className="overline !text-[10px]">Playing handicap</span>
+              <b className="block font-display text-xl">{adjusted ?? "—"}</b>
               {adjusted !== null && adjustmentValue !== 0 && (
                 <span className="hint block">
                   Computed {playing}, adjusted by {adjustmentValue > 0 ? "+" : ""}

@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  * database gate: releasing is still the only way the results become readable, and that happens
  * through `set_public_release()` for a surface and the event's own row for a lane.
  */
-const CACHE = "public, s-maxage=3, stale-while-revalidate=6";
+const CACHE = "public, s-maxage=5, stale-while-revalidate=10";
 const NO_STORE = "no-store";
 
 export const GET = withApiTiming("GET /api/results/reveal", async () => {

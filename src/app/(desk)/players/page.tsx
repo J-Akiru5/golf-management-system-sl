@@ -29,9 +29,11 @@ import {
   pairingStatusFromQuery,
 } from "@/lib/data/pairing-status";
 import { isPlayerRemoved, playerStateLabel } from "@/lib/data/player-state";
+import type { DeskRegistration } from "@/lib/data/types";
 import { fmtHcp, fmtIndex, photoOf } from "@/lib/format";
 import { matchesText } from "@/lib/names";
 import { shrinkPhoto } from "@/lib/photo";
+import { eventCourseHandicap } from "@/lib/scoring/event-rules";
 import { useDesk } from "@/lib/store/desk-store";
 import { cn } from "@/lib/ui/cn";
 
@@ -89,6 +91,7 @@ function Players() {
     pendingRefreeze,
     member,
     status: deskStatus,
+    tees,
   } = useDesk();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -309,6 +312,21 @@ function Players() {
     }
   }
 
+  /**
+   * The tee's course handicap for a row: the figure the club's printed table carries, with the
+   * index held to the event maximum first and no cap on the result. A row with no index or tee is a
+   * dash, not a guess. The stored `playingHandicap` is a different number and is labelled as such.
+   */
+  function courseHandicapOf(reg: DeskRegistration | undefined): number | null {
+    if (!reg || !tournament) return null;
+    const tee = reg.teeId ? (tees.find((item) => item.id === reg.teeId) ?? null) : null;
+    return eventCourseHandicap({
+      index: reg.frozenIndex,
+      tee,
+      maxIndex: tournament.config.maxIndex,
+    });
+  }
+
   if (!tournament) return <NeedsTournament what="The player directory" />;
 
   return (
@@ -515,7 +533,7 @@ function Players() {
                       "—"
                     )}
                   </td>
-                  <td className="num mono">{fmtHcp(r?.playingHandicap ?? null)}</td>
+                  <td className="num mono">{fmtHcp(courseHandicapOf(r))}</td>
                   <td>{names.flight(r?.flightId ?? null)}</td>
                   <td>
                     {isPlayerRemoved(p) && (
@@ -673,7 +691,7 @@ function Players() {
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="overline !text-[10px]">Playing</dt>
+                  <dt className="overline !text-[10px]">Playing hcp</dt>
                   <dd className="m-0 font-display font-bold tnum">
                     {fmtHcp(r?.playingHandicap ?? null)}
                   </dd>

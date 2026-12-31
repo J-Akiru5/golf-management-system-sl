@@ -203,6 +203,34 @@ export function eventPlayingHandicap(input: EventHandicapInput): EventHandicapRe
   };
 }
 
+/**
+ * The course handicap a desk surface prints beside the index: the tee's own figure for the
+ * registration index, with the index held to the event maximum first and no cap on the result. An
+ * index of 30 that plays off 30 on the Blue tee still reads 34, the number the club's printed table
+ * carries, because the course handicap is the tee's figure and the cap belongs to the playing
+ * handicap.
+ *
+ * The conversion is the one the card is scored with (`courseHandicap` after the same index cap), so
+ * the label and the card cannot disagree by a stroke. A missing index, a missing or unusable tee, or
+ * a maximum that is not a usable limit is null: the surface prints a dash rather than a guess.
+ */
+export function eventCourseHandicap(input: {
+  /** The registration's frozen index. Null or missing means no index is on file. */
+  index: number | null | undefined;
+  /** The ratings of the tee on the player's registration. */
+  tee: TeeRatings | null | undefined;
+  /** The event's maximum index. */
+  maxIndex: number;
+}): number | null {
+  if (!Number.isFinite(input.maxIndex) || input.maxIndex < HANDICAP_INDEX_LIMITS.min) return null;
+  const tee = input.tee;
+  if (!tee || teeProblems(tee)[0]) return null;
+  if (input.index === null || input.index === undefined) return null;
+  const onFile = Math.round(input.index * 10) / 10;
+  if (!Number.isFinite(onFile) || onFile < HANDICAP_INDEX_LIMITS.min) return null;
+  return courseHandicap(Math.min(onFile, input.maxIndex), tee);
+}
+
 export interface CardBoxReading {
   /** The box as typed, trimmed. Empty when it is blank. */
   text: string;

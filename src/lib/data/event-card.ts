@@ -8,8 +8,9 @@ import type { Scorecard } from "@/lib/scoring/types";
  * The demo and the connected repository both use this, so the order of steps and the refusals are
  * the same in both. Only the three writes differ, and they are handed in.
  *
- * Order matters. A handicap snapshot is frozen once the round starts scoring and approving the first
- * card starts it, so the WHS handicap snapshot is written first, then the card, then the approval.
+ * Order matters. The snapshot is written before the card, because the approval reads it. A round that
+ * is still live accepts a changed snapshot; a final round refuses the card altogether before this
+ * point. The snapshot write is audited by the database, so a last-minute correction is traceable.
  */
 
 export interface SaveEventCardInput {
