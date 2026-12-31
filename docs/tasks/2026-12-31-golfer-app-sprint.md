@@ -1,4 +1,4 @@
-# Golfer app sprint — 15 January 2027
+﻿# Golfer app sprint — 15 January 2027
 
 Autonomous delivery board for the golfer app (plan engraved in `docs/spec/IGCC_Tournament_Desk.md`,
 "Golfer app and UX refresh"). Last updated: 31 December 2026 (batch 1 merged: Home, Schedule,
@@ -79,8 +79,7 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 - **Known scorecard gap (T2.1b).** The portal does not yet expose an active round id in every state;
   first-time card entry can show "This round is not open for card entry yet." Follow-up after T1.3/
   T1.4 unless the builder already covers it.
-- **Staging (31 Dec).** PR #373 (`promote/staging-golfer-batch1`, base `staging`, from `develop`
-  `db041c58`) promotes the green batch for preview testing while remaining screens build.
+- **Staging (31 Dec).** PR #373 merged: `staging` is at `d6558910` (batch 1 plus the staging-branch UI check fixes) for preview testing.
 - **Parallel builders (31 Dec).** Dispatched T1.3 Leaderboard (`feat/golfer-leaderboard`), T1.4 My
   Golf (`feat/golfer-profile`), T2.2 Course Explorer (`feat/golfer-course`, holes read RPC approved)
   and T3.1 Expo scaffold (`feat/golfer-mobile`). Each runs focused typecheck/lint/tests in its own
