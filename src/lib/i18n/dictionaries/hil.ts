@@ -887,6 +887,56 @@ export const hil: Dictionary = {
     errorLocale: "Pili sang hambal.",
     backHome: "Balik sa TeeLine",
   },
+  // Desk player-card queue: ang kaugalingon nga entry sang player source lamang; ang desk card
+  // ang nagapabilin nga opisyal.
+  desk: {
+    playerCards: {
+      title: "Ginpadala sang player · indi opisyal",
+      badge: "Ginpadala sang player — indi opisyal",
+      hint: "Ang kaugalingon nga entry sang player source lamang para sa desk. Indi ini ginabilang tubtob nga tan-awon mo, i-save ang desk card kag aprubahan ini.",
+      refresh: "I-refresh",
+      refreshing: "Nagare-refresh…",
+      loading: "Nagakarga sang mga ginpadala nga card sang player…",
+      demo: "Wala sing ginpadala nga card sang player sa sample round. Ang konektado nga round nagabasa sini gikan sa database.",
+      empty:
+        "Wala sing ginahulat nga ginpadala nga card sang player. Kon magpadala ang player gikan sa golfer app, magaguwa ini diri.",
+      unavailable:
+        "Indi pa bukas ang mga ginpadala nga card sang player. Indi pa na-apply ang migration 20261231000000_player_scorecards.sql.",
+      day: "Adlaw {day}",
+      revision: "Rebisyon {revision}",
+      submittedAt: "Ginpadala {when}",
+      submittedAtUnknown: "Wala mahibal-i ang oras sang pagpadala",
+      className: "Klase: {name}",
+      group: "Grupo {group}",
+      groupAndHole: "Grupo {group} · hole {hole}",
+      holesLabel: "Mga ginpadala nga hole",
+      writtenTotal: "Nakasulat nga total",
+      deskCard: "Aprubado nga desk card, rebisyon {revision}",
+      noDeskCard: "Wala pa aprubado nga desk card para sa player nga ini.",
+      diffMatch: "Nagatugma ang tanan nga hole sa aprubado nga desk card.",
+      diffSummary:
+        "Mga hole nga lain sa aprubado nga desk card: {count}. Ang desk card ang nagapabilin nga awtoritatibo kon indi mo ini tadlungon.",
+      diffHole: "Desk: {value}",
+      writtenMatch: "Nagatugma ang nakasulat nga total sa desk card.",
+      writtenMismatch:
+        "Lain ang nakasulat nga total: card sang player {submitted}, desk card {desk}.",
+      useCard: "Gamita ang card nga ini",
+      reject: "Isalikway",
+      rejecting: "Ginasalikway…",
+      rejectReasonLabel: "Rason sang pag-salikway (indi magmubo sa 3 ka character)",
+      rejectReasonPlaceholder: "Ngaa indi magamit ang card nga ini?",
+      rejectReasonRequired:
+        "Kinahanglan sang rason ang pag-salikway nga indi magmubo sa 3 ka character.",
+      rejectDone: "Ginsalikway. Makita sang player ang rason sa iya card.",
+      historyTitle: "Bag-o lang naresolba",
+      historyEmpty: "Wala pa sing ginbaton ukon ginsalikway nga ginpadala sa round nga ini.",
+      historyAccepted: "Ginbaton · naka-link nga desk card",
+      historyRejected: "Ginsalikway",
+      historyReason: "Rason: {reason}",
+      historyDecidedAt: "Naresolba {when}",
+      historyLinked: "Naka-link sa aprubado nga desk card.",
+    },
+  },
   // Golfer shell: ang lima ka tab para sa naka-sign in nga players kag sa public guests, upod ang
   // matinud-anon nga placeholder copy para sa mga route nga mabaton pa ang screen.
   golfer: {

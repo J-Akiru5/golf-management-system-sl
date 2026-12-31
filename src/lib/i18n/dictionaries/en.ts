@@ -872,6 +872,53 @@ export const en = {
     errorLocale: "Choose a language.",
     backHome: "Back to TeeLine",
   },
+  // Desk player-card queue: a player's own entry is a source only; the desk card stays official.
+  desk: {
+    playerCards: {
+      title: "Player submitted · not official",
+      badge: "Player submitted — not official",
+      hint: "A player's own entry is a source for the desk only. It does not count until you check it, save a desk card and approve it.",
+      refresh: "Refresh",
+      refreshing: "Refreshing…",
+      loading: "Loading player-submitted cards…",
+      demo: "The sample round has no player submissions. A connected round reads them from the database.",
+      empty:
+        "No player-submitted card is waiting. When a player sends one from the golfer app, it appears here.",
+      unavailable:
+        "Player-submitted cards are not switched on yet. Migration 20261231000000_player_scorecards.sql has not been applied.",
+      day: "Day {day}",
+      revision: "Revision {revision}",
+      submittedAt: "Submitted {when}",
+      submittedAtUnknown: "Submitted time unknown",
+      className: "Class: {name}",
+      group: "Group {group}",
+      groupAndHole: "Group {group} · hole {hole}",
+      holesLabel: "Submitted holes",
+      writtenTotal: "Written total",
+      deskCard: "Approved desk card, revision {revision}",
+      noDeskCard: "No approved desk card yet for this player.",
+      diffMatch: "Every hole matches the approved desk card.",
+      diffSummary:
+        "Holes that differ from the approved desk card: {count}. The desk card stays authoritative unless you correct it.",
+      diffHole: "Desk: {value}",
+      writtenMatch: "Written total matches the desk card.",
+      writtenMismatch: "Written total differs: player card {submitted}, desk card {desk}.",
+      useCard: "Use this card",
+      reject: "Reject",
+      rejecting: "Rejecting…",
+      rejectReasonLabel: "Reason for rejecting (at least 3 characters)",
+      rejectReasonPlaceholder: "Why is this card not usable?",
+      rejectReasonRequired: "A rejection needs a reason of at least 3 characters.",
+      rejectDone: "Rejected. The player sees the reason on their card.",
+      historyTitle: "Recently decided",
+      historyEmpty: "No accepted or rejected submission for this round yet.",
+      historyAccepted: "Accepted · linked desk card",
+      historyRejected: "Rejected",
+      historyReason: "Reason: {reason}",
+      historyDecidedAt: "Decided {when}",
+      historyLinked: "Linked to an approved desk card.",
+    },
+  },
   // Golfer shell: the five tabs for signed-in players and public guests, plus honest placeholder
   // copy for routes whose screens arrive in later tasks.
   golfer: {

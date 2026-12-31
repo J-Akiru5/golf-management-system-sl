@@ -882,6 +882,55 @@ export const tl: Dictionary = {
     errorLocale: "Pumili ng wika.",
     backHome: "Bumalik sa TeeLine",
   },
+  // Desk player-card queue: ang sariling entry ng player ay source lamang; nananatiling opisyal
+  // ang desk card.
+  desk: {
+    playerCards: {
+      title: "Isinumite ng player · hindi opisyal",
+      badge: "Isinumite ng player — hindi opisyal",
+      hint: "Ang sariling entry ng player ay pinagmumulan lamang para sa desk. Hindi ito nabibilang hanggang suriin mo, i-save ang desk card at aprubahan ito.",
+      refresh: "I-refresh",
+      refreshing: "Nagre-refresh…",
+      loading: "Naglo-load ng mga isinumiteng card ng player…",
+      demo: "Walang isinumiteng card ng player sa sample round. Ang konektadong round ay nagbabasa nito mula sa database.",
+      empty:
+        "Walang naghihintay na isinumiteng card ng player. Kapag nagpadala ang player mula sa golfer app, lalabas ito rito.",
+      unavailable:
+        "Hindi pa nakabukas ang mga isinumiteng card ng player. Hindi pa naiaaplay ang migration 20261231000000_player_scorecards.sql.",
+      day: "Araw {day}",
+      revision: "Rebisyon {revision}",
+      submittedAt: "Isinumite {when}",
+      submittedAtUnknown: "Hindi alam ang oras ng pagsusumite",
+      className: "Klase: {name}",
+      group: "Grupo {group}",
+      groupAndHole: "Grupo {group} · hole {hole}",
+      holesLabel: "Mga isinumiteng hole",
+      writtenTotal: "Nakasulat na total",
+      deskCard: "Aprubadong desk card, rebisyon {revision}",
+      noDeskCard: "Wala pang aprubadong desk card para sa player na ito.",
+      diffMatch: "Tumutugma ang lahat ng hole sa aprubadong desk card.",
+      diffSummary:
+        "Mga hole na naiiba sa aprubadong desk card: {count}. Nananatiling awtoritatibo ang desk card maliban kung itatama mo ito.",
+      diffHole: "Desk: {value}",
+      writtenMatch: "Tumutugma ang nakasulat na total sa desk card.",
+      writtenMismatch:
+        "Naiiba ang nakasulat na total: card ng player {submitted}, desk card {desk}.",
+      useCard: "Gamitin ang card na ito",
+      reject: "Tanggihan",
+      rejecting: "Tinatanggihan…",
+      rejectReasonLabel: "Dahilan ng pagtanggi (hindi bababa sa 3 character)",
+      rejectReasonPlaceholder: "Bakit hindi magagamit ang card na ito?",
+      rejectReasonRequired: "Kailangan ng dahilan ang pagtanggi na hindi bababa sa 3 character.",
+      rejectDone: "Tinanggihan. Makikita ng player ang dahilan sa kanyang card.",
+      historyTitle: "Kamakailang naresolba",
+      historyEmpty: "Wala pang tinanggap o tinanggihang isinumite sa round na ito.",
+      historyAccepted: "Tinanggap · naka-link na desk card",
+      historyRejected: "Tinanggihan",
+      historyReason: "Dahilan: {reason}",
+      historyDecidedAt: "Naresolba {when}",
+      historyLinked: "Naka-link sa aprubadong desk card.",
+    },
+  },
   // Golfer shell: ang limang tab para sa naka-sign in na players at sa public guests, kasama ang
   // tapat na placeholder copy para sa mga route na darating pa ang screen.
   golfer: {
