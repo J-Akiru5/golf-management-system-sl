@@ -75,6 +75,12 @@ workspace reusing `packages/core` and `packages/tokens`; Flutter rejected. Autho
 in `docs/spec/IGCC_Tournament_Desk.md`, "Golfer app and UX refresh". Delivery runs autonomously in
 phases; owner gates are schema/auth/RLS migrations, credentials, rule changes and production data.
 
+**Progress.** 31 Dec 2026: `packages/tokens` merged (`bc83a41d`) — official brand tokens with
+contrast ratio and CSS-parity tests against `src/app/globals.css`; 3,429 tests pass. Player-card
+intake diagnosis merged (`docs/tasks/2026-12-31-player-card-intake.md`): additive
+`player_scorecards` intake table and three definer RPCs, desk review at `/scores/review`, pending
+owner approval. Golfer shell and course explorer research are in progress in their worktrees.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
