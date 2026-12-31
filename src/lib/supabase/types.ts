@@ -1391,6 +1391,16 @@ export interface Database {
         Args: { p_tournament?: string | null };
         Returns: Json;
       };
+      /**
+       * Verified course name and the 18 hole rows (number, par, stroke index) for one event, or the
+       * current event. Added by hand with 20261231000100_public_course_holes.sql (approved 31 Dec
+       * 2026, local only; an older database answers PGRST202). Returns an unconfirmed payload with
+       * no par or stroke index unless the event confirms its course data and all holes are valid.
+       */
+      public_course_holes: {
+        Args: { p_tournament?: string | null };
+        Returns: Json;
+      };
       /** One player's frozen scorecards, for the public profile tab. Added by 20261108003000. */
       public_player_scorecard: {
         Args: { p_player: string; p_tournament?: string | null };

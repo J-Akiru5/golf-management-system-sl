@@ -5,6 +5,7 @@ import {
   indexFromEntries,
   mapOwnProfile,
   normalizeContact,
+  profileFromPortal,
   validateContact,
 } from "./profile";
 
@@ -198,6 +199,14 @@ describe("mapOwnProfile", () => {
     });
     expect(profile?.membership.type).toBeNull();
   });
+
+  it("marks the profile verified only when the row explicitly says verified true", () => {
+    const base = { player: { id: "p1", name: "Ferdinand Salazar" } };
+    expect(mapOwnProfile(base)?.verified).toBe(false);
+    expect(mapOwnProfile({ ...base, verified: false })?.verified).toBe(false);
+    expect(mapOwnProfile({ ...base, verified: "true" })?.verified).toBe(false);
+    expect(mapOwnProfile({ ...base, verified: true })?.verified).toBe(true);
+  });
 });
 
 const entry = (over: Partial<PortalEntry>): PortalEntry => ({
@@ -221,6 +230,24 @@ const entry = (over: Partial<PortalEntry>): PortalEntry => ({
   starts: [],
   scorecards: [],
   ...over,
+});
+
+describe("profileFromPortal", () => {
+  it("builds an unverified record from the linked portal player and entries", () => {
+    const profile = profileFromPortal({ id: "p1", name: "FERDINAND SALAZAR", ngapId: "30177" }, [
+      entry({ dates: ["2026-11-12"], frozenIndex: 11.4 }),
+    ]);
+    expect(profile).toMatchObject({
+      linked: true,
+      player: { id: "p1", name: "FERDINAND SALAZAR", ngapId: "30177" },
+      handicap: { index: 11.4, effectiveDate: "2026-11-12" },
+      membership: { type: null, memberNumber: null },
+      clubName: null,
+      photo: { private: false, public: false, publicConsentAt: null },
+      verified: false,
+    });
+    expect(profile.pair).toBeUndefined();
+  });
 });
 
 describe("indexFromEntries", () => {
