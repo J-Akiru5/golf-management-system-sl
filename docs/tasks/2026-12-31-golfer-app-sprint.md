@@ -23,15 +23,15 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | Task | Branch | Worktree | Scope | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
 | T0.1 | `docs/golfer-app-ssot` | `.worktrees/teeo-accommodate` | SSOT, sprint board | — | done |
-| T0.3 | `feat/golfer-tokens` | `.worktrees/golfer-tokens` | `packages/tokens` from official tokens; contrast tests; no app CSS change | T0.1 | in progress |
+| T0.3 | `feat/golfer-tokens` | `.worktrees/golfer-tokens` | `packages/tokens` from official tokens; contrast tests; no app CSS change | T0.1 | done (`bc83a41d`) |
 | T0.4 | `feat/golfer-shell` | `.worktrees/golfer-shell` | Golfer/public bottom-tab shell (Home, Schedule, Course, Leaderboard, My Golf, context Score), guest public version, reusing `(player)` + public shells | T0.1 | queued |
 | T1.1 | `feat/golfer-home` | `.worktrees/golfer-home` | Home: tee-off card, flight partners, quick tiles (signed-in + guest event home) | T0.4 | queued |
 | T1.2 | `feat/golfer-schedule` | `.worktrees/golfer-schedule` | Schedule & Flights: My Flight / Tournament Draw, `.ics`, directions, Teeo handoff | T0.4 | queued |
 | T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | queued |
 | T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | queued |
-| T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis only: how a player-submitted card reaches the desk review queue | T0.1 | queued |
-| T2.1 | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Personal scorecard entry (offline queue, partner scores, submit to desk) | T2.0 owner migration gate | queued |
-| T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | queued |
+| T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
+| T2.1 | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Personal scorecard entry (offline queue, partner scores, submit to desk) | T2.0 + owner migration gate | blocked on owner approval of `20261231000000_player_scorecards.sql` |
+| T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | research done (`127e6c9a`); blocked on owner read RPC + verified hole data |
 | T3.x | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app reusing core + tokens; TestFlight + Android internal | T0.3, T0.4 | queued |
 
 ## Rules for every task
@@ -56,6 +56,8 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 
 ## Owner gates pending
 
-- Approval of additive migrations for personal scorecard storage and cross-event history (T2.1).
-- Verified hole data for Course Explorer (T2.2); yardages/GPS explicitly later.
+- Approval of the additive migration `20261231000000_player_scorecards.sql` (player-submitted card intake: `player_scorecards` table + `player_submit_scorecard` / `player_own_scorecards` / `decide_player_scorecard` RPCs; design in `docs/tasks/2026-12-31-player-card-intake.md`). T2.1 is blocked on this approval.
+- A read RPC for `holes` (players and guests cannot read the table directly under RLS) and owner
+  confirmation of the verified par/stroke-index data for Course Explorer (T2.2). Design in
+  `docs/tasks/2026-12-31-course-explorer.md`. No yardages, map or GPS until verified data exists.
 - App store choice (default Android internal + iOS TestFlight first).
