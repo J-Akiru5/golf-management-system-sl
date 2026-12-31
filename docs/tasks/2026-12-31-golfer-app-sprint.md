@@ -1,7 +1,8 @@
 # Golfer app sprint — 15 January 2027
 
 Autonomous delivery board for the golfer app (plan engraved in `docs/spec/IGCC_Tournament_Desk.md`,
-"Golfer app and UX refresh"). Last updated: 31 December 2026.
+"Golfer app and UX refresh"). Last updated: 31 December 2026 (batch 1 merged: Home, Schedule,
+Scorecard, Desk queue).
 
 **Deadline:** live and usable before **15 January 2027**.
 **Authority:** `docs/spec/IGCC_Tournament_Desk.md`, plus `docs/brand/README.md` and the brand
@@ -25,15 +26,15 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T0.1 | `docs/golfer-app-ssot` | `.worktrees/teeo-accommodate` | SSOT, sprint board | — | done |
 | T0.3 | `feat/golfer-tokens` | `.worktrees/golfer-tokens` | `packages/tokens` from official tokens; contrast tests; no app CSS change | T0.1 | done (`bc83a41d`) |
 | T0.4 | `feat/golfer-shell` | `.worktrees/golfer-shell` | Golfer/public bottom-tab shell (Home, Schedule, Course, Leaderboard, My Golf, context Score), guest public version, reusing `(player)` + public shells | T0.1 | done (`b798ea4b`) |
-| T1.1 | `feat/golfer-home` | `.worktrees/golfer-home` | Home: tee-off card, flight partners, quick tiles (signed-in `/my` + public guest event home) | T0.4 | in progress |
-| T1.2 | `feat/golfer-schedule` | `.worktrees/golfer-schedule` | Schedule & Flights: My Flight / Tournament Draw, `.ics`, directions, Teeo handoff | T0.4 | in progress |
-| T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | queued |
-| T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | queued |
+| T1.1 | `feat/golfer-home` | `.worktrees/golfer-home` | Home: tee-off card, flight partners, quick tiles (signed-in `/my` + public guest event home) | T0.4 | done (`f1947cab`, check:ui 315/0) |
+| T1.2 | `feat/golfer-schedule` | `.worktrees/golfer-schedule` | Schedule & Flights: My Flight / Tournament Draw, `.ics`, directions, Teeo handoff | T0.4 | done (`8cd3d0b2`, 3,514 tests; check:ui 315/0) |
+| T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | dispatched 31 Dec |
+| T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | dispatched 31 Dec |
 | T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
 | T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | done (`202e0cca`, merged `a78a85d7`) |
-| T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | in progress |
-| T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | in progress |
-| T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | research done (`127e6c9a`); blocked on owner read RPC + verified hole data |
+| T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | done (`4e71d36a`, 3,545 tests; check:ui 315/0) |
+| T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | done (`9ab07cd9`, 3,580 tests; check:ui 315/0) |
+| T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | dispatched 31 Dec (read RPC approved; verified-data-only gate) |
 | T3.x | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app reusing core + tokens; TestFlight + Android internal | T0.3, T0.4 | queued |
 
 ## Rules for every task
@@ -71,6 +72,13 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Postgres 17, API, Studio) from the migrations; live Supabase host (`egfwfyznbndunqfqzxjx`) was
   NXDOMAIN on 31 Dec. Local data is the migration+seed baseline until the project resumes and can be
   dumped into it.
+- **Batch 1 merged 31 Dec.** Home `f1947cab`, Schedule `8cd3d0b2`, Scorecard `4e71d36a`, Desk queue
+  `9ab07cd9`; `develop` is `9ab07cd9` after the docs record. Schedule, scorecard and desk-card
+  worktrees cleaned up after verified merge (no uncommitted work, commits reachable on
+  `origin/develop`). Merged-worktree cleanup keeps disk free under the S: limit seen this tick.
+- **Known scorecard gap (T2.1b).** The portal does not yet expose an active round id in every state;
+  first-time card entry can show "This round is not open for card entry yet." Follow-up after T1.3/
+  T1.4 unless the builder already covers it.
 
 ## Owner gates pending
 
@@ -78,7 +86,8 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   card intake: `player_scorecards` table + `player_submit_scorecard` / `player_own_scorecards` /
   `decide_player_scorecard` RPCs; design in `docs/tasks/2026-12-31-player-card-intake.md`). Applied
   locally once the local stack is up; the owner applies it to the real project when it resumes.
-- **Explained 31 Dec, awaiting yes:** a read-only RPC exposing the 18 golf holes (number, par, stroke
-  index) from `holes` to players/guests, because RLS blocks direct reads; Course Explorer v1 only
-  shows verified hole data and no yardages or GPS.
+- **Approved 31 Dec:** a read-only RPC exposing the 18 golf holes (number, par, stroke index) from
+  `holes` to players/guests, because RLS blocks direct reads; Course Explorer v1 only shows verified
+  hole data and no yardages or GPS. Build ships it as an additive migration (local apply; owner
+  applies to the real project when it resumes).
 - App store choice: default accepted (Android internal + iOS TestFlight).

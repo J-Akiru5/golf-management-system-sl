@@ -104,6 +104,14 @@ revision cap, audit rows and the rule that acceptance only links an approved des
 fixture-tested on the local Supabase stack; 18 migration guard tests; full suite 3,466 tests pass.
 Owner applies it to the real project when it resumes.
 
+**Golfer screens batch 1 merged (31 Dec 2026).** Home (`f1947cab`) at `/my` and guest `/event`;
+Schedule & Flights (`8cd3d0b2`); personal scorecard at `/my/score` (`4e71d36a`, 3,545 tests,
+`check:ui` 315 passed, 0 console errors); desk player-submitted card queue at `/scores/review`
+(`9ab07cd9`, 3,580 tests, `check:ui` 315 passed). The player scorecards migration stays local until
+the live project resumes. The owner approved the read-only holes RPC for Course Explorer v1, which
+shows verified hole data only (no yardages, no GPS). Next dispatches: T1.3 Leaderboard, T1.4 My
+Golf, T2.2 Course Explorer.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
