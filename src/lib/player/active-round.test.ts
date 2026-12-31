@@ -90,6 +90,20 @@ describe("activeRoundFor", () => {
     expect(activeRoundFor([onlyDayOne], "2026-11-13")).toBeNull();
   });
 
+  it("does not borrow a later day's start for an earlier playing day", () => {
+    const dayTwo = start({ dayNumber: 2, hole: 1, time: "07:00" });
+    const onlyDayTwo = entry({
+      dates: ["2026-11-12", "2026-11-13"],
+      start: dayTwo,
+      starts: [dayTwo],
+    });
+    expect(activeRoundFor([onlyDayTwo], "2026-11-12")).toBeNull();
+    expect(activeRoundFor([onlyDayTwo], "2026-11-13")).toMatchObject({
+      dayNumber: 2,
+      start: { hole: 1 },
+    });
+  });
+
   it("keeps the round active all playing day, even with a published card", () => {
     const withCard = entry({
       scorecards: [

@@ -272,6 +272,26 @@ export function submissionStatusView(status: PersonalCardStatus): SubmissionStat
   return { labelKey: "golfer.scorecard.statusPending", tone: "warn" };
 }
 
+export interface PersonalCardSubmitState {
+  demo: boolean;
+  serverStatus: "ok" | "not_installed" | "error";
+  complete: boolean;
+  targetRoundId: string | null;
+}
+
+/**
+ * Why the personal card cannot be sent right now, as the message key the screen shows, or null
+ * when it can be sent. A complete card with no round id keeps the honest "not open for card entry
+ * yet" message instead of sending to a guessed round.
+ */
+export function personalCardSubmitBlocker(state: PersonalCardSubmitState): TranslationKey | null {
+  if (state.demo) return "golfer.scorecard.submitDisabledDemo";
+  if (state.serverStatus === "not_installed") return "golfer.scorecard.statusNotInstalled";
+  if (!state.complete) return "golfer.scorecard.submitNeedsAll";
+  if (state.targetRoundId === null) return "golfer.scorecard.submitNeedsRound";
+  return null;
+}
+
 function mapSubmitSuccess(data: unknown): SubmitSuccess | null {
   const root = asRecord(data);
   const nested = asRecord(pick(root, "submission", "scorecard", "result"));
@@ -355,10 +375,19 @@ export interface PublishedRoundRef {
 }
 
 /**
- * The round id the player's active day belongs to. The portal does not return a competition round
- * id for an unpublished round directly, so this reads every verified source that carries one:
- * the entry's own round id when the portal supplies it, a published card in the portal, an earlier
- * own submission, then the public published rounds for the same event and day.
+ * The round id the player's active day belongs to, from the player-readable sources that carry one:
+ *
+ *   1. an entry-level round id when the portal payload supplies one (`roundId`);
+ *   2. the player's own frozen published card for the active day in the portal;
+ *   3. a published round for the same event and date, from `public_published_rounds()`;
+ *   4. an earlier own submission for the same day that is not known to belong to another event;
+ *   5. a published round for the same event and playing day when its reference carries no date.
+ *
+ * A round that has been opened but has no publication, no card and no earlier submission exposes
+ * no round id through those reads: `public_published_rounds()` only lists rounds with a
+ * `round_publications` row, `player_portal_entries()` only carries cards from publications, and
+ * `competition_rounds` itself is not readable by a player. In that state this returns null and the
+ * screen keeps the honest "not open for card entry yet" message instead of inventing an id.
  */
 export function roundIdForActiveRound(
   active: ActiveRound,
@@ -374,19 +403,40 @@ export function roundIdForActiveRound(
   const card = byDate ?? byDay;
   if (card?.roundId) return card.roundId;
 
-  const ownMatch = own.find((row) => {
+  const eventRounds = published.filter((round) => round.tournamentId === active.entry.tournamentId);
+  // An exact date match is the published round for today. Check it before the day-only fallback so
+  // a reference without a date can never take precedence over a dated one.
+  const publishedByDate = eventRounds.find((round) => round.playDate === active.date);
+  if (publishedByDate) return publishedByDate.roundId;
+
+  const publishedByDay = eventRounds.find(
+    (round) => round.playDate === "" && round.dayNumber === active.dayNumber,
+  );
+
+  // `player_own_scorecards()` does not return the tournament id, so an own row is accepted only
+  // when the published list does not place its round in another event.
+  const otherEventRoundIds = new Set(
+    published
+      .filter((round) => round.tournamentId !== active.entry.tournamentId)
+      .map((round) => round.roundId),
+  );
+  const ownForActiveRound = (row: OwnScorecard): boolean => {
     if (row.tournamentId !== null && row.tournamentId !== active.entry.tournamentId) return false;
-    if (row.playDate !== null) return row.playDate === active.date;
+    if (otherEventRoundIds.has(row.roundId)) return false;
+    return row.playDate === active.date;
+  };
+  const ownDated = own.find(ownForActiveRound);
+  if (ownDated) return ownDated.roundId;
+
+  if (publishedByDay) return publishedByDay.roundId;
+
+  const ownByDay = own.find((row) => {
+    if (row.playDate !== null) return false;
+    if (row.tournamentId !== null && row.tournamentId !== active.entry.tournamentId) return false;
+    if (otherEventRoundIds.has(row.roundId)) return false;
     return row.dayNumber !== null && row.dayNumber === active.dayNumber;
   });
-  if (ownMatch?.roundId) return ownMatch.roundId;
-
-  const publishedMatch = published.find((round) => {
-    if (round.tournamentId !== active.entry.tournamentId) return false;
-    if (round.playDate === active.date) return true;
-    return round.dayNumber === active.dayNumber && round.playDate === "";
-  });
-  return publishedMatch?.roundId ?? null;
+  return ownByDay?.roundId ?? null;
 }
 
 /**

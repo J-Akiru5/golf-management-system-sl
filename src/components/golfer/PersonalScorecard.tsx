@@ -13,6 +13,7 @@ import {
   loadOwnScorecards,
   type OwnScorecard,
   type PersonalCardStatus,
+  personalCardSubmitBlocker,
   type SubmitFailureReason,
   submissionStatusView,
   submitPersonalCard,
@@ -469,15 +470,12 @@ export function PersonalScorecard({
     targetRoundId !== null &&
     !alreadySent &&
     !(queued !== null && sending);
-  const blockingKey: TranslationKey | null = demo
-    ? "golfer.scorecard.submitDisabledDemo"
-    : serverStatus === "not_installed"
-      ? "golfer.scorecard.statusNotInstalled"
-      : !complete
-        ? "golfer.scorecard.submitNeedsAll"
-        : targetRoundId === null
-          ? "golfer.scorecard.submitNeedsRound"
-          : null;
+  const blockingKey = personalCardSubmitBlocker({
+    demo,
+    serverStatus,
+    complete,
+    targetRoundId,
+  });
   const submitLabel: TranslationKey = sending
     ? "golfer.scorecard.submitSending"
     : alreadySent
