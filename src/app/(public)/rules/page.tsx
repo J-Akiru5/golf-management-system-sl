@@ -1,7 +1,6 @@
 import { Download, ExternalLink, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { RulesSections } from "@/components/public/RulesSections";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -156,8 +155,6 @@ function ConditionsOfPlay() {
           </a>
         </div>
       </section>
-
-      <PublicBottomBar />
     </main>
   );
 }

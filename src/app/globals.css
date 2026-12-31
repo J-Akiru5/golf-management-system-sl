@@ -2102,6 +2102,7 @@
 @media print {
   .no-print,
   .shell-chrome,
+  .golfer-guest-desktop-nav,
   .mobile-tabbar {
     display: none !important;
   }
@@ -5421,6 +5422,70 @@ html[data-textsize="large"] {
       transition: none;
     }
   }
+}
+
+/* Guest golfer shell: the same five tabs as the player bar, with Sign in in place of My Golf.
+   Phones use the shared fixed .mobile-tabbar; wide screens get this forest row with the current
+   tab in gold-on-forest. */
+.golfer-guest-desktop-nav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .golfer-guest-desktop-nav {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    gap: 2px;
+    padding-inline: max(24px, env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid color-mix(in srgb, var(--on-forest) 16%, transparent);
+    background: var(--forest);
+    color: var(--on-forest);
+  }
+
+  .golfer-guest-desktop-nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--on-forest-muted);
+    font-family: var(--f-display);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .golfer-guest-desktop-nav-item svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .golfer-guest-desktop-nav-item:hover {
+    color: var(--on-forest);
+  }
+
+  .golfer-guest-desktop-nav-item[aria-current="page"] {
+    color: var(--gold-on-forest);
+    box-shadow: inset 0 -2px 0 var(--gold-on-forest);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .golfer-guest-desktop-nav-item {
+      transition: none;
+    }
+  }
+}
+
+/* Five golfer tabs share the phone bar: keep every tab a 44px target and let its label fit. */
+.golfer-tabbar .mobile-tabbar-item {
+  min-width: 44px;
+  padding-inline: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
 }
 
 /* A short, purposeful enter. It runs when a page's root block mounts after navigation. */
@@ -9973,3 +10038,843 @@ html[data-textsize="large"] {
   filter: brightness(0) invert(1);
   opacity: 0.95;
 }
+
+/* ---------- Personal scorecard (/my/score) ----------
+   Tokens only. The personal label uses gold ink on the soft gold surface (tested pair), the court
+   numbers use the condensed display face, and every interactive target is at least 44 px. */
+.ps-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.ps-hole-number {
+  font-family: var(--f-condensed);
+  font-size: 56px;
+  line-height: 0.9;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.ps-holes {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+
+.ps-hole-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: 600 15px / 1 var(--f-sans);
+  cursor: pointer;
+}
+
+.ps-hole-chip[data-entered="true"] {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.ps-hole-chip[data-picked-up="true"] {
+  border-style: dashed;
+}
+
+.ps-hole-chip[aria-current="step"] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.ps-hole-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ps-stepper {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 12px;
+}
+
+.ps-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ps-step:hover:not([disabled]) {
+  background: var(--surface-sunken);
+}
+
+.ps-step[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ps-step:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ps-step-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-family: var(--f-condensed);
+  font-size: 44px;
+  line-height: 1;
+}
+
+.ps-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .ps-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ps-figure {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+
+.ps-figure dt {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.ps-figure dd {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* ---- merged from origin/develop ---- */
+
+/* ---------- Golfer Home (My Tournament) ----------
+   The signed-in Home in the golfer shell: event hero, greeting, tee-off card, flight partners and
+   quick tiles. All colour comes from the globals tokens, so light and dark themes both stay AA. */
+.golfer-home {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.golfer-home-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .golfer-home-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+}
+
+.golfer-home-col {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.golfer-home-greeting {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-event {
+  gap: 10px;
+  /* Darker than the shared hero card so the 11px gold-on-forest labels stay AA on every stop. */
+  background: linear-gradient(150deg, #073d2e 0%, #093f30 55%, #0c4a38 100%);
+}
+
+.golfer-home-event-name {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-size: clamp(28px, 4.5vw, 36px);
+  line-height: 1.08;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-event-meta {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-forest);
+}
+
+.golfer-home-event-meta p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.golfer-home-event-meta svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--gold-on-forest);
+}
+
+.golfer-teeoff {
+  gap: 12px;
+  /* Same darker forest as the event hero: gold-on-forest labels pass AA at their 11px size. */
+  background: linear-gradient(150deg, #073d2e 0%, #093f30 55%, #0c4a38 100%);
+}
+
+.golfer-teeoff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.golfer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--f-sans);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.golfer-badge svg {
+  flex: none;
+}
+
+.golfer-badge-ok {
+  border-color: var(--gold-on-forest);
+  background: var(--gold-on-forest);
+  color: #171c19;
+}
+
+.golfer-badge-warn {
+  border-color: rgba(247, 245, 238, 0.42);
+  background: rgba(247, 245, 238, 0.12);
+  color: var(--on-forest);
+}
+
+.golfer-badge-bad {
+  border-color: var(--on-forest);
+  background: var(--on-forest);
+  color: #202522;
+}
+
+.golfer-home-time {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 58px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-time-empty {
+  font-family: var(--f-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.golfer-teeoff-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(238, 240, 234, 0.2);
+  border-radius: 12px;
+  background: rgba(238, 240, 234, 0.2);
+}
+
+.golfer-teeoff-facts > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: rgba(4, 34, 26, 0.55);
+}
+
+.golfer-teeoff-facts dd {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.golfer-teeoff-facts dd[data-empty="true"] {
+  color: var(--on-forest-muted);
+  font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .golfer-teeoff-facts {
+    grid-template-columns: 1fr;
+  }
+  .golfer-home-time {
+    font-size: 52px;
+  }
+}
+
+.golfer-home-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.golfer-home-section-title {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.golfer-home-empty {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+}
+
+.golfer-home-partner-list {
+  gap: 10px;
+}
+
+.golfer-home-partner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.golfer-home-partner-meta {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.golfer-home-partner-name {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.golfer-home-partner-role {
+  margin: 0;
+}
+
+.golfer-home-partner-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.golfer-home-quick-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---- merged from origin/develop ---- */
+/* ---------- Golfer Schedule & Flights (T1.2) ----------
+   My Flight and the read-only Tournament Draw. Colours and type come from the official tokens:
+   Forest/Ivory for the hero, Gold #B89550 as rules and marks only, Gold ink #755719 for small gold
+   text on ivory, Gold on forest #D7B568 for labels on forest, muted green #8DB39B is decorative
+   only (never text on ivory), Geist for copy and times, Manrope for controls, Bebas Neue for
+   section heads, Cormorant Garamond for the event and day names. Every interactive target is at
+   least 44px. */
+.gs-sched {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.gs-tablist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-sunken);
+}
+
+.gs-tab {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--f-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.gs-tab:hover {
+  color: var(--ink);
+}
+
+.gs-tab[aria-selected="true"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 -2px 0 var(--gold);
+}
+
+.gs-panel {
+  min-width: 0;
+}
+
+.gs-panel[hidden] {
+  display: none;
+}
+
+.gs-panel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.gs-hero {
+  gap: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  /* Solid Forest so every gold-on-forest label keeps AA contrast (the home hero gradient's
+     lightest stop drops #D7B568 below 4.5:1). */
+  background: var(--forest);
+}
+
+.gs-hero-time {
+  display: grid;
+  gap: 2px;
+}
+
+.gs-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--on-forest-quiet) 45%, transparent);
+}
+
+.gs-fact {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gs-fact dt {
+  font-family: var(--f-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-on-forest);
+}
+
+.gs-fact dd {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.gs-fact dd.is-missing {
+  color: var(--on-forest-muted);
+  font-weight: 500;
+}
+
+.gs-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .gs-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gs-action {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.gs-action-btn {
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 14px;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  line-height: 18px;
+}
+
+.gs-action-hint {
+  margin: 0;
+}
+
+.gs-action-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.gs-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 22px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.gs-empty {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.gs-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gs-partners {
+  display: grid;
+  gap: 12px;
+  border-top: 2px solid var(--gold);
+}
+
+.gs-partners-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gs-group-meta {
+  font-family: var(--f-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.gs-partner-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gs-partner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.gs-partner-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gs-partner-name {
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.gs-partner-meta {
+  font-family: var(--f-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-draw {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gs-draw-head {
+  display: grid;
+  gap: 2px;
+}
+
+.gs-draw-day {
+  max-width: 22rem;
+}
+
+.gs-draw-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gs-day-head {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.gs-draw-session {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gs-session-head {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 20px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.gs-draw-groups {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gs-draw-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+
+.gs-draw-group.is-own {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.gs-draw-group-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gs-draw-time {
+  font-family: var(--f-sans);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-draw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gs-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.gs-tag-hole {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.gs-draw-players {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gs-draw-players li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.gs-draw-players li.is-you {
+  font-weight: 700;
+}
+
+.gs-you {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--gold-on-forest);
+  font-family: var(--f-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-tab {
+    transition: none;
+  }
+}
+
+/* ---- merged from origin/develop ---- */

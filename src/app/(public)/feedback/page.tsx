@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { FeedbackForm } from "@/components/public/FeedbackForm";
 import { normalizeFeedbackTournamentId, normalizePagePath } from "@/lib/data/feedback";
 import { getI18n } from "@/lib/i18n/server";
@@ -51,7 +50,6 @@ export default async function FeedbackPage({
       </header>
 
       <FeedbackForm sourcePath={sourcePath} tournamentId={tournamentId} />
-      <PublicBottomBar />
     </main>
   );
 }

@@ -63,6 +63,55 @@ The owner ran `docs/migrations/probe.sql` on the live project. Result:
   safe to run twice and ends with a self-check. It was dry-run twice on an in-process Postgres built
   from all other migrations.
 
+## Golfer app and UX refresh (31 December 2026)
+
+The owner approved the golfer-centric direction: six screens (Home, Schedule & Flights, Course
+Explorer, My Scorecard, Leaderboard, My Golf) live before 15 January 2027. Guests get a public
+version; signed-in players get the personal one. A player-submitted card enters the desk review
+queue and is confirmed or rejected there. Course Explorer v1 uses verified hole data only; GPS
+later. Web PWA first in the existing Next.js app (evolving the `(player)` shell and the official
+brand tokens in `src/app/globals.css` / `docs/brand/README.md`); Expo React Native app in this
+workspace reusing `packages/core` and `packages/tokens`; Flutter rejected. Authoritative rules are
+in `docs/spec/IGCC_Tournament_Desk.md`, "Golfer app and UX refresh". Delivery runs autonomously in
+phases; owner gates are schema/auth/RLS migrations, credentials, rule changes and production data.
+
+**Progress.** 31 Dec 2026: `packages/tokens` merged (`bc83a41d`) — official brand tokens with
+contrast ratio and CSS-parity tests against `src/app/globals.css`; 3,429 tests pass. Player-card
+intake diagnosis merged (`docs/tasks/2026-12-31-player-card-intake.md`): additive
+`player_scorecards` intake table and three definer RPCs, desk review at `/scores/review`, pending
+owner approval. Course Explorer diagnosis merged (`docs/tasks/2026-12-31-course-explorer.md`):
+`holes` holds only par and stroke index, no yardages; `tee_holes` absent at the 21 Nov probe and
+unused; reference maps unverified; needs an owner-approved read RPC for holes before v1 can show
+anything. The live Supabase host named in the primary checkout's `.env.local` did not resolve on
+31 Dec, so the diagnosis relies on the 21 Nov probe. Golfer shell merged (`b798ea4b`): five-tab
+bottom bar for signed-in players and public guests, context-aware Score tab (day-level active round),
+new routes `/my/schedule`, `/my/leaderboard`, `/my/score`, `/my/course` existing, `/course-guide` for
+guests, en/tl/hil copy, 3,412 tests and 315 browser checks pass. T1.1 Home and T1.2 Schedule are in
+progress in their worktrees.
+
+**Local database (31 Dec 2026).** Docker Desktop started and the local Supabase stack runs on
+Postgres 17 (127.0.0.1:54322, API 54321, Studio 54323) with the repository migrations applied and
+seeded. The deployed project host (`egfwfyznbndunqfqzxjx.supabase.co`, also the Vercel production
+env value) is NXDOMAIN, so the local stack is a schema replica plus seed for now;
+`scripts/local-db.mjs replicate --url <remote>` will copy the deployed rows into it once that
+project resumes. See `docs/LOCAL_DATABASE.md`.
+
+**Player scorecards backend merged (`a78a85d7`, commit `202e0cca`).** Migration
+`20261231000000_player_scorecards.sql`: `player_scorecards` table with state check and FKs, RLS
+(own read + staff read, no write policies), three security-definer RPCs (`player_submit_scorecard`,
+`player_own_scorecards`, `decide_player_scorecard`) with idempotent capture keys, supersession,
+revision cap, audit rows and the rule that acceptance only links an approved desk card. Applied and
+fixture-tested on the local Supabase stack; 18 migration guard tests; full suite 3,466 tests pass.
+Owner applies it to the real project when it resumes.
+
+**Golfer screens batch 1 merged (31 Dec 2026).** Home (`f1947cab`) at `/my` and guest `/event`;
+Schedule & Flights (`8cd3d0b2`); personal scorecard at `/my/score` (`4e71d36a`, 3,545 tests,
+`check:ui` 315 passed, 0 console errors); desk player-submitted card queue at `/scores/review`
+(`9ab07cd9`, 3,580 tests, `check:ui` 315 passed). The player scorecards migration stays local until
+the live project resumes. The owner approved the read-only holes RPC for Course Explorer v1, which
+shows verified hole data only (no yardages, no GPS). Next dispatches: T1.3 Leaderboard, T1.4 My
+Golf, T2.2 Course Explorer.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.

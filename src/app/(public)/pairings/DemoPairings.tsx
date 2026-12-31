@@ -2,7 +2,6 @@
 
 import { HelpButton } from "@/components/help";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { NeedsTournament } from "@/components/NeedsTournament";
 import { PairingsView } from "@/components/PairingsView";
 import { HeldNotice } from "@/components/public/HeldNotice";
@@ -440,8 +439,6 @@ export function DemoPairings({
           )}
         </>
       )}
-
-      <PublicBottomBar />
     </main>
   );
 }

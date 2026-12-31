@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import "@/components/landing/landing.css";
 import { DemoRequestForm } from "@/components/public/DemoRequestForm";
 import { openGraphFor, SITE_NAME, twitterFor } from "@/lib/seo";
@@ -49,8 +48,6 @@ export default function DemoPage() {
         </section>
         <DemoRequestForm />
       </div>
-
-      <PublicBottomBar />
     </main>
   );
 }

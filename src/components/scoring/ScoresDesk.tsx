@@ -19,6 +19,10 @@ import { PageHeader, SectionCard } from "@/components/PageHeader";
 import { CardQueuePanel } from "@/components/scoring/CardQueuePanel";
 import { CorrectHandicapDialog } from "@/components/scoring/CorrectHandicapDialog";
 import { OpenRoundPanel } from "@/components/scoring/OpenRoundPanel";
+import {
+  type PlayerCardGroup,
+  PlayerCardQueuePanel,
+} from "@/components/scoring/PlayerCardQueuePanel";
 import { PlayerLink } from "@/components/scoring/PlayerLink";
 import { ScorecardImportPanel } from "@/components/scoring/ScorecardImportPanel";
 import { ScorecardWorkspace } from "@/components/scoring/ScorecardWorkspace";
@@ -31,8 +35,18 @@ import type { ClubRole } from "@/lib/auth/member";
 import { isFinalPlayingDay } from "@/lib/data/dates";
 import { type OpenRoundSnapshot, openRoundErrorMessage } from "@/lib/data/open-round";
 import { canOpenPlayerProfile } from "@/lib/data/player-profile";
+import {
+  findApprovedCardForEntries,
+  type PendingPlayerCardLink,
+  type PlayerScorecardSubmission,
+  parsePendingPlayerCardLink,
+  pendingPlayerCardLinkKey,
+  playerCardStrokesFor,
+  serializePendingPlayerCardLink,
+} from "@/lib/data/player-scorecards";
 import type { CorrectHandicapInput, OpenRoundInput, ScoringRoundView } from "@/lib/data/scoring";
 import { sessionForTimeIn, sessionsForDay } from "@/lib/data/sessions";
+import { decidePlayerScorecard, loadPlayerScorecard } from "@/lib/data/supabase/player-scorecards";
 import { fmtHcp, fmtIndex } from "@/lib/format";
 import {
   type CardIssue,
@@ -75,6 +89,7 @@ import {
 } from "@/lib/scoring/submission";
 import { useDesk } from "@/lib/store/desk-store";
 import { playingDaysOfEvent } from "@/lib/store/state";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const DEMO_NOTICE =
   "Sample scoring preview. Cards, approvals, resolutions and standings live in this browser only and are not written to the database. The scoring schema and RPCs are applied; this screen is not wired to them yet.";
@@ -92,6 +107,36 @@ function issueLabel(issues: CardIssue[]): string {
   const first = issues.find((issue) => issue.severity === "blocking") ?? issues[0];
   if (!first) return "Ready";
   return first.message;
+}
+
+/** Remembers, per round, the player submission whose prefilled card the desk is checking. */
+function readPendingPlayerCardLink(roundId: string): PendingPlayerCardLink | null {
+  try {
+    return parsePendingPlayerCardLink(
+      window.sessionStorage.getItem(pendingPlayerCardLinkKey(roundId)),
+    );
+  } catch {
+    return null;
+  }
+}
+
+function writePendingPlayerCardLink(link: PendingPlayerCardLink): void {
+  try {
+    window.sessionStorage.setItem(
+      pendingPlayerCardLinkKey(link.roundId),
+      serializePendingPlayerCardLink(link),
+    );
+  } catch {
+    // Storage off: the link still works while this screen stays open.
+  }
+}
+
+function clearPendingPlayerCardLink(roundId: string): void {
+  try {
+    window.sessionStorage.removeItem(pendingPlayerCardLinkKey(roundId));
+  } catch {
+    // Storage off: nothing to clear.
+  }
 }
 
 export function ScoresDesk({ tab }: { tab: ScoresTab }) {
@@ -173,6 +218,10 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
   /** The control the desk gets back after a selection or a save. The token re-runs the same id. */
   const [focusRequest, setFocusRequest] = useState<{ id: string; token: number } | null>(null);
   const focusToken = useRef(0);
+  /** The player submission whose prefilled card is on screen, waiting for a desk approval. */
+  const [pendingPlayerCard, setPendingPlayerCard] = useState<PendingPlayerCardLink | null>(null);
+  /** Bumped after a submission is linked so the review queue reloads its rows. */
+  const [playerCardRefresh, setPlayerCardRefresh] = useState(0);
 
   const players = view?.players ?? [];
   const holes = view?.course.holes ?? [];
@@ -364,6 +413,19 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
       : `${placement.groupNumber} · hole ${placement.startHole}`;
   }, [placements, playerId]);
 
+  /** Where each player sits in the day's draw, for the player-card queue rows. */
+  const playerGroups = useMemo(() => {
+    const map: Record<string, PlayerCardGroup> = {};
+    for (const [groupPlayerId, placement] of placements) {
+      if (placement.groupNumber === null || placement.groupNumber === undefined) continue;
+      map[groupPlayerId] = {
+        groupNumber: placement.groupNumber,
+        startHole: placement.startHole ?? null,
+      };
+    }
+    return map;
+  }, [placements]);
+
   // Puts the keyboard back on the next field that needs typing, after a pick or a save.
   useEffect(() => {
     if (!focusRequest) return;
@@ -466,20 +528,63 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
   }, [courseKey]);
 
   useEffect(() => {
+    if (!view) {
+      setPendingPlayerCard(null);
+      return;
+    }
+    setPendingPlayerCard(readPendingPlayerCardLink(view.roundId));
+  }, [view?.roundId]);
+
+  useEffect(() => {
     if (!view || queryApplied.current) return;
     queryApplied.current = true;
     const params = new URLSearchParams(window.location.search);
     const cardId = params.get("card");
     const requestedPlayer = params.get("player");
+    const playerCardId = params.get("playerCard");
     const card = cardId ? view.cards.find((candidate) => candidate.id === cardId) : null;
     if (card) {
       editCard(card);
       return;
     }
+    if (playerCardId && status !== "demo") {
+      // A new prefill replaces any older link remembered for this round.
+      clearPendingPlayerCardLink(view.roundId);
+      setPendingPlayerCard(null);
+      let cancelled = false;
+      const fallbackToPlayer = () => {
+        if (requestedPlayer && view.players.some((player) => player.playerId === requestedPlayer)) {
+          changePlayer(requestedPlayer);
+        }
+      };
+      void (async () => {
+        try {
+          const submission = await loadPlayerScorecard(createSupabaseBrowserClient(), playerCardId);
+          if (cancelled) return;
+          if (
+            submission &&
+            submission.status === "pending" &&
+            submission.roundId === view.roundId
+          ) {
+            applyPlayerCardPrefill(submission);
+            return;
+          }
+          setError("That player submission is no longer pending. Open Review to see its decision.");
+          fallbackToPlayer();
+        } catch (reason) {
+          if (cancelled) return;
+          setError(reason instanceof Error ? reason.message : String(reason));
+          fallbackToPlayer();
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
     if (requestedPlayer && view.players.some((player) => player.playerId === requestedPlayer)) {
       changePlayer(requestedPlayer);
     }
-  }, [view]);
+  }, [view, status]);
 
   const conflicts = useMemo(() => {
     if (!view) return [];
@@ -612,6 +717,13 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
       const name =
         next.players.find((player) => player.playerId === card?.playerId)?.playerName ?? cardId;
       scheduleAutoPublish([name], true);
+      const link =
+        pendingPlayerCard?.roundId === next.roundId
+          ? pendingPlayerCard
+          : readPendingPlayerCardLink(next.roundId);
+      if (card && link && link.playerId === card.playerId) {
+        await linkPlayerCardToApprovedScorecard(link, card.id);
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {
@@ -740,6 +852,10 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
    * first field that still needs typing, so a card is picked and typed without the mouse.
    */
   function changePlayer(next: string) {
+    if (pendingPlayerCard) {
+      clearPendingPlayerCardLink(pendingPlayerCard.roundId);
+      setPendingPlayerCard(null);
+    }
     const existing = [...(view?.cards ?? [])]
       .filter(
         (card) =>
@@ -768,6 +884,106 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
   function requestFocus(id: string) {
     focusToken.current += 1;
     setFocusRequest({ id, token: focusToken.current });
+  }
+
+  /**
+   * Loads a player's submitted holes into the normal desk workspace. No official row is written:
+   * the desk still checks the values and saves through the existing rules. If the player already
+   * has a current card, that card opens for correction with the submitted holes prefilled.
+   */
+  function applyPlayerCardPrefill(submission: PlayerScorecardSubmission) {
+    if (!view) return;
+    const existing = [...view.cards]
+      .filter(
+        (card) =>
+          card.playerId === submission.playerId &&
+          card.status !== "revoked" &&
+          card.status !== "superseded",
+      )
+      .sort((left, right) => right.revision - left.revision)[0];
+    if (existing) {
+      editCard(existing);
+    } else {
+      startAnother();
+      setPlayerId(submission.playerId);
+      if (submission.playerId === scorerId) {
+        const rotation = reciprocalRotation(players.map((player) => player.playerId));
+        setScorerId(
+          rotation.find((assignment) => assignment.playerId === submission.playerId)?.scorerId ??
+            players.find((player) => player.playerId !== submission.playerId)?.playerId ??
+            "",
+        );
+      }
+    }
+    setStrokes(playerCardStrokesFor(holes, submission.holes));
+    setWrittenOnCard(submission.writtenTotal === null ? "" : String(submission.writtenTotal));
+    const link: PendingPlayerCardLink = {
+      roundId: submission.roundId,
+      submissionId: submission.id,
+      playerId: submission.playerId,
+      revision: submission.revision,
+    };
+    setPendingPlayerCard(link);
+    writePendingPlayerCardLink(link);
+    setSubmitNote("");
+    setError(null);
+    const playerName =
+      players.find((player) => player.playerId === submission.playerId)?.playerName ??
+      "this player";
+    setSavedNote(
+      `Loaded player-submitted card for ${playerName} (revision ${submission.revision}). It is not official until you save and approve the desk card.`,
+    );
+    document.getElementById("score-entry-card")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
+  /** Opens the Enter card tab with the player's submission prefilled for the desk to check. */
+  function usePlayerCard(submission: PlayerScorecardSubmission) {
+    const params = new URLSearchParams();
+    params.set("player", submission.playerId);
+    params.set("playerCard", submission.id);
+    router.push(`/scores?${params.toString()}`);
+  }
+
+  /**
+   * Links a pending player submission to the approved desk card that came from it, after the desk
+   * has approved the card through the normal rules. The approved card stays authoritative; a link
+   * failure is shown plainly and never rolls the approval back.
+   */
+  async function linkPlayerCardToApprovedScorecard(
+    link: PendingPlayerCardLink,
+    scorecardId: string,
+  ): Promise<void> {
+    try {
+      await decidePlayerScorecard(createSupabaseBrowserClient(), {
+        submissionId: link.submissionId,
+        decision: "accepted",
+        reason: null,
+        scorecardId,
+      });
+      clearPendingPlayerCardLink(link.roundId);
+      setPendingPlayerCard((current) =>
+        current?.submissionId === link.submissionId ? null : current,
+      );
+      setPlayerCardRefresh((value) => value + 1);
+      setSavedNote(
+        (current) =>
+          `${current ? `${current} ` : ""}Player-submitted card accepted and linked to the approved desk card.`,
+      );
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : String(reason);
+      setError(
+        `The desk card was approved, but the player's submission could not be linked: ${message}`,
+      );
+    }
+  }
+
+  function handlePlayerCardDecided(submissionId: string) {
+    if (pendingPlayerCard?.submissionId !== submissionId) return;
+    clearPendingPlayerCardLink(pendingPlayerCard.roundId);
+    setPendingPlayerCard(null);
   }
 
   /** The id of the round's first score cell, where a fresh card starts typing. */
@@ -884,6 +1100,24 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
       if (verdict.kind !== "new") {
         // Already in, or a correction with nothing changed: say so calmly and write nothing.
         setSubmitNote(verdict.message);
+        // The desk confirmed a prefilled card that is identical to an already approved desk card.
+        // The submission can link to that approved card without writing a new revision.
+        if (
+          verdict.kind === "repeat" &&
+          pendingPlayerCard &&
+          pendingPlayerCard.playerId === targetPlayerId &&
+          pendingPlayerCard.roundId === view?.roundId
+        ) {
+          const approved = findApprovedCardForEntries(
+            view?.cards ?? [],
+            targetPlayerId,
+            cardValues.entries,
+          );
+          if (approved) {
+            setSubmitting(true);
+            await linkPlayerCardToApprovedScorecard(pendingPlayerCard, approved.id);
+          }
+        }
         return;
       }
 
@@ -907,6 +1141,7 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
       if (!editingCard) setPendingSubmit({ key: captureKey, signature });
       // The next card to open once this one is saved, chosen from the view the save returns.
       const advance = { playerId: "" };
+      const beforeCardIds = new Set((view?.cards ?? []).map((card) => card.id));
       await run(async () => {
         const image = scanImage
           ? {
@@ -918,6 +1153,7 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
           : undefined;
         let next: ScoringRoundView;
         let note: string;
+        let eventApproved = false;
         if (eventRules) {
           // The round plays under the event's card rules: the HDCP box, the card and its approval
           // are saved together, each with its audit row. The marker is not asked for.
@@ -939,6 +1175,7 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
             day,
           );
           next = saved.view;
+          eventApproved = saved.outcome === "approved" || saved.outcome === "already_in";
           note =
             saved.outcome === "approved"
               ? `Card saved and approved for ${playerName || "this player"}. It counts now.${
@@ -987,6 +1224,24 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
         setCardHandicap("");
         setPendingSubmit(null);
         setSavedNote(note);
+        if (
+          eventApproved &&
+          pendingPlayerCard &&
+          pendingPlayerCard.playerId === targetPlayerId &&
+          pendingPlayerCard.roundId === next.roundId
+        ) {
+          const approvedForPlayer = next.cards.filter(
+            (card) => card.playerId === targetPlayerId && card.status === "approved",
+          );
+          const approved =
+            approvedForPlayer.find((card) => !beforeCardIds.has(card.id)) ??
+            approvedForPlayer.sort(
+              (left, right) =>
+                Date.parse(right.submittedAt) - Date.parse(left.submittedAt) ||
+                right.revision - left.revision,
+            )[0];
+          if (approved) await linkPlayerCardToApprovedScorecard(pendingPlayerCard, approved.id);
+        }
         return next;
       });
       if (advance.playerId) beginCardFor(advance.playerId);
@@ -1182,6 +1437,27 @@ export function ScoresDesk({ tab }: { tab: ScoresTab }) {
                   busy={busy}
                   onReview={setSubmissionFile}
                   enabled={status !== "demo"}
+                />
+              </RoleGate>
+              <RoleGate
+                role={profileRole}
+                allow={["owner", "organizer", "desk"]}
+                mode="disable"
+                disabledReason="Only club staff can open the player-submitted card queue."
+              >
+                <PlayerCardQueuePanel
+                  roundId={view.roundId}
+                  dayNumber={view.dayNumber}
+                  clubId={tournament.clubId}
+                  players={players}
+                  cards={view.cards}
+                  holes={holes}
+                  groups={playerGroups}
+                  enabled={status !== "demo"}
+                  busy={busy}
+                  refreshSignal={playerCardRefresh}
+                  onUse={usePlayerCard}
+                  onDecision={handlePlayerCardDecided}
                 />
               </RoleGate>
               <details className="card group" id="sheet-import">

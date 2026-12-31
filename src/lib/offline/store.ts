@@ -9,6 +9,7 @@
  * when storage is unavailable (private windows, storage disabled) rather than breaking the screen.
  */
 import type { PortalState } from "@/lib/player/portal";
+import { type CardStorageState, parseCardStorage } from "@/lib/player/scorecard-personal";
 import {
   type DeskSnapshot,
   OFFLINE_SCHEMA_VERSION,
@@ -183,6 +184,35 @@ export async function loadPlayerSnapshot(
   const payload = envelope.payload as Partial<PortalState> | null;
   if (!payload || !Array.isArray(payload.entries)) return null;
   return envelope;
+}
+
+/**
+ * The personal scorecard drafts and offline queue, one record per signed-in account. The record
+ * lives in the same IndexedDB store as the portal snapshot, so `clearOfflineData` and
+ * `noteAuthUser` remove it on sign-out and on a shared-phone account switch.
+ */
+const cardKey = (userId: string): string => `card:${userId}`;
+
+export async function savePersonalCardStorage(
+  userId: string,
+  state: CardStorageState,
+): Promise<string> {
+  const savedAt = new Date().toISOString();
+  await put({
+    key: cardKey(userId),
+    schema: OFFLINE_SCHEMA_VERSION,
+    savedAt,
+    userId,
+    clubId: null,
+    payload: state,
+  });
+  return savedAt;
+}
+
+export async function loadPersonalCardStorage(userId: string): Promise<CardStorageState | null> {
+  const raw = await get(cardKey(userId));
+  if (!raw || raw.userId !== userId || raw.schema !== OFFLINE_SCHEMA_VERSION) return null;
+  return parseCardStorage(raw.payload, userId);
 }
 
 export function lastDeskUserId(): string | null {

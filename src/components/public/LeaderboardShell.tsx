@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { HelpButton } from "@/components/help";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { PublicAdvisoryBanner } from "@/components/public/PublicAdvisoryBanner";
 import { PublicTournamentNav } from "@/components/public/PublicTournamentNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -44,7 +43,6 @@ export function LeaderboardShell({
 
       <PublicTournamentNav active={active} />
       {children}
-      <PublicBottomBar />
     </main>
   );
 }
