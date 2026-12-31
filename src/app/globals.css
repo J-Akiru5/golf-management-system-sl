@@ -10038,3 +10038,412 @@ html[data-textsize="large"] {
   filter: brightness(0) invert(1);
   opacity: 0.95;
 }
+
+/* ---------- Golfer Schedule & Flights (T1.2) ----------
+   My Flight and the read-only Tournament Draw. Colours and type come from the official tokens:
+   Forest/Ivory for the hero, Gold #B89550 as rules and marks only, Gold ink #755719 for small gold
+   text on ivory, Gold on forest #D7B568 for labels on forest, muted green #8DB39B is decorative
+   only (never text on ivory), Geist for copy and times, Manrope for controls, Bebas Neue for
+   section heads, Cormorant Garamond for the event and day names. Every interactive target is at
+   least 44px. */
+.gs-sched {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.gs-tablist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-sunken);
+}
+
+.gs-tab {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--f-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.gs-tab:hover {
+  color: var(--ink);
+}
+
+.gs-tab[aria-selected="true"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 -2px 0 var(--gold);
+}
+
+.gs-panel {
+  min-width: 0;
+}
+
+.gs-panel[hidden] {
+  display: none;
+}
+
+.gs-panel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.gs-hero {
+  gap: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  /* Solid Forest so every gold-on-forest label keeps AA contrast (the home hero gradient's
+     lightest stop drops #D7B568 below 4.5:1). */
+  background: var(--forest);
+}
+
+.gs-hero-time {
+  display: grid;
+  gap: 2px;
+}
+
+.gs-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--on-forest-quiet) 45%, transparent);
+}
+
+.gs-fact {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gs-fact dt {
+  font-family: var(--f-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-on-forest);
+}
+
+.gs-fact dd {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--on-forest);
+  overflow-wrap: anywhere;
+}
+
+.gs-fact dd.is-missing {
+  color: var(--on-forest-muted);
+  font-weight: 500;
+}
+
+.gs-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .gs-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gs-action {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.gs-action-btn {
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 14px;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  line-height: 18px;
+}
+
+.gs-action-hint {
+  margin: 0;
+}
+
+.gs-action-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.gs-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 22px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.gs-empty {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.gs-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gs-partners {
+  display: grid;
+  gap: 12px;
+  border-top: 2px solid var(--gold);
+}
+
+.gs-partners-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gs-group-meta {
+  font-family: var(--f-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.gs-partner-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gs-partner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.gs-partner-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gs-partner-name {
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.gs-partner-meta {
+  font-family: var(--f-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-draw {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gs-draw-head {
+  display: grid;
+  gap: 2px;
+}
+
+.gs-draw-day {
+  max-width: 22rem;
+}
+
+.gs-draw-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gs-day-head {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.gs-draw-session {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gs-session-head {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: 20px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.gs-draw-groups {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gs-draw-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+
+.gs-draw-group.is-own {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.gs-draw-group-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gs-draw-time {
+  font-family: var(--f-sans);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-draw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gs-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.gs-tag-hole {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.gs-draw-players {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gs-draw-players li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.gs-draw-players li.is-you {
+  font-weight: 700;
+}
+
+.gs-you {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--gold-on-forest);
+  font-family: var(--f-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-tab {
+    transition: none;
+  }
+}
