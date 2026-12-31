@@ -334,6 +334,57 @@ Every table carries `club_id` with row-level security from day one. Adding it no
 - **Privacy.** Photos, birthdates and contact details are personal data under the Data Privacy Act of 2012. The desk records internal photo consent before taking a photo. A second, separate public-display consent is required before a copy goes to the public bucket or appears on public pairings, the leaderboard or printed start sheets. The private original stays in private storage. Withdrawal removes the public copy.
 - **Scope.** Auto-routing proposes, the organizer approves. Tournament-day changes (late withdrawals, sponsor groups) will always happen, so overrides are a core feature, not an extra.
 
+## Golfer app and UX refresh (plan, 31 December 2026)
+
+The owner's golfer-centric direction adds six screens: Home (My Tournament), Schedule & Flights,
+Course Explorer, My Scorecard, Leaderboard, and My Golf. Tabs are Home, Schedule, Course,
+Leaderboard, My Golf; during an active round score entry is always one tap away.
+
+Delivery target: live before **15 January 2027**. The web PWA carries the event; the React Native
+(Expo) app ships in parallel on TestFlight and the Android internal track while store review runs.
+
+Rules:
+
+- **Public guests and signed-in players.** Guests get a public version of the golfer UX for the
+  event (Home/event, Schedule & Flights, Leaderboard, Course Guide) without sign-in. Signed-in
+  players get the same shell with their own registration, partners, scorecard and profile.
+- **Existing shell.** The `(player)` layout, `AppTopBar`, `MobileTabBar`, the public pages and the
+  player pages under `/my` are the starting point; the refresh evolves them and keeps the public
+  pages' SSR and release rules.
+- **Web PWA first, native second.** The new UX ships in the existing Next.js app; a React Native
+  (Expo) app follows in the same pnpm workspace importing shared logic and tokens. Flutter is
+  rejected: it would duplicate scoring and handicap logic and reuse nothing.
+- **One core, one rule set.** Pure domain code (routing, draw, scoring, handicap, validators, types,
+  formatters) moves to `packages/core`; design tokens move to `packages/tokens`; no UI re-implements
+  a rule.
+- **Brand guidelines v1.0 (November 2026) are binding.** The app uses the official tokens in
+  `src/app/globals.css` and `docs/brand/README.md`, never the mockup's approximations: Forest
+  #073D2E (`--forest`), Gold #B89550 (`--gold`, marks and rules on ivory; 2.6:1, never body text),
+  Gold on forest #D7B568 (`--gold-on-forest`), Gold ink #755719 (`--gold-ink`, text-size gold on
+  ivory), Ivory #F7F5EE (`--surface`), Muted green #8DB39B (`--on-forest-quiet`), Charcoal #171C19
+  (`--surface` dark), plus the existing ink tokens. Type: Bebas Neue uppercase for heroes, section
+  heads and stat figures; Cormorant Garamond SemiBold sentence case for event names (never
+  uppercase); Geist for all UI and body text with tabular numerals for scores and times; Manrope
+  for UI titles. The TeeLine wordmark is outlined artwork from `public/brand/*.svg`, never retyped.
+  Logo clear space is at least the flag height; minimum widths 120 px stacked, 90 px horizontal,
+  24 px symbol; reverse lockup on forest or charcoal; no stretch, recolour, outline, shadow or busy
+  background. WCAG 2.2 AA on every text pair, 44 px targets, locales en, tl, hil, ceb.
+- **Scorecard.** A player's scorecard entry is personal and labelled not official. The desk accepts
+  a player-submitted card into its review queue as a source; a desk user confirms or rejects it and
+  the desk-confirmed card stays authoritative. Offline entries queue and sync idempotently; a
+  desk-confirmed result always wins.
+- **Course Explorer v1** shows only verified hole data (map, par, stroke index). Yardages appear
+  only when verified numbers are supplied; GPS distances are a later step.
+- **Data.** Hole-level tee yardages, personal scorecard storage/sync and cross-event player history
+  are additive migrations; they ship only after the owner approves them by name. Until then the UI
+  shows honest empty states and never estimates.
+- **Privacy.** Guests see only what the public board already publishes; private fields (phone,
+  email, birthdate, NGAP id) never cross; photos follow the private/public consent rules.
+- **Execution.** The orchestrator runs the loop: one worktree and branch per task, `pnpm check`
+  always, `pnpm check:ui` for user-visible changes, integration to `develop`, staging verification,
+  tagged releases to `main` under the standing delegation, evidence recorded in `docs/PLAN.md`.
+  Owner gates: schema/auth/RLS migrations, credentials, rule changes, production database changes.
+
 ---
 
 Syntaxure Labs · Prepared for the IGCC tournament organizer · Rules above reflect the organizer's answers of 17 Oct 2026; open questions are marked in yellow (in the HTML version).

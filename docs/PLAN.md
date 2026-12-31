@@ -63,6 +63,18 @@ The owner ran `docs/migrations/probe.sql` on the live project. Result:
   safe to run twice and ends with a self-check. It was dry-run twice on an in-process Postgres built
   from all other migrations.
 
+## Golfer app and UX refresh (31 December 2026)
+
+The owner approved the golfer-centric direction: six screens (Home, Schedule & Flights, Course
+Explorer, My Scorecard, Leaderboard, My Golf) live before 15 January 2027. Guests get a public
+version; signed-in players get the personal one. A player-submitted card enters the desk review
+queue and is confirmed or rejected there. Course Explorer v1 uses verified hole data only; GPS
+later. Web PWA first in the existing Next.js app (evolving the `(player)` shell and the official
+brand tokens in `src/app/globals.css` / `docs/brand/README.md`); Expo React Native app in this
+workspace reusing `packages/core` and `packages/tokens`; Flutter rejected. Authoritative rules are
+in `docs/spec/IGCC_Tournament_Desk.md`, "Golfer app and UX refresh". Delivery runs autonomously in
+phases; owner gates are schema/auth/RLS migrations, credentials, rule changes and production data.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
