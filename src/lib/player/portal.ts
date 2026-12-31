@@ -66,6 +66,8 @@ export interface PortalScorecard {
 
 export interface PortalEntry {
   tournamentId: string;
+  /** The active round id when a portal payload supplies one. Older payloads omit it. */
+  roundId?: string | null;
   eventName: string;
   eventDate: string | null;
   dates: string[];
@@ -282,8 +284,10 @@ export function mapPortalState(raw: unknown): PortalState {
       .map(mapStart);
     if (starts.length === 0 && Object.keys(start).length > 0) starts.push(mapStart(start));
 
+    const roundId = asString(entry.roundId) ?? asString(entry.round_id);
     return {
       tournamentId: asString(entry.tournamentId) ?? "",
+      ...(roundId ? { roundId } : {}),
       eventName: asString(entry.eventName) ?? "Untitled event",
       eventDate: asString(entry.eventDate),
       dates: asArray(entry.dates)

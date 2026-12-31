@@ -917,5 +917,102 @@ export const hil: Dictionary = {
       leaderboardBody:
         "Wala pa kaupod sa sini nga shell ang bag-o nga leaderboard. Bukas subong ang live board kag ang mga published nga resulta.",
     },
+    scorecard: {
+      eyebrow: "Akon scorecard",
+      heading: "Akon scorecard",
+      personalLabel: "Personal nga card — indi opisyal tubtob indi pakigpamatuod sang desk",
+      personalHelp:
+        "Ginatukib sang desk ang ginapadala mo. Ang opisyal nga card nga ginapahayag sang club lang ang may bisa.",
+      demoNotice: "Sample data. Demo round ini, indi matuod nga event sang club.",
+      noRoundTitle: "Wala sing round subong",
+      noRoundBody:
+        "Mabuksan ang imo personal nga card sa adlaw sang hampang, kon published na ang imo entry kag may start ka.",
+      noRoundHome: "Balik sa home",
+      noRoundCard: "Buksan ang published card",
+      notLinkedTitle: "I-link anay ang imo record",
+      notLinkedBody:
+        "Pangabay sa club nga i-link ang imo entry sa account nga ini. Pagkatapos, mabuksan diri ang imo personal nga card.",
+      notLinkedAction: "Balik sa Ang golf ko",
+      loadError: "Indi namon mabuksan ang page subong.",
+      retry: "Tilawi liwat",
+      roundDay: "Adlaw {day}",
+      teeHole: "Hole {hole}",
+      flight: "Flight {flight}",
+      playingHandicap: "Playing handicap {handicap}",
+      holeDataNote:
+        "Wala pa nakumpirma ang par kag stroke index sa round nga ini, gani nakatago ang net kag Stableford.",
+      holeDataVerified: "Ang par kag stroke index halin sa verified nga hole data.",
+      holeTitle: "Hole {hole}",
+      par: "Par {par}",
+      strokeIndex: "SI {si}",
+      prevHole: "Nagligad nga hole",
+      nextHole: "Suno nga hole",
+      holesNav: "Mga hole",
+      holeTo: "Lakat sa hole {hole}",
+      holeEmpty: "Wala pa score",
+      holePickedUp: "Pick-up",
+      scoreLabel: "Gross strokes",
+      decrease: "Isa ka stroke paubos",
+      increase: "Isa ka stroke pataas",
+      pickUpAction: "Pick up (X)",
+      pickUpUndo: "Kuhaa ang pick-up",
+      clearHole: "Panaon ang hole",
+      statusHeading: "Ginpadala sa desk",
+      statusPending: "Naghulat sa desk",
+      statusAccepted: "Ginbaton sang desk",
+      statusRejected: "Ginsikway sang desk",
+      statusSuperseded: "Gin-ilisan sang bag-o nga card",
+      statusAcceptedHelp:
+        "May ginkumpirma nga opisyal nga card ang desk. Ang imo published card ang opisyal.",
+      statusRejectedReason: "Rason: {reason}",
+      statusNone: "Wala pa ginpadala sa desk.",
+      statusNotInstalled:
+        "Wala pa bukas ang pagpadala sang card. Yara sa phone nga ini ang imo draft.",
+      statusUnavailable:
+        "Indi mabasa ang status sang desk subong. Luwas ang imo draft sa phone nga ini.",
+      statusRevision: "Revision {revision}",
+      summaryHeading: "Sumaryo",
+      frontNine: "Front 9",
+      backNine: "Back 9",
+      gross: "Gross",
+      net: "Net",
+      grossPoints: "Stableford gross",
+      netPoints: "Stableford net",
+      notAvailable: "—",
+      summaryPartial: "{count} sa {total} ka hole ang nasulod",
+      summaryComplete: "Kumpleto ang {total} ka hole",
+      partnersHeading: "Mga flight partner",
+      partnersNone: "Makita diri ang mga partner kon kaupod ang imo group sa published pairings.",
+      partnerNoCard: "Wala pa published card",
+      partnerTotal: "Gross {gross} · {points} pts",
+      submit: "Ipadala sa desk",
+      submitSending: "Ginapadala…",
+      submitSent: "Napadala sa desk",
+      submitAgain: "Ipadala ang update",
+      submitNeedsAll: "Butangi sing score ukon X ang tagsa ka hole antes ipadala.",
+      submitNeedsRound:
+        "Wala pa bukas ang card entry sa round nga ini. Naka-save ang imo draft sa phone nga ini.",
+      submitDisabledDemo: "Naka-off ang pagpadala sa sample.",
+      savedLocally: "Naka-save ang draft sa phone nga ini.",
+      queuedNotice:
+        "Naka-save ang imo card sa phone nga ini kag ipadala kon magbalik ang koneksyon.",
+      offlineNotice:
+        "Offline ka. Naka-save ang imo card sa phone nga ini kag ipadala kon makakonekta ka liwat.",
+      sentNotice:
+        "Napadala na sa desk ang imo personal nga card. Indi pa ini opisyal tubtob indi pakigpamatuod sang desk.",
+      retryFailed:
+        "Indi pa mapadala ang card. Naka-save pa ini sa phone nga ini kag tilawan liwat.",
+      roundClosed:
+        "Sarado na ang round nga ini, gani indi mapadala ang card subong. Yara pa sa phone ang imo draft.",
+      captureKeyReused:
+        "Nagamit na ang key sang card nga ini sa iban nga round. Magsugod sang bag-o nga card.",
+      authExpired:
+        "Nag-expire ang imo sign-in. Mag-sign in liwat para ipadala ang card. Yara pa sa phone ang imo draft.",
+      invalidCard: "May ginsikway nga value sa hole. Tan-awa ang card kag tilawi liwat.",
+      sendFailed: "Indi mapadala ang card. Yara pa ini sa phone.",
+      legalNote:
+        "Ang imo entry lang ang makita mo. Ang iban nga players makita lang kon ano ang ginapahayag sang club.",
+      openPublishedCard: "Buksan ang published card",
+    },
   },
 };
