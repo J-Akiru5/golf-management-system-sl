@@ -97,6 +97,7 @@ export async function saveContact(
     };
   }
 
+  revalidatePath("/my/profile/settings");
   revalidatePath("/my/profile");
   return { status: "saved", message: t("profile.contact.saved"), values, errors: {} };
 }
