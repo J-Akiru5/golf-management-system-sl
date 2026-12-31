@@ -52,6 +52,12 @@ export interface OwnProfile {
    */
   photo: { private: boolean; public: boolean; publicConsentAt: string | null };
   /**
+   * True only when the profile row explicitly says `verified: true`. The current database function
+   * does not return the key yet, so connected profiles stay unverified and the badge stays hidden;
+   * the page never infers verification from a linked record.
+   */
+  verified: boolean;
+  /**
    * The player's own pair in the current event. `published` says whether the public snapshot
    * carries it yet; the pair is the player's own entry, not public data. `undefined` means the
    * database function predates the pair key, so the page hides the section instead of claiming
@@ -207,6 +213,7 @@ export function mapOwnProfile(raw: unknown): OwnProfile | null {
       public: photo.public === true,
       publicConsentAt: asString(photo.publicConsentAt),
     },
+    verified: root.verified === true,
     pair: Object.hasOwn(root, "pair")
       ? pairNumber !== null && Number.isInteger(pairNumber) && pairNumber > 0
         ? {
@@ -246,6 +253,31 @@ export function indexFromEntries(
   return best ? { index: best.index, effectiveDate: best.effectiveDate } : null;
 }
 
+/**
+ * The record the page can build while the profile migration or read is unavailable, from the
+ * portal's own linked player and entries. It carries no contact fields and no photo consent.
+ */
+export function profileFromPortal(
+  player: { id: string; name: string; ngapId: string | null },
+  entries: readonly PortalEntry[],
+): OwnProfile {
+  const last = indexFromEntries(entries);
+  return {
+    linked: true,
+    player: { id: player.id, name: player.name, ngapId: player.ngapId },
+    contact: { phone: "", email: "", nickname: "" },
+    handicap: {
+      index: last?.index ?? null,
+      effectiveDate: last?.effectiveDate ?? null,
+    },
+    membership: { type: null, memberNumber: null },
+    clubName: null,
+    photo: { private: false, public: false, publicConsentAt: null },
+    verified: false,
+    pair: undefined,
+  };
+}
+
 /** A sample record for the demo build, where there is no database to ask. */
 export const demoOwnProfile: OwnProfile = {
   linked: true,
@@ -259,6 +291,7 @@ export const demoOwnProfile: OwnProfile = {
   membership: { type: "member", memberNumber: "M-0182" },
   clubName: "Iloilo Golf and Country Club",
   photo: { private: true, public: true, publicConsentAt: "2026-09-14" },
+  verified: true,
   pair: {
     number: 124,
     published: false,
