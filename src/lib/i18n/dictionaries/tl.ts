@@ -1,4 +1,4 @@
-﻿import type { Dictionary } from "./en";
+import type { Dictionary } from "./en";
 
 /**
  * Tagalog (Filipino). Golf terms stay in English on purpose (flight, tee, handicap, hole, shotgun,

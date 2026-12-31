@@ -1,4 +1,4 @@
-﻿/**
+/**
  * The English dictionary. It is the source of truth: every other locale must have exactly the same
  * keys, and the tests fail if one is missing, empty, or drops a `{placeholder}`.
  *
