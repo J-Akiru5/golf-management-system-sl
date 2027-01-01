@@ -128,6 +128,16 @@ and store credentials; steps are in `apps/mobile/README.md`. Old `teeline-*` wor
 after pushing 8 backup branches to `origin`; `S:` free space rose to ~22.5 GB. Batch 2 is ready
 for a staging promotion PR.
 
+**Scorecard follow-up and local Android APK (1 Jan 2027).** `fix/golfer-scorecard-round`
+(`db9c4f3`) hardened the active-round resolution, removed the day-1 start borrowing and pinned the
+honest "not open for card entry yet" state; 3,660 tests and 315 browser checks pass. First-time
+submission before a round has a publication row still needs an owner-approved database read change
+to expose the player's own round ids. The Expo app was prebuilt for Android and `assembleRelease`
+succeeded for arm64-v8a: `C:\Dev\TeeLine-0.1.0-arm64.apk` (32.7 MB, `dev.syntaxurelabs.teeline`,
+debug-keystore signed for internal sideload testing; not a store build). `react-native-worklets`
+0.13.3 and `react-native-reanimated` 4.7.1 are pinned to the Expo SDK 58 versions (`1111b37`).
+Store submission still needs the owner's Expo/EAS, Play Console and Apple credentials.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.

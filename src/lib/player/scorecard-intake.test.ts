@@ -13,6 +13,8 @@ import {
   mapOwnScorecards,
   mapPersonalCardStatus,
   type OwnScorecard,
+  type PublishedRoundRef,
+  personalCardSubmitBlocker,
   publishedCardForActiveRound,
   roundIdForActiveRound,
   submissionStatusView,
@@ -329,6 +331,147 @@ describe("active round and hole data resolution", () => {
         [{ roundId: "r-other", tournamentId: "t2", dayNumber: 1, playDate: "2026-12-31" }],
       ),
     ).toBeNull();
+  });
+
+  it("resolves a first-time player's active round from the published round", () => {
+    const published: PublishedRoundRef[] = [
+      { roundId: "r-pub", tournamentId: "t1", dayNumber: 1, playDate: "2026-12-31" },
+    ];
+    expect(roundIdForActiveRound(active(), [], published)).toBe("r-pub");
+  });
+
+  it("submits a first-time player's card to the resolved published round", async () => {
+    const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+    const client = {
+      rpc: (name: string, args: Record<string, unknown>) => {
+        calls.push({ name, args });
+        return Promise.resolve({
+          data: { id: "s1", status: "pending", revision: 1 },
+          error: null,
+        });
+      },
+    } as unknown as SupabaseClient<Database>;
+    const roundId = roundIdForActiveRound(
+      active(),
+      [],
+      [{ roundId: "r-pub", tournamentId: "t1", dayNumber: 1, playDate: "2026-12-31" }],
+    );
+    expect(roundId).toBe("r-pub");
+
+    const result = await submitPersonalCard(client, {
+      roundId: roundId ?? "",
+      captureKey: "first-key",
+      holes: [{ hole: 1, strokes: 5, pickedUp: false }],
+      writtenTotal: 5,
+    });
+    expect(result).toEqual({
+      ok: true,
+      result: { id: "s1", status: "pending", revision: 1 },
+    });
+    expect(calls).toEqual([
+      {
+        name: "player_submit_scorecard",
+        args: {
+          p_round: "r-pub",
+          p_capture_key: "first-key",
+          p_holes: [{ hole: 1, strokes: 5, pickedUp: false }],
+          p_written_total: 5,
+        },
+      },
+    ]);
+  });
+
+  it("stays null when the published rounds lack the active event or day", () => {
+    expect(roundIdForActiveRound(active(), [], [])).toBeNull();
+    expect(
+      roundIdForActiveRound(
+        active(),
+        [],
+        [
+          { roundId: "r-other-event", tournamentId: "t2", dayNumber: 1, playDate: "2026-12-31" },
+          { roundId: "r-other-day", tournamentId: "t1", dayNumber: 2, playDate: "2027-01-01" },
+        ],
+      ),
+    ).toBeNull();
+  });
+
+  it("prefers a dated published round over a day-only reference", () => {
+    expect(
+      roundIdForActiveRound(
+        active(),
+        [],
+        [
+          { roundId: "r-undated", tournamentId: "t1", dayNumber: 1, playDate: "" },
+          { roundId: "r-dated", tournamentId: "t1", dayNumber: 1, playDate: "2026-12-31" },
+        ],
+      ),
+    ).toBe("r-dated");
+    expect(
+      roundIdForActiveRound(
+        active(),
+        [],
+        [{ roundId: "r-undated", tournamentId: "t1", dayNumber: 1, playDate: "" }],
+      ),
+    ).toBe("r-undated");
+  });
+
+  it("keeps an earlier own submission for the day but never one from another event", () => {
+    expect(roundIdForActiveRound(active(), [own({ roundId: "r-own" })], [])).toBe("r-own");
+    expect(
+      roundIdForActiveRound(
+        active(),
+        [own({ roundId: "r-other-event-own" })],
+        [
+          {
+            roundId: "r-other-event-own",
+            tournamentId: "t2",
+            dayNumber: 1,
+            playDate: "2026-12-31",
+          },
+        ],
+      ),
+    ).toBeNull();
+    expect(
+      roundIdForActiveRound(
+        active(),
+        [own({ roundId: "r-other-event-own" }), own({ id: "s2", roundId: "r-mine" })],
+        [
+          {
+            roundId: "r-other-event-own",
+            tournamentId: "t2",
+            dayNumber: 1,
+            playDate: "2026-12-31",
+          },
+        ],
+      ),
+    ).toBe("r-mine");
+  });
+
+  it("keeps the honest not-open message for a complete card with no round id", () => {
+    expect(
+      personalCardSubmitBlocker({
+        demo: false,
+        serverStatus: "ok",
+        complete: true,
+        targetRoundId: null,
+      }),
+    ).toBe("golfer.scorecard.submitNeedsRound");
+    expect(
+      personalCardSubmitBlocker({
+        demo: false,
+        serverStatus: "ok",
+        complete: true,
+        targetRoundId: "r-pub",
+      }),
+    ).toBeNull();
+    expect(
+      personalCardSubmitBlocker({
+        demo: false,
+        serverStatus: "ok",
+        complete: false,
+        targetRoundId: null,
+      }),
+    ).toBe("golfer.scorecard.submitNeedsAll");
   });
 
   it("accepts only complete, unique verified hole definitions", () => {

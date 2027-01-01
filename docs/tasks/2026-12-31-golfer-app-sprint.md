@@ -2,7 +2,7 @@
 
 Autonomous delivery board for the golfer app (plan engraved in `docs/spec/IGCC_Tournament_Desk.md`,
 "Golfer app and UX refresh"). Last updated: 31 December 2026 (all six web screens and the Expo
-scaffold merged; batch 2 ready for staging).
+scaffold merged to develop and promoted to staging; scorecard follow-up in progress).
 
 **Deadline:** live and usable before **15 January 2027**.
 **Authority:** `docs/spec/IGCC_Tournament_Desk.md`, plus `docs/brand/README.md` and the brand
@@ -35,7 +35,7 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | done (`4e71d36a`, 3,545 tests; check:ui 315/0) |
 | T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | done (`9ab07cd9`, 3,580 tests; check:ui 315/0) |
 | T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | done (`ad01c18b`, 3,653 tests; check:ui 315/0; local migration apply pending) |
-| T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; no APK yet | T0.3, T0.4 | done (`2b9919de`, 3,653 tests; check:ui 315/0; mobile typecheck pass) |
+| T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; APK built locally | T0.3, T0.4 | done (`2b9919de`, 3,653 tests; check:ui 315/0; local arm64 APK built 1 Jan) |
 
 ## Rules for every task
 
@@ -118,6 +118,22 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   account (Android internal track) and Apple Developer/App Store Connect credentials (TestFlight).
   Then `npx eas-cli build --platform android --profile preview` produces an internal APK (see
   `apps/mobile/README.md`). No credentials are in the repo; no APK exists yet.
-- **Follow-ups after staging:** scorecard active-round id gap (first-time submission may say "not
-  open for card entry yet"); local apply/fixture test for both new migrations; wire Expo screens to
-  live data (`packages/core`, auth); remove legacy nav exports; promote batch 2 to staging.
+- **Scorecard follow-up merged (1 Jan).** T2.1d `fix/golfer-scorecard-round` (`d7554e8`, merged
+  `db9c4f3`): hardened round-id resolution and day-1 start handling, honest blocker pinned by
+  tests; 319 files / 3,660 tests and 315 browser checks passed. First-time submission before a
+  round is published still needs an owner-approved DB read change (portal entries returning the
+  player's own round ids, or a small `player_active_round` definer RPC). Not written yet.
+- **Local APK built (1 Jan).** `assembleRelease` arm64-v8a success on the C: repo; artifact
+  `C:\Dev\TeeLine-0.1.0-arm64.apk` (32.7 MB, package `dev.syntaxurelabs.teeline`, label TeeLine,
+  versionName 0.1.0, minSdk 24/target 36, signed with the Android debug keystore — internal
+  sideload build, not a store build). Mobile deps pinned to Expo SDK 58 versions
+  (`react-native-worklets` 0.13.3, `react-native-reanimated` 4.7.1; commit `1111b37`). Local
+  Windows build notes: use a short repo path on C:, pnpm hoisted node_modules, newer ninja 1.13.2
+  (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
+  long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
+  owner EAS/Play/Apple credentials; Vercel/staging unaffected.
+- **Follow-ups after staging:** local apply/fixture test for both new migrations; wire Expo
+  screens to live data (`packages/core`, auth); remove legacy nav exports; promote scorecard fix
+  and dependency pins to staging.
+- **Staging batch 2 (31 Dec).** PR #374 merged; `staging` is at `0e9a5b31` (My Golf, Leaderboard,
+  Course Explorer + holes RPC migration, Expo scaffold, docs).

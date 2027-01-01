@@ -33,9 +33,9 @@ export function activeRoundFor(entries: readonly PortalEntry[], today: string): 
 
     const dayNumber = index + 1;
     const starts = entry.starts.length > 0 ? entry.starts : entry.start ? [entry.start] : [];
-    const start =
-      starts.find((item) => item.dayNumber === dayNumber) ??
-      (dayNumber === 1 ? starts[0] : undefined);
+    // Only a start published for this playing day counts. A legacy payload's single start is
+    // mapped as day 1, so it still matches day 1; a later day's start is never borrowed for day 1.
+    const start = starts.find((item) => item.dayNumber === dayNumber);
     if (!start) continue;
 
     return { entry, date: today, dayNumber, start };
