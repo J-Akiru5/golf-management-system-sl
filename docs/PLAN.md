@@ -178,6 +178,16 @@ notice when Supabase env is absent/invalid or `EXPO_PUBLIC_DEMO=1`; live mode ne
 data, and failures stay honest unavailable states. My Golf/Score remain sign-in-later. Merged
 `2c123260`; 333 files / 3,793 tests, build, 316 browser checks, 0 console errors.
 
+**Mobile splash, onboarding and laptop host (1 Jan 2027).** The Expo app now has a branded in-app
+splash with the official lockup and a first-run 4-page onboarding flow persisted with AsyncStorage
+(replayable from My Golf); merged `bc646bc` (334 files / 3,796 tests, 316 browser checks). Because
+Docker/Supabase is unreliable on the local machine (data on the failing S: drive), a lightweight
+laptop host `scripts/local-host.mjs` (Node built-ins + `node:sqlite`, no new deps) serves the nine
+public golfer RPCs and `/health` on `0.0.0.0:54321` from `.local-host/teeline.db`, seeded with the
+honest sample club/event; runbook in `docs/LOCAL_HOST.md`; merged `c3a746f` (17 host tests). Venue
+is now carried through the host payloads, `@teeline/core` and mobile Home (`43b1ff7`; 334 files /
+3,799 tests, 18 host tests, 316 browser checks). Laptop reachable at `http://192.168.1.142:54321`.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.

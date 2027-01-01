@@ -42,6 +42,9 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T3.2a | `feat/golfer-mobile-data` | `C:\Dev\opencode-wt\mobile-data` | `@teeline/core` public parsers + mobile guest read-only data (Home/Schedule/Leaderboard/Course via public RPCs when env set; honest states otherwise) | T3.1 | done (`10018fe`, 3,739 tests; check:ui 315/0) |
 | T3.2b | — | — | Native auth/sign-in, personal Home, My Golf and scorecard entry/offline | T3.2a | queued (owner Supabase env/credentials) |
 | T3.2c | `feat/golfer-mobile-demo` | `C:\Dev\opencode-wt\mobile-data` | Sample/demo fallback for Expo guest tabs when Supabase env absent or EXPO_PUBLIC_DEMO=1; visible Sample data notice | T3.2a | done (`2c123260`, 3,793 tests; check:ui 316/0) |
+| T3.4a | `feat/golfer-mobile-onboarding` | `C:\Dev\opencode-wt\mobile-data` | Branded splash gate + first-run onboarding (4 pages, persisted with AsyncStorage, replay from My Golf) | T3.1 | done (`bc646bc`, 3,796 tests; check:ui 316/0) |
+| T3.5a | `feat/local-host` | `C:\Dev\opencode-wt\local-host` | Laptop local host `scripts/local-host.mjs` (Node + SQLite) serving the public golfer RPCs on `0.0.0.0:54321` with sample seed | T3.2a | done (`c3a746f`, 17 host tests; root check 3,796 tests) |
+| T3.5b | `feat/golfer-mobile-venue` | `C:\Dev\opencode-wt\mobile-data` | Venue carried through local host + `@teeline/core` + mobile Home; no hardcoded Iloilo label | T3.5a | done (`43b1ff7`, 3,799 tests; 18 host tests; check:ui 316/0) |
 
 ## Rules for every task
 
@@ -144,6 +147,19 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
   long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
   owner EAS/Play/Apple credentials; Vercel/staging unaffected.
+- **Mobile splash/onboarding (1 Jan).** `feat/golfer-mobile-onboarding` (`bc646bc`): branded
+  in-app splash with the official lockup (min ~800ms) and 4-page first-run onboarding saved with
+  `@react-native-async-storage/async-storage` 2.2.0 (replay from My Golf → "How TeeLine works").
+  Native prebuild required; gates 334 files / 3,796 tests, browser checks 316/0.
+- **Laptop local host + SQLite (1 Jan).** `feat/local-host` (`c3a746f`): `scripts/local-host.mjs`
+  (Node built-ins + `node:sqlite`, no deps) serves `/rest/v1/rpc/*` for all 9 public RPCs and
+  `/health` on `0.0.0.0:54321`, DB `.local-host/teeline.db`, honest sample seed; runbook
+  `docs/LOCAL_HOST.md`; 17 `node:test` tests. Started on the laptop and reachable at
+  `http://192.168.1.142:54321`.
+- **Honest venue on mobile (1 Jan).** `feat/golfer-mobile-venue` (`43b1ff7`): local host returns
+  `venue` from settings ("Sample Golf Club"), `@teeline/core` parses optional venue into programme/
+  events/home, mobile Home shows it or "Venue to be confirmed" (no hardcoded Iloilo). Gates: 334
+  files / 3,799 tests, 18 host tests, browser checks 316/0.
 - **Mobile sample fallback (1 Jan).** `feat/golfer-mobile-demo` (`2c123260`): when Supabase env
   is missing/invalid or `EXPO_PUBLIC_DEMO=1`, Expo guest Home/Schedule/Leaderboard/Course render
   bundled fictitious sample fixtures parsed through the same @teeline/core parsers, with a
