@@ -157,6 +157,13 @@ and keeps the honest blocker when no round is available. Merged `ea2b45a`; 328 f
 tests, build, 315 browser checks, 0 console errors. Not applied to any database yet (local Docker
 unavailable, live DB parked per owner).
 
+**Open tournaments discovery v1 (1 Jan 2027).** `/events` now defaults to an "Open for entry"
+view built only from the archive's real `entriesOpen` flag (`state = open` and cut-off not
+passed), with an "All events" switch, Enter links for open events, honest empty/failure states and
+links from guest Home and My Golf. Place/city filtering is pending: the schema has no city or venue
+field; needs the owner's answers and an approved place migration. Merged `b8a64ac5`; 330 files /
+3,768 tests, build, 316 browser checks, 0 console errors.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
