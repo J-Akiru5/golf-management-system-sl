@@ -138,6 +138,14 @@ debug-keystore signed for internal sideload testing; not a store build). `react-
 0.13.3 and `react-native-reanimated` 4.7.1 are pinned to the Expo SDK 58 versions (`1111b37`).
 Store submission still needs the owner's Expo/EAS, Play Console and Apple credentials.
 
+**Mobile guest data layer merged (1 Jan 2027).** `@teeline/core` (`packages/core`) now holds pure
+parsers for the public programme/events, published pairings, release state, team leaderboard and
+verified course holes, with unit tests. The Expo guest tabs (Home, Schedule, Leaderboard, Course)
+read the existing public Supabase RPCs when `EXPO_PUBLIC_SUPABASE_URL` and
+`EXPO_PUBLIC_SUPABASE_ANON_KEY` are set and otherwise show honest not-connected/held/unavailable
+states; no sample or guessed data. My Golf and Score show sign-in-later states. Full gates: 327
+files / 3,739 tests, build, 315 browser checks, 0 console errors (`10018fe`).
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.

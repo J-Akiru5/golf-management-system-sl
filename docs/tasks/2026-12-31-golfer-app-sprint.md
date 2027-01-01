@@ -36,6 +36,8 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | done (`9ab07cd9`, 3,580 tests; check:ui 315/0) |
 | T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | done (`ad01c18b`, 3,653 tests; check:ui 315/0; local migration apply pending) |
 | T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; APK built locally | T0.3, T0.4 | done (`2b9919de`, 3,653 tests; check:ui 315/0; local arm64 APK built 1 Jan) |
+| T3.2a | `feat/golfer-mobile-data` | `C:\Dev\opencode-wt\mobile-data` | `@teeline/core` public parsers + mobile guest read-only data (Home/Schedule/Leaderboard/Course via public RPCs when env set; honest states otherwise) | T3.1 | done (`10018fe`, 3,739 tests; check:ui 315/0) |
+| T3.2b | — | — | Native auth/sign-in, personal Home, My Golf and scorecard entry/offline | T3.2a | queued (owner Supabase env/credentials) |
 
 ## Rules for every task
 
@@ -132,9 +134,15 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
   long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
   owner EAS/Play/Apple credentials; Vercel/staging unaffected.
-- **Follow-ups after staging:** local apply/fixture test for both new migrations; wire Expo
-  screens to live data (`packages/core`, auth); remove legacy nav exports; promote scorecard fix
-  and dependency pins to staging.
+- **Mobile read-only data (1 Jan).** T3.2a `feat/golfer-mobile-data` (`10018fe`) adds `@teeline/core`
+  pure public-data parsers and wires Expo guest Home/Schedule/Leaderboard/Course to the existing
+  public Supabase RPCs when `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set;
+  otherwise honest "Not connected" states. My Golf/Score stay sign-in-later states. Full gates:
+  327 files / 3,739 tests, build, 315 browser checks, 0 console errors. Web source unchanged.
+  Device/API rendering was not exercised because the live Supabase host is down and the local
+  Docker stack is unavailable.
+- **Follow-ups after staging:** local apply/fixture test for both new migrations; native auth and
+  personal screens (T3.2b); remove legacy nav exports; promote T3.2a to staging.
 - **Staging batch 2 (31 Dec).** PR #374 merged; `staging` moved to `0e9a5b31` (My Golf,
   Leaderboard, Course Explorer + holes RPC migration, Expo scaffold, docs).
 - **Staging delta (1 Jan).** PR #375 merged all checks green; `staging` is at `257d9eae`
