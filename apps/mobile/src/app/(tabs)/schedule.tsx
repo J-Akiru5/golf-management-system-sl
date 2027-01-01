@@ -1,4 +1,12 @@
-import { clubToday, dateRange, fmtTime, openingPairingDay, type PairingGroup } from "@teeline/core";
+import {
+  clubToday,
+  dateRange,
+  fmtTime,
+  openingPairingDay,
+  type PairingGroup,
+  type PublicPairings,
+  SAMPLE_PAIRINGS,
+} from "@teeline/core";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
@@ -6,13 +14,25 @@ import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
 import { StatusPill } from "@/components/StatusPill";
 import { loadScheduleData } from "@/lib/public-queries";
+import { isSampleMode } from "@/lib/sample-mode";
 import { usePublicLoad } from "@/lib/use-public-load";
 import { colors, fonts, neutral, radii, spacing, textStyles, touchTarget } from "@/theme";
 
-/** Schedule & Flights, guest view: published pairings by day, with start hole, time and players. */
+/**
+ * Schedule & Flights, guest view: published pairings by day, with start hole, time and players.
+ * Without public Supabase settings (or with EXPO_PUBLIC_DEMO=1) the bundled sample day is shown
+ * with a sample-data notice; a configured build reads live pairings and never falls back.
+ */
 export default function ScheduleScreen() {
+  return isSampleMode() ? <SampleScheduleScreen /> : <LiveScheduleScreen />;
+}
+
+function SampleScheduleScreen() {
+  return <PairingsView pairings={SAMPLE_PAIRINGS} sample />;
+}
+
+function LiveScheduleScreen() {
   const { state, reload } = usePublicLoad(loadScheduleData);
-  const [chosenDay, setChosenDay] = useState<number | null>(null);
 
   if (state.status === "loading") {
     return (
@@ -106,6 +126,17 @@ export default function ScheduleScreen() {
     );
   }
 
+  return <PairingsView pairings={pairings} />;
+}
+
+function PairingsView({
+  pairings,
+  sample = false,
+}: {
+  pairings: PublicPairings;
+  sample?: boolean;
+}) {
+  const [chosenDay, setChosenDay] = useState<number | null>(null);
   const today = clubToday();
   const openingDay = openingPairingDay(pairings.days, today);
   const activeDay =
@@ -114,7 +145,7 @@ export default function ScheduleScreen() {
     null;
 
   return (
-    <Screen eyebrow="Schedule" title="Schedule and flights">
+    <Screen eyebrow="Schedule" title="Schedule and flights" sample={sample}>
       <View style={styles.headerCard}>
         <Text style={textStyles.eventTitle}>{pairings.tournamentName}</Text>
         <Text style={textStyles.bodyMuted}>

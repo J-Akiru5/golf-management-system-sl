@@ -1,17 +1,29 @@
+import { type CourseHolesConfirmed, SAMPLE_COURSE_HOLES } from "@teeline/core";
 import { StyleSheet, Text, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
 import { StatusPill } from "@/components/StatusPill";
 import { loadCourseData } from "@/lib/public-queries";
+import { isSampleMode } from "@/lib/sample-mode";
 import { usePublicLoad } from "@/lib/use-public-load";
 import { colors, fonts, neutral, radii, spacing, textStyles, touchTarget } from "@/theme";
 
 /**
  * Course Explorer, guest view: only verified course holes from `public_course_holes`, showing hole
- * number, par and stroke index. No yardages, GPS, map positions or guessed numbers.
+ * number, par and stroke index. No yardages, GPS, map positions or guessed numbers. Without
+ * public Supabase settings (or with EXPO_PUBLIC_DEMO=1) the bundled placeholder sample course is
+ * shown with a sample-data notice; live failures never fall back to sample holes.
  */
 export default function CourseScreen() {
+  return isSampleMode() ? <SampleCourseScreen /> : <LiveCourseScreen />;
+}
+
+function SampleCourseScreen() {
+  return <CourseHolesView course={SAMPLE_COURSE_HOLES} sample />;
+}
+
+function LiveCourseScreen() {
   const { state, reload } = usePublicLoad(loadCourseData);
 
   if (state.status === "loading") {
@@ -80,13 +92,25 @@ export default function CourseScreen() {
     );
   }
 
+  return <CourseHolesView course={course} />;
+}
+
+function CourseHolesView({
+  course,
+  sample = false,
+}: {
+  course: CourseHolesConfirmed;
+  sample?: boolean;
+}) {
   return (
-    <Screen eyebrow="Course" title="Course guide">
+    <Screen eyebrow="Course" title="Course guide" sample={sample}>
       <View style={styles.headerCard}>
         <Text style={textStyles.eventTitle}>{course.courseName}</Text>
-        <StatusPill label="Verified course data" />
+        <StatusPill label={sample ? "Sample holes" : "Verified course data"} />
         <Text style={textStyles.bodyMuted}>
-          Hole number, par and stroke index only. Yardages and GPS are not shown.
+          {sample
+            ? "Placeholder par and stroke index for preview only. Not the club's real course data; yardages and GPS are not shown."
+            : "Hole number, par and stroke index only. Yardages and GPS are not shown."}
         </Text>
       </View>
       <View style={styles.holeList}>

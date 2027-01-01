@@ -4,12 +4,13 @@ React Native + TypeScript scaffold for the TeeLine golfer app, built with Expo R
 existing pnpm workspace. It mirrors the web golfer shell tabs (Home, Schedule, Course, Leaderboard,
 My Golf) plus the context Score route that replaces Course during an active round.
 
-**Current state: read-only guest screens on published data (T3.2a).** Home, Schedule, Course and
-Leaderboard read the public/anon-safe Supabase RPCs when the `EXPO_PUBLIC_SUPABASE_*` variables are
-set, through parsers and view models from `@teeline/core`. My Golf and Score show an honest
-signed-in-not-available-yet state. There is no fake data, no auth, no write path, no service-role
-key and no private table read. Without the environment variables the app makes no network request
-and shows a clear "Not connected" state on every data screen.
+**Current state: read-only guest screens with an offline sample preview (T3.2a, T3.2c).**
+Home, Schedule, Course and Leaderboard read the public/anon-safe Supabase RPCs when the
+`EXPO_PUBLIC_SUPABASE_*` variables are set, through parsers and view models from `@teeline/core`.
+When those variables are missing or invalid, or when `EXPO_PUBLIC_DEMO=1` is set, the four guest
+tabs show bundled sample content with a persistent "Sample data" notice and make no network
+request. My Golf and Score show an honest signed-in-not-available-yet state. There is no auth,
+no write path, no service-role key and no private table read.
 
 ## Prerequisites
 
@@ -56,7 +57,43 @@ Expo inlines `EXPO_PUBLIC_*` values at bundle time: restart the dev server (or r
 changing them. Only the public anon key belongs here; never put a service-role key or any secret in
 the app. The values are not committed.
 
-- **With env set**, the guest tabs load live published data and parse it through `@teeline/core`:
+### Sample preview (fallback when not connected)
+
+The four guest tabs fall back to bundled sample content so an APK installed without Supabase
+settings still shows a usable preview:
+
+- **When it applies.** Sample mode is used when `EXPO_PUBLIC_SUPABASE_URL` or
+  `EXPO_PUBLIC_SUPABASE_ANON_KEY` is missing, empty or not a valid URL, or when
+  `EXPO_PUBLIC_DEMO=1` is set. The opt-in forces the sample preview even when live settings are
+  present, which is useful for a device preview; unset or `0` uses live data whenever the two
+  live variables are valid.
+- **What it shows.** Home, Schedule, Leaderboard and Course render fixtures from `@teeline/core`
+  (`packages/core/src/sample/guest.ts`, all named `SAMPLE_*`): the fictitious "Sample Club
+  Championship" at "Sample Golf Club" on a fixed sample date, one sample day of pairings with
+  three groups of clearly sample players, a sample team leaderboard with three pairs, and 18
+  placeholder course holes labelled "Sample Course (placeholder values)" (every par 4, stroke
+  index equals the hole number). No real IGCC members, tee ratings or hole values are used.
+- **Notice.** Every sample screen shows the persistent sample-data notice and a "Sample data"
+  badge: "Sample data. This build is not connected to the club; the event, players and numbers
+  shown are examples." The sample course is labelled as placeholder holes and is never shown as
+  verified course data. The sample fixtures pass through the same `@teeline/core` parsers and
+  view-model builders as live data.
+- **No network, no mixing.** Sample mode is decided from the build-time environment before any
+  request; it makes no network call. When the two live variables are valid and
+  `EXPO_PUBLIC_DEMO=1` is not set, the screens use live public RPC data only and never mix in
+  sample rows. A live request that fails keeps its honest "Unavailable" / "Try again" state and
+  does not fall back to sample data.
+- **My Golf and Score** stay honest sign-in-not-available-yet states in both modes; no personal
+  or sample player data is invented for them.
+
+Set the opt-in in the shell or `apps/mobile/.env` (untracked) before starting or rebuilding:
+
+```bash
+EXPO_PUBLIC_DEMO=1
+```
+
+- **With env set (and without the `EXPO_PUBLIC_DEMO=1` opt-in)**, the guest tabs load live published
+  data and parse it through `@teeline/core`:
   - **Home** — event name, venue (`Iloilo Golf and Country Club`), dates and status (Upcoming, Live
     now, Completed) from `public_programme` and the announced-event read (`public_showcase_events`,
     falling back to `public_events` / `public_open_events`).
@@ -71,16 +108,20 @@ the app. The values are not committed.
     with no yardages, maps or GPS. An unconfirmed/gated event (or a database without the
     migration) shows the honest unconfirmed state with no numbers.
 - **Without env (or with a partial/invalid URL/key)** the app makes no request and each data tab
-  shows a "Not connected" empty state explaining which two variables to set. My Golf and Score
-  show their signed-in-not-available-yet states regardless of env, because auth is a later task.
-- **On a network failure or malformed payload** the screens show an "Unavailable" state with a
+  shows the sample preview described above. With `EXPO_PUBLIC_DEMO=1` the sample preview is also
+  used when env is present. My Golf and Score show their signed-in-not-available states regardless
+  of env, because auth is a later task.
+- **On a network failure or malformed payload** the live screens show an "Unavailable" state with a
   44 px "Try again" button; they never fall back to sample events, numbers, teams or holes.
 
-Only these public/anon-safe RPCs are called: `public_programme`, `public_showcase_events`,
+Only these public/anon-safe RPCs are called in live mode (sample mode makes no network request):
+`public_programme`, `public_showcase_events`,
 `public_events`, `public_open_events`, `public_pairings_by_day`, `public_pairings`,
 `public_team_leaderboard`, `public_release_state`, `public_course_holes`. The parsers live in
-`packages/core` with unit tests; the network helper is `src/lib/public-data.ts`, the screen loaders
-are `src/lib/public-queries.ts`, and the screens call them through `src/lib/use-public-load.ts`.
+`packages/core` with unit tests; the sample fixtures are `packages/core/src/sample/guest.ts`; the
+network helper is `src/lib/public-data.ts`, the sample-mode decision is `src/lib/sample-mode.ts`,
+the screen loaders are `src/lib/public-queries.ts`, and the screens call them through
+`src/lib/use-public-load.ts`.
 
 ## Brand and assets
 
@@ -193,14 +234,15 @@ need the owner's Play Console app entry and credentials.
   and native-only extras (camera scorecard scan, opt-in GPS distances) when approved.
 - **Store builds and submission** with the owner's Expo/EAS, Play Console and Apple credentials.
 
-## Verification performed for the read-only data task
+## Verification performed
 
 - `pnpm install --prefer-offline --no-frozen-lockfile` at the repository/worktree root (adds the
   `@teeline/core` workspace package and updates `pnpm-lock.yaml`).
 - `pnpm typecheck` and `pnpm --filter @teeline/mobile typecheck` (`tsc --noEmit`) pass.
 - `pnpm lint` (`biome check .`) passes.
-- `pnpm test` (root Vitest, including `packages/core/src/**/*.test.ts`) passes.
+- `pnpm test` (root Vitest, including `packages/core/src/**/*.test.ts`) passes, including the
+  `packages/core/src/sample/guest.test.ts` fixture, parser and sample-mode tests.
 - Not run here: `pnpm build`, full `pnpm check`, `pnpm check:ui`, `expo prebuild`, Gradle/native
   builds, EAS builds or logins, and the Expo dev server. The orchestrator runs the full root gates.
   Live device rendering was not exercised; the screens were verified by typecheck, lint, unit tests
-  of the shared parsers and review.
+  of the shared parsers and sample fixtures, and review.

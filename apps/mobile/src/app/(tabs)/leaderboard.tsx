@@ -1,10 +1,18 @@
-import type { PublicTeamStanding } from "@teeline/core";
+import {
+  type PublicTeamStanding,
+  SAMPLE_EVENT_NAME,
+  SAMPLE_LEADERBOARD_STATUS,
+  SAMPLE_TEAM_LEADERBOARD_DATA,
+  SAMPLE_TEAM_STANDINGS,
+  topTeams,
+} from "@teeline/core";
 import { StyleSheet, Text, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
 import { StatusPill } from "@/components/StatusPill";
 import { type LeaderboardValue, loadLeaderboardData } from "@/lib/public-queries";
+import { isSampleMode } from "@/lib/sample-mode";
 import { usePublicLoad } from "@/lib/use-public-load";
 import { colors, fonts, neutral, radii, spacing, textStyles } from "@/theme";
 
@@ -16,11 +24,31 @@ function pointsText(value: number | null): string {
   return value === null ? "—" : String(value);
 }
 
+const SAMPLE_LEADERBOARD: LeaderboardValue = {
+  gate: "ready",
+  eventName: SAMPLE_EVENT_NAME,
+  status: SAMPLE_LEADERBOARD_STATUS,
+  teams: topTeams(SAMPLE_TEAM_STANDINGS.teams, 10),
+  totalTeams: SAMPLE_TEAM_STANDINGS.teams.length,
+  unpaired: SAMPLE_TEAM_STANDINGS.unpaired,
+  tieBreakProcedure: SAMPLE_TEAM_LEADERBOARD_DATA.tieBreak?.procedure ?? null,
+};
+
 /**
  * Leaderboard, guest view: only the published team standings and their release gate. No live
- * desk data is read; a held or unpublished board shows its honest state and no rows.
+ * desk data is read; a held or unpublished board shows its honest state and no rows. Without
+ * public Supabase settings (or with EXPO_PUBLIC_DEMO=1) the bundled sample standings are shown
+ * with a sample-data notice; live failures never fall back to sample rows.
  */
 export default function LeaderboardScreen() {
+  return isSampleMode() ? <SampleLeaderboardScreen /> : <LiveLeaderboardScreen />;
+}
+
+function SampleLeaderboardScreen() {
+  return <LeaderboardBoard value={SAMPLE_LEADERBOARD} sample />;
+}
+
+function LiveLeaderboardScreen() {
   const { state, reload } = usePublicLoad(loadLeaderboardData);
 
   if (state.status === "loading") {
@@ -158,13 +186,25 @@ export default function LeaderboardScreen() {
     );
   }
 
+  return <LeaderboardBoard value={value} />;
+}
+
+function LeaderboardBoard({
+  value,
+  sample = false,
+}: {
+  value: LeaderboardValue;
+  sample?: boolean;
+}) {
   return (
-    <Screen eyebrow="Leaderboard" title="Leaderboard">
+    <Screen eyebrow="Leaderboard" title="Leaderboard" sample={sample}>
       <View style={styles.headerCard}>
         {value.eventName && <Text style={textStyles.eventTitle}>{value.eventName}</Text>}
         <View style={styles.statusRow}>
           <StatusPill label={statusLabel(value.status)} />
-          <Text style={textStyles.bodyMuted}>Published team standings</Text>
+          <Text style={textStyles.bodyMuted}>
+            {sample ? "Sample team standings" : "Published team standings"}
+          </Text>
         </View>
         {value.totalTeams > value.teams.length && (
           <Text style={textStyles.bodyMuted}>

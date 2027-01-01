@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SampleDataNotice } from "@/components/SampleDataNotice";
 import { colors, spacing, textStyles } from "@/theme";
 
 // Official reverse horizontal lockup, copied unchanged from docs/brand/png (vector master in
@@ -16,11 +17,14 @@ export function Screen({
   eyebrow,
   title,
   titleRole = "title",
+  sample = false,
   children,
 }: {
   eyebrow: string;
   title: string;
   titleRole?: "title" | "event";
+  /** Shows the persistent sample-data notice under the title (offline guest preview only). */
+  sample?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -49,6 +53,7 @@ export function Screen({
         >
           {title}
         </Text>
+        {sample ? <SampleDataNotice /> : null}
         {children}
       </ScrollView>
     </View>
