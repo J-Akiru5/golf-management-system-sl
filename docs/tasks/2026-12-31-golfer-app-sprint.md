@@ -159,4 +159,5 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 - **Staging delta (1 Jan).** PR #375 merged all checks green; `staging` moved to `257d9eae`
   (scorecard hardening `db9c4f3`, mobile dependency pins `1111b37`, APK build notes `cdac65c`).
   PR #376 then moved `staging` to `b8c3af66` (mobile guest data layer T3.2a `10018fe`, board/PLAN
-  `0aa41ac`).
+  `0aa41ac`). PR #377 moved `staging` to `d4091e95` (legacy nav cleanup `c75f9bc`, approved
+  `player_active_round` RPC `ea2b45a`, docs `812df79`).
