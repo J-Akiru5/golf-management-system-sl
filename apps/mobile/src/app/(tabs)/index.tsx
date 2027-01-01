@@ -5,7 +5,6 @@ import {
   type GuestHomeEvent,
   SAMPLE_VENUE_NAME,
   sampleGuestHomeEvent,
-  VENUE_LABEL,
 } from "@teeline/core";
 import { StyleSheet, Text, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
@@ -132,14 +131,24 @@ function LiveHomeScreen() {
     <Screen eyebrow="Home" title={event.name} titleRole="event">
       <EventCard
         event={event}
-        venue={VENUE_LABEL}
+        venue={event.venue}
         note="This is the public guest view. Your tee-off time, pair and scorecard appear after sign-in, planned for a later update."
       />
     </Screen>
   );
 }
 
-function EventCard({ event, venue, note }: { event: GuestHomeEvent; venue: string; note: string }) {
+const VENUE_TO_BE_CONFIRMED = "Venue to be confirmed";
+
+function EventCard({
+  event,
+  venue,
+  note,
+}: {
+  event: GuestHomeEvent;
+  venue: string | null;
+  note: string;
+}) {
   const dates = dateRange(event.dates);
   return (
     <View style={styles.card}>
@@ -150,7 +159,7 @@ function EventCard({ event, venue, note }: { event: GuestHomeEvent; venue: strin
       </View>
       <View style={styles.factRow}>
         <Text style={styles.factLabel}>Venue</Text>
-        <Text style={styles.factValue}>{venue}</Text>
+        <Text style={styles.factValue}>{venue ?? VENUE_TO_BE_CONFIRMED}</Text>
       </View>
       <Text style={textStyles.bodyMuted}>{note}</Text>
     </View>

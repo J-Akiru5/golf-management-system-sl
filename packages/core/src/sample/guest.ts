@@ -51,6 +51,7 @@ const SAMPLE_FLIGHT_OF_PAIR = ["Class A", "Class A", "Class B"] as const;
 export const SAMPLE_PROGRAMME_PAYLOAD = {
   tournamentId: SAMPLE_TOURNAMENT_ID,
   name: SAMPLE_EVENT_NAME,
+  venue: SAMPLE_VENUE_NAME,
   date: SAMPLE_PLAY_DATE,
   days: [
     {
@@ -93,6 +94,7 @@ export const SAMPLE_EVENTS_PAYLOAD = [
   {
     tournamentId: SAMPLE_TOURNAMENT_ID,
     name: SAMPLE_EVENT_NAME,
+    venue: SAMPLE_VENUE_NAME,
     dates: [SAMPLE_PLAY_DATE],
     startFormat: "two_tee",
     firstTeeTime: "07:00",

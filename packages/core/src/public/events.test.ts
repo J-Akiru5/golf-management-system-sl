@@ -10,6 +10,7 @@ import {
 const good = {
   tournamentId: "t1",
   name: "24th Bamboo Tee",
+  venue: "Sample Golf Club",
   dates: ["2026-11-12", "2026-11-13"],
   startFormat: "shotgun",
   firstTeeTime: "06:30",
@@ -48,6 +49,7 @@ describe("parsePublicEvent", () => {
     expect(parsePublicEvent({ tournamentId: "t1", name: "Monthly Medal" })).toEqual({
       tournamentId: "t1",
       name: "Monthly Medal",
+      venue: null,
       dates: [],
       startFormat: "",
       firstTeeTime: "",
@@ -58,6 +60,20 @@ describe("parsePublicEvent", () => {
       finished: false,
       hasRules: false,
     });
+  });
+
+  it("keeps a trimmed venue string and treats missing, blank or non-string venues as null", () => {
+    expect(parsePublicEvent({ ...good, venue: "  Sample Golf Club  " })?.venue).toBe(
+      "Sample Golf Club",
+    );
+    expect(parsePublicEvent({ ...good, venue: "   " })?.venue).toBeNull();
+    expect(parsePublicEvent({ ...good, venue: 42 })?.venue).toBeNull();
+    expect(parsePublicEvent({ ...good, venue: true })?.venue).toBeNull();
+    expect(parsePublicEvent({ ...good, venue: { name: "Club" } })?.venue).toBeNull();
+    expect(parsePublicEvent({ ...good, venue: ["Club"] })?.venue).toBeNull();
+    expect(parsePublicEvent({ ...good, venue: null })?.venue).toBeNull();
+    const { venue: _dropped, ...older } = good;
+    expect(parsePublicEvent(older)?.venue).toBeNull();
   });
 
   it("never lets a negative or fractional entry count reach the page", () => {
@@ -116,6 +132,7 @@ describe("parsePublicEvent", () => {
       "name",
       "startFormat",
       "tournamentId",
+      "venue",
     ]);
   });
 });

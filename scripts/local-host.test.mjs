@@ -107,6 +107,7 @@ describe("local host", () => {
     assert.equal(response.status, 200);
     assert.equal(json.tournamentId, "sample-club-championship");
     assert.equal(json.name, "Sample Club Championship");
+    assert.equal(json.venue, "Sample Golf Club");
     assert.equal(json.date, "2027-02-13");
     assert.match(json.rulesOfPlay, /^Sample rules of play/);
     assert.equal(json.sample, true);
@@ -159,6 +160,7 @@ describe("local host", () => {
     assert.deepEqual(event, {
       tournamentId: "sample-club-championship",
       name: "Sample Club Championship",
+      venue: "Sample Golf Club",
       dates: ["2027-02-13"],
       startFormat: "two_tee",
       firstTeeTime: "07:00",
@@ -180,6 +182,7 @@ describe("local host", () => {
     assert.deepEqual(event, {
       tournamentId: "sample-club-championship",
       name: "Sample Club Championship",
+      venue: "Sample Golf Club",
       dates: ["2027-02-13"],
       startFormat: "two_tee",
       firstTeeTime: "07:00",
@@ -201,6 +204,7 @@ describe("local host", () => {
     assert.deepEqual(event, {
       tournamentId: "sample-club-championship",
       name: "Sample Club Championship",
+      venue: "Sample Golf Club",
       dates: ["2027-02-13"],
       startFormat: "two_tee",
       firstTeeTime: "07:00",
@@ -209,6 +213,35 @@ describe("local host", () => {
       sample: true,
     });
     assert.equal("entriesOpen" in event, false);
+  });
+
+  test("venue is read from the sample_venue setting, trimmed, and null when blank", async () => {
+    const statement = host.db.prepare("SELECT value FROM settings WHERE key = 'sample_venue'");
+    const original = statement.get()?.value ?? "Sample Golf Club";
+    const update = host.db.prepare("UPDATE settings SET value = ? WHERE key = 'sample_venue'");
+    try {
+      update.run("  Trimmed Golf Club  ");
+      const programme = await callRpc("public_programme", { p_tournament: null });
+      assert.equal(programme.json.venue, "Trimmed Golf Club");
+      const showcase = await callRpc("public_showcase_events");
+      assert.equal(showcase.json[0].venue, "Trimmed Golf Club");
+      const events = await callRpc("public_events", {});
+      assert.equal(events.json[0].venue, "Trimmed Golf Club");
+      const open = await callRpc("public_open_events", {});
+      assert.equal(open.json[0].venue, "Trimmed Golf Club");
+
+      update.run("   ");
+      const blankProgramme = await callRpc("public_programme", { p_tournament: null });
+      assert.equal(blankProgramme.json.venue, null);
+      const blankShowcase = await callRpc("public_showcase_events");
+      assert.equal(blankShowcase.json[0].venue, null);
+      const blankEvents = await callRpc("public_events", {});
+      assert.equal(blankEvents.json[0].venue, null);
+      const blankOpen = await callRpc("public_open_events", {});
+      assert.equal(blankOpen.json[0].venue, null);
+    } finally {
+      update.run(original);
+    }
   });
 
   test("public_pairings_by_day returns six rows for one day, three two-player groups", async () => {

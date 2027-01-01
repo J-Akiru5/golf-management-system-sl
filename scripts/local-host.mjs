@@ -637,6 +637,13 @@ function sampleToday(db) {
   return db.prepare("SELECT date('now', 'localtime') AS today").get().today;
 }
 
+function sampleVenue(db) {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'sample_venue'").get();
+  if (!row || typeof row.value !== "string") return null;
+  const venue = row.value.trim();
+  return venue === "" ? null : venue;
+}
+
 function addIsoDays(isoDay, delta) {
   const [year, month, day] = isoDay.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day + delta)).toISOString().slice(0, 10);
@@ -797,6 +804,7 @@ function rpcProgramme(db, pTournament) {
   return {
     tournamentId: event.id,
     name: event.name,
+    venue: sampleVenue(db),
     date: event.play_date,
     rulesOfPlay: release.rules ? event.rules_of_play : null,
     days,
@@ -807,6 +815,7 @@ function rpcProgramme(db, pTournament) {
 
 function rpcEventList(db, variant) {
   const today = sampleToday(db);
+  const venue = sampleVenue(db);
   const rows =
     variant === "open"
       ? db
@@ -828,6 +837,7 @@ function rpcEventList(db, variant) {
     const payload = {
       tournamentId: row.id,
       name: row.name,
+      venue,
       dates,
       startFormat: row.start_format,
       firstTeeTime: formatHm(row.first_tee_time),

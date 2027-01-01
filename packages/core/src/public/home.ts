@@ -11,6 +11,8 @@ import { type PublicProgramme, programmeDates } from "./programme";
 export interface GuestHomeEvent {
   tournamentId: string | null;
   name: string;
+  /** Venue name for display, trimmed, or null when the public data has none. */
+  venue: string | null;
   /** Unique valid ISO playing dates. Empty when the public data has none. */
   dates: string[];
   /** Upcoming, live or completed; null only when neither dates nor a finished flag exist. */
@@ -48,6 +50,7 @@ export function buildGuestHomeEvent(input: {
     return {
       tournamentId: programme.tournamentId,
       name: programme.name,
+      venue: programme.venue ?? matched?.venue ?? null,
       dates,
       phase,
       source: "programme",
@@ -59,6 +62,7 @@ export function buildGuestHomeEvent(input: {
   return {
     tournamentId: picked.tournamentId,
     name: picked.name,
+    venue: picked.venue,
     dates: picked.dates.filter((date) => isIsoDay(date)).sort(),
     phase: eventPhase(picked, input.today),
     source: "events",

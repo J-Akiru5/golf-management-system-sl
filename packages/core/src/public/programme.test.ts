@@ -6,6 +6,7 @@ describe("parsePublicProgramme", () => {
     const out = parsePublicProgramme({
       tournamentId: "t-1",
       name: "  24th Bamboo Tee  ",
+      venue: "  Iloilo Golf and Country Club  ",
       date: "2026-11-12",
       days: [
         {
@@ -35,6 +36,7 @@ describe("parsePublicProgramme", () => {
 
     expect(out?.tournamentId).toBe("t-1");
     expect(out?.name).toBe("24th Bamboo Tee");
+    expect(out?.venue).toBe("Iloilo Golf and Country Club");
     expect(out?.date).toBe("2026-11-12");
     expect(out?.days[0]?.startTime).toBe("07:00");
     // The unconfirmed row keeps the player but loses the tentative time and hole.
@@ -143,6 +145,7 @@ describe("parsePublicProgramme", () => {
     expect(parsePublicProgramme({})).toEqual({
       tournamentId: null,
       name: null,
+      venue: null,
       date: null,
       days: [],
       players: [],
@@ -151,6 +154,7 @@ describe("parsePublicProgramme", () => {
     expect(parsePublicProgramme({ rulesOfPlay: "Local rules apply." })).toEqual({
       tournamentId: null,
       name: null,
+      venue: null,
       date: null,
       days: [],
       players: [],
@@ -160,12 +164,27 @@ describe("parsePublicProgramme", () => {
     expect(parsePublicProgramme({ days: [], players: [], rulesOfPlay: "   " })).toEqual({
       tournamentId: null,
       name: null,
+      venue: null,
       date: null,
       days: [],
       players: [],
       rulesOfPlay: null,
     });
     expect(parsePublicProgramme({ date: "not-a-date" })?.date).toBeNull();
+  });
+
+  it("keeps a trimmed venue string and treats missing, blank or non-string venues as null", () => {
+    const base = { days: [], players: [] };
+    expect(parsePublicProgramme({ ...base, venue: "  Sample Golf Club  " })?.venue).toBe(
+      "Sample Golf Club",
+    );
+    expect(parsePublicProgramme({ ...base, venue: "   " })?.venue).toBeNull();
+    expect(parsePublicProgramme({ ...base, venue: 42 })?.venue).toBeNull();
+    expect(parsePublicProgramme({ ...base, venue: true })?.venue).toBeNull();
+    expect(parsePublicProgramme({ ...base, venue: { name: "Club" } })?.venue).toBeNull();
+    expect(parsePublicProgramme({ ...base, venue: ["Club"] })?.venue).toBeNull();
+    expect(parsePublicProgramme({ ...base, venue: null })?.venue).toBeNull();
+    expect(parsePublicProgramme(base)?.venue).toBeNull();
   });
 
   it("drops unknown/private fields instead of passing them through", () => {
