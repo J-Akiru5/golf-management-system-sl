@@ -2,7 +2,7 @@
   "expo": {
     "name": "TeeLine",
     "slug": "teeline",
-    "version": "0.1.0",
+    "version": "0.66.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "teeline",
@@ -10,10 +10,12 @@
     "backgroundColor": "#073D2E",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "dev.syntaxurelabs.teeline"
+      "bundleIdentifier": "dev.syntaxurelabs.teeline",
+      "buildNumber": "66"
     },
     "android": {
       "package": "dev.syntaxurelabs.teeline",
+      "versionCode": 66,
       "adaptiveIcon": {
         "backgroundColor": "#073D2E",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
