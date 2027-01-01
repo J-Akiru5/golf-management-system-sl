@@ -135,5 +135,7 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 - **Follow-ups after staging:** local apply/fixture test for both new migrations; wire Expo
   screens to live data (`packages/core`, auth); remove legacy nav exports; promote scorecard fix
   and dependency pins to staging.
-- **Staging batch 2 (31 Dec).** PR #374 merged; `staging` is at `0e9a5b31` (My Golf, Leaderboard,
-  Course Explorer + holes RPC migration, Expo scaffold, docs).
+- **Staging batch 2 (31 Dec).** PR #374 merged; `staging` moved to `0e9a5b31` (My Golf,
+  Leaderboard, Course Explorer + holes RPC migration, Expo scaffold, docs).
+- **Staging delta (1 Jan).** PR #375 merged all checks green; `staging` is at `257d9eae`
+  (scorecard hardening `db9c4f3`, mobile dependency pins `1111b37`, APK build notes `cdac65c`).
