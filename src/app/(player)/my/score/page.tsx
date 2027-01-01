@@ -17,9 +17,10 @@ import { loadPortal, portalErrorMessage } from "@/lib/player/portal";
 import {
   groupPartnersFor,
   holeDefinitionsForActiveRound,
+  loadActiveRound,
   loadOwnScorecards,
   publishedCardForActiveRound,
-  roundIdForActiveRound,
+  resolveActiveRoundId,
   verifiedHoleDefinitions,
 } from "@/lib/player/scorecard-intake";
 import { signedInClient } from "@/lib/player/session";
@@ -150,7 +151,11 @@ export default async function PlayerScorePage() {
   } catch {
     publishedRounds = [];
   }
-  const roundId = roundIdForActiveRound(active, ownScorecards, publishedRounds);
+  // Existing player-readable sources win. Only a first-time player with no readable round id
+  // falls back to the narrow own-active-round RPC for this event and playing day.
+  const roundId = await resolveActiveRoundId(active, ownScorecards, publishedRounds, (input) =>
+    loadActiveRound(client, input),
+  );
   const holeDefinitions = holeDefinitionsForActiveRound(active, roundId);
 
   // Flight partners and their published cards are optional public reads. A failure costs the

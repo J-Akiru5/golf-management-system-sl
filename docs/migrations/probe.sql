@@ -811,6 +811,9 @@ with expected (migration, objects) as (
     ]::text[]),
     ('20261231000100_public_course_holes', array[
         'function public.public_course_holes(uuid)'
+    ]::text[]),
+    ('20270101000000_player_active_round', array[
+        'function public.player_active_round(uuid, smallint)'
     ]::text[])
 ),
 counted as (
