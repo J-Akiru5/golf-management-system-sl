@@ -11207,6 +11207,211 @@ a.mg-menu-row:hover,
   }
 }
 
+/* ---------- My Golf sub-screens (T1.6) ----------
+   Tournament History and Performance Statistics share the `.mg` frame. Bebas Neue for page titles
+   and stats, Cormorant Garamond SemiBold sentence case for event names, Geist for copy with
+   tabular numerals, Manrope for small UI titles. Every interactive target is at least 44px. */
+.mg-head {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mg-page-title {
+  margin: 0;
+  font-family: var(--f-condensed);
+  font-size: clamp(30px, 5vw, 38px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.mg-page-sub {
+  margin: 0;
+  max-width: 44rem;
+  font-family: var(--f-sans);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-muted);
+}
+
+.mg-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mg-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-empty-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--fairway);
+}
+
+.mg-empty-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mg-empty-body {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.mg-history-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-event {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-event-head {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mg-event-name {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.mg-event-dates {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.mg-event-status {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.mg-card-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.mg-card-day {
+  font-family: var(--f-display);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mg-card-date {
+  font-family: var(--f-sans);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.mg-card-figures {
+  font-family: var(--f-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.mg-event-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mg-event-link:hover {
+  border-color: var(--forest);
+  background: var(--surface-sunken);
+}
+
+.mg-stat-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 560px) {
+  .mg-stat-grid-2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .mg-stat-grid-2 .mg-stat dd {
+    font-size: 34px;
+  }
+}
+
 /* ---- merged from origin/develop ---- */
 
 /* ---------- Golfer Course Explorer (T2.2) ----------
