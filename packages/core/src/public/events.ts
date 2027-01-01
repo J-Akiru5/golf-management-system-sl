@@ -8,11 +8,13 @@
  * contact field, a player row, an entry or a result.
  */
 
-import { isIsoDay, isRecord } from "../shared/guards";
+import { isIsoDay, isRecord, trimmedOrNull } from "../shared/guards";
 
 export interface PublicEvent {
   tournamentId: string;
   name: string;
+  /** Venue name for display, trimmed, or null when the payload has none. */
+  venue: string | null;
   dates: string[];
   startFormat: string;
   firstTeeTime: string;
@@ -67,6 +69,7 @@ export function parsePublicEvent(raw: unknown, today?: string): PublicEvent | nu
   return {
     tournamentId,
     name,
+    venue: trimmedOrNull(raw.venue),
     dates,
     startFormat: text(raw.startFormat),
     firstTeeTime: text(raw.firstTeeTime),

@@ -72,6 +72,7 @@ describe("sample guest fixtures", () => {
     expect(programme).toEqual(SAMPLE_PROGRAMME);
     expect(programme?.tournamentId).toBe(SAMPLE_TOURNAMENT_ID);
     expect(programme?.name).toBe(SAMPLE_EVENT_NAME);
+    expect(programme?.venue).toBe(SAMPLE_VENUE_NAME);
     expect(SAMPLE_DATES).toEqual([SAMPLE_PLAY_DATE]);
 
     const home = sampleGuestHomeEvent("2027-01-01");
@@ -85,6 +86,7 @@ describe("sample guest fixtures", () => {
     expect(home).toMatchObject({
       tournamentId: SAMPLE_TOURNAMENT_ID,
       name: SAMPLE_EVENT_NAME,
+      venue: SAMPLE_VENUE_NAME,
       dates: [SAMPLE_PLAY_DATE],
       phase: "upcoming",
       source: "programme",

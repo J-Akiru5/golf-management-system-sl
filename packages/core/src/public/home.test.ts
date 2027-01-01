@@ -10,6 +10,7 @@ describe("buildGuestHomeEvent", () => {
     const programme = parsePublicProgramme({
       tournamentId: "t1",
       name: "24th Bamboo Tee",
+      venue: "Iloilo Golf and Country Club",
       date: "2026-11-12",
       days: [
         { dayNumber: 1, label: "Day 1", playDate: "2026-11-12", players: [] },
@@ -20,6 +21,7 @@ describe("buildGuestHomeEvent", () => {
     expect(buildGuestHomeEvent({ programme, events: null, today: TODAY })).toEqual({
       tournamentId: "t1",
       name: "24th Bamboo Tee",
+      venue: "Iloilo Golf and Country Club",
       dates: ["2026-11-12", "2026-11-13"],
       phase: "live",
       source: "programme",
@@ -37,13 +39,14 @@ describe("buildGuestHomeEvent", () => {
     expect(buildGuestHomeEvent({ programme, events: null, today: TODAY })).toEqual({
       tournamentId: "t1",
       name: "Bamboo Tee",
+      venue: null,
       dates: ["2026-12-01"],
       phase: "upcoming",
       source: "programme",
     });
   });
 
-  it("takes dates from a matching announced event when the programme has none", () => {
+  it("takes dates and venue from a matching announced event when the programme has none", () => {
     const programme = parsePublicProgramme({
       tournamentId: "t1",
       name: "Bamboo Tee",
@@ -55,6 +58,7 @@ describe("buildGuestHomeEvent", () => {
         {
           tournamentId: "t1",
           name: "Bamboo Tee",
+          venue: "Matched Event Club",
           dates: ["2026-11-12", "2026-11-13"],
         },
       ],
@@ -63,10 +67,34 @@ describe("buildGuestHomeEvent", () => {
     expect(buildGuestHomeEvent({ programme, events, today: TODAY })).toEqual({
       tournamentId: "t1",
       name: "Bamboo Tee",
+      venue: "Matched Event Club",
       dates: ["2026-11-12", "2026-11-13"],
       phase: "live",
       source: "programme",
     });
+  });
+
+  it("prefers the programme's venue over the matched event's venue", () => {
+    const programme = parsePublicProgramme({
+      tournamentId: "t1",
+      name: "Bamboo Tee",
+      venue: "Programme Club",
+      date: "2026-11-12",
+      days: [],
+      players: [],
+    });
+    const events = parsePublicEvents(
+      [
+        {
+          tournamentId: "t1",
+          name: "Bamboo Tee",
+          venue: "Event Club",
+          dates: ["2026-11-12"],
+        },
+      ],
+      TODAY,
+    );
+    expect(buildGuestHomeEvent({ programme, events, today: TODAY })?.venue).toBe("Programme Club");
   });
 
   it("uses the announced public events when nothing is published yet", () => {
@@ -75,12 +103,14 @@ describe("buildGuestHomeEvent", () => {
         {
           tournamentId: "t2",
           name: "Christmas Medal",
+          venue: "Christmas Club",
           dates: ["2026-12-20"],
           finished: false,
         },
         {
           tournamentId: "t1",
           name: "Bamboo Tee",
+          venue: "Bamboo Golf Club",
           dates: ["2026-11-12", "2026-11-15"],
           finished: false,
         },
@@ -90,6 +120,7 @@ describe("buildGuestHomeEvent", () => {
     expect(buildGuestHomeEvent({ programme: null, events, today: TODAY })).toEqual({
       tournamentId: "t1",
       name: "Bamboo Tee",
+      venue: "Bamboo Golf Club",
       dates: ["2026-11-12", "2026-11-15"],
       phase: "live",
       source: "events",
@@ -118,6 +149,7 @@ describe("buildGuestHomeEvent", () => {
     expect(buildGuestHomeEvent({ programme: null, events, today: TODAY })).toEqual({
       tournamentId: "t1",
       name: "Old Medal",
+      venue: null,
       dates: ["2026-10-01", "2026-10-02"],
       phase: "completed",
       source: "events",

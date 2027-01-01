@@ -50,6 +50,8 @@ export interface PublicPlayerProfile {
 export interface PublicProgramme {
   tournamentId: string | null;
   name: string | null;
+  /** Venue name for display, trimmed, or null when the payload has none. */
+  venue: string | null;
   /** The event's primary play date, or null when the payload does not carry one. */
   date: string | null;
   days: PublicTeeTimeDay[];
@@ -151,6 +153,7 @@ export function parsePublicProgramme(value: unknown): PublicProgramme | null {
   return {
     tournamentId: trimmedOrNull(value.tournamentId),
     name: trimmedOrNull(value.name),
+    venue: trimmedOrNull(value.venue),
     date,
     days,
     players,
