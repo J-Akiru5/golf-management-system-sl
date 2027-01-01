@@ -1,10 +1,19 @@
-import { dateRange, type EventPhase, VENUE_LABEL } from "@teeline/core";
+import {
+  clubToday,
+  dateRange,
+  type EventPhase,
+  type GuestHomeEvent,
+  SAMPLE_VENUE_NAME,
+  sampleGuestHomeEvent,
+  VENUE_LABEL,
+} from "@teeline/core";
 import { StyleSheet, Text, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
 import { StatusPill } from "@/components/StatusPill";
 import { loadHomeData } from "@/lib/public-queries";
+import { isSampleMode } from "@/lib/sample-mode";
 import { usePublicLoad } from "@/lib/use-public-load";
 import { colors, fonts, neutral, radii, spacing, textStyles } from "@/theme";
 
@@ -16,11 +25,29 @@ function phaseLabel(phase: EventPhase | null): string {
 }
 
 /**
- * Home (My Tournament), guest view: the published event's name, venue, dates and status from the
- * public programme/event reads. A signed-in player's tee-off card, pair and scorecard arrive with
- * auth in a later task. No sample event is ever shown.
+ * Home (My Tournament), guest view. Without public Supabase settings (or with EXPO_PUBLIC_DEMO=1)
+ * the app shows the bundled sample event preview; otherwise it shows the published event's name,
+ * venue, dates and status from the public programme/event reads. A signed-in player's tee-off
+ * card, pair and scorecard arrive with auth in a later task. Live reads never fall back to sample.
  */
 export default function HomeScreen() {
+  return isSampleMode() ? <SampleHomeScreen /> : <LiveHomeScreen />;
+}
+
+function SampleHomeScreen() {
+  const event = sampleGuestHomeEvent(clubToday());
+  return (
+    <Screen eyebrow="Home" title={event.name} titleRole="event" sample>
+      <EventCard
+        event={event}
+        venue={SAMPLE_VENUE_NAME}
+        note="This sample preview shows the public guest view. Your tee-off time, pair and scorecard appear after sign-in, planned for a later update."
+      />
+    </Screen>
+  );
+}
+
+function LiveHomeScreen() {
   const { state, reload } = usePublicLoad(loadHomeData);
 
   if (state.status === "loading") {
@@ -101,26 +128,32 @@ export default function HomeScreen() {
     );
   }
 
-  const dates = dateRange(event.dates);
-
   return (
     <Screen eyebrow="Home" title={event.name} titleRole="event">
-      <View style={styles.card}>
-        <StatusPill label={phaseLabel(event.phase)} />
-        <View style={styles.factRow}>
-          <Text style={styles.factLabel}>Dates</Text>
-          <Text style={styles.factValue}>{dates}</Text>
-        </View>
-        <View style={styles.factRow}>
-          <Text style={styles.factLabel}>Venue</Text>
-          <Text style={styles.factValue}>{VENUE_LABEL}</Text>
-        </View>
-        <Text style={textStyles.bodyMuted}>
-          This is the public guest view. Your tee-off time, pair and scorecard appear after sign-in,
-          planned for a later update.
-        </Text>
-      </View>
+      <EventCard
+        event={event}
+        venue={VENUE_LABEL}
+        note="This is the public guest view. Your tee-off time, pair and scorecard appear after sign-in, planned for a later update."
+      />
     </Screen>
+  );
+}
+
+function EventCard({ event, venue, note }: { event: GuestHomeEvent; venue: string; note: string }) {
+  const dates = dateRange(event.dates);
+  return (
+    <View style={styles.card}>
+      <StatusPill label={phaseLabel(event.phase)} />
+      <View style={styles.factRow}>
+        <Text style={styles.factLabel}>Dates</Text>
+        <Text style={styles.factValue}>{dates}</Text>
+      </View>
+      <View style={styles.factRow}>
+        <Text style={styles.factLabel}>Venue</Text>
+        <Text style={styles.factValue}>{venue}</Text>
+      </View>
+      <Text style={textStyles.bodyMuted}>{note}</Text>
+    </View>
   );
 }
 
