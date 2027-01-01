@@ -80,7 +80,7 @@ export function guestPhaseKey(phase: GuestEventPhase | null): TranslationKey | n
   return null;
 }
 
-export type GuestQuickLinkId = "schedule" | "course" | "leaderboard";
+export type GuestQuickLinkId = "schedule" | "course" | "leaderboard" | "events";
 
 export interface GuestQuickLink {
   id: GuestQuickLinkId;
@@ -89,7 +89,7 @@ export interface GuestQuickLink {
   hintKey: TranslationKey;
 }
 
-/** The three guest destinations. Sign in is a separate call to action on the page. */
+/** The four guest destinations. Sign in is a separate call to action on the page. */
 export const GUEST_QUICK_LINKS: readonly GuestQuickLink[] = [
   {
     id: "schedule",
@@ -108,5 +108,11 @@ export const GUEST_QUICK_LINKS: readonly GuestQuickLink[] = [
     href: "/leaderboard",
     labelKey: "golfer.home.guestLeaderboard",
     hintKey: "golfer.home.guestLeaderboardHint",
+  },
+  {
+    id: "events",
+    href: "/events?view=open",
+    labelKey: "golfer.home.guestEvents",
+    hintKey: "golfer.home.guestEventsHint",
   },
 ];

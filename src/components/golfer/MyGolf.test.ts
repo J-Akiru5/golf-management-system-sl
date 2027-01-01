@@ -77,7 +77,7 @@ describe("MyGolf screen", () => {
     expect(html).toContain("Not tracked yet");
     expect(html).toContain('href="/my/card"');
     expect(html).toContain('href="/my/schedule"');
-    expect(html).toContain('href="/events"');
+    expect(html).toContain('href="/events?view=open"');
     expect(html).toContain('href="/my/profile/settings"');
   });
 

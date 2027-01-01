@@ -132,7 +132,7 @@ export const MY_GOLF_MENU: readonly MyGolfMenuItem[] = [
   },
   {
     id: "upcoming",
-    href: "/events",
+    href: "/events?view=open",
     labelKey: "golfer.profile.menuUpcoming",
     descriptionKey: "golfer.profile.menuUpcomingBody",
   },

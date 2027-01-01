@@ -919,6 +919,41 @@ export const en = {
       historyLinked: "Linked to an approved desk card.",
     },
   },
+  // Public events listing (/events): the open-for-entry view plus the full archive.
+  events: {
+    metaTitle: "Events",
+    metaDescription:
+      "Tournaments open for entry and the club's full event archive: dates, venue and a page for each event's pairings, results and rules.",
+    kicker: "The club's tournaments",
+    title: "Events",
+    intro:
+      "See which tournaments are open for entry, or browse every event the club has run or will run. Open an event for its pairings, its results and the organizer's rules of play.",
+    viewLabel: "Tournament views",
+    viewOpen: "Open for entry",
+    viewAll: "All events",
+    listHeading: "The list",
+    openCountOne: "1 event open for entry",
+    openCountMany: "{count} events open for entry",
+    allCountOne: "1 event",
+    allCountMany: "{count} events",
+    openBadge: "Open for entry",
+    entriesClosed: "Entries closed",
+    phaseUpcoming: "Upcoming",
+    phaseLive: "Live",
+    phaseCompleted: "Completed",
+    enter: "Enter",
+    enteredNone: "No entries yet",
+    enteredCount: "{count} entered",
+    loadFailed: "The event list could not be read just now. Reload the page in a moment.",
+    openEmptyTitle: "No events are open for entry right now",
+    openEmptyBody:
+      "When the club opens entries for its next tournament it appears here, with its dates and venue.",
+    allEmptyTitle: "No events are listed yet",
+    allEmptyBody:
+      "When the club announces its next tournament it appears here, with its dates and its own page.",
+    seeAll: "See all events",
+    backHome: "Back to the main page",
+  },
   // Golfer shell: the five tabs for signed-in players and public guests, plus honest placeholder
   // copy for routes whose screens arrive in later tasks.
   golfer: {
@@ -1187,6 +1222,8 @@ export const en = {
       guestCourseHint: "The course and its holes",
       guestLeaderboard: "Leaderboard",
       guestLeaderboardHint: "Published results",
+      guestEvents: "Open tournaments",
+      guestEventsHint: "Tournaments taking entries now",
       guestSignIn: "Sign in",
       guestSignInBody: "Players see their own tee time, flight and scorecard.",
       guestSignInCta: "Sign in as a player",
@@ -1271,7 +1308,7 @@ export const en = {
       menuPartners: "Playing Partners",
       menuPartnersBody: "Open your flight and playing partners.",
       menuUpcoming: "Upcoming Tournaments",
-      menuUpcomingBody: "Browse the club's events calendar.",
+      menuUpcomingBody: "See which tournaments are open for entry.",
       settingsTitle: "Profile & settings",
       settingsBody: "Contact details, photo privacy, language and account.",
       nameFallback: "Player",

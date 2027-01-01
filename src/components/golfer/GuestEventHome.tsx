@@ -1,4 +1,4 @@
-import { CalendarDays, LogIn, type LucideIcon, Map, Trophy } from "lucide-react";
+import { CalendarDays, LogIn, type LucideIcon, Map, Ticket, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { Translate } from "@/lib/i18n/t";
 import {
@@ -14,6 +14,7 @@ const ICONS: Record<GuestQuickLinkId, LucideIcon> = {
   schedule: CalendarDays,
   course: Map,
   leaderboard: Trophy,
+  events: Ticket,
 };
 
 const PHASE_TONE: Record<NonNullable<GuestEvent["phase"]>, string> = {
