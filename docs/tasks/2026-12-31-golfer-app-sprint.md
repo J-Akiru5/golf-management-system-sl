@@ -145,5 +145,7 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   personal screens (T3.2b); remove legacy nav exports; promote T3.2a to staging.
 - **Staging batch 2 (31 Dec).** PR #374 merged; `staging` moved to `0e9a5b31` (My Golf,
   Leaderboard, Course Explorer + holes RPC migration, Expo scaffold, docs).
-- **Staging delta (1 Jan).** PR #375 merged all checks green; `staging` is at `257d9eae`
+- **Staging delta (1 Jan).** PR #375 merged all checks green; `staging` moved to `257d9eae`
   (scorecard hardening `db9c4f3`, mobile dependency pins `1111b37`, APK build notes `cdac65c`).
+  PR #376 then moved `staging` to `b8c3af66` (mobile guest data layer T3.2a `10018fe`, board/PLAN
+  `0aa41ac`).
