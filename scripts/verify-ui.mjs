@@ -1701,24 +1701,46 @@ const eventHrefs = await eventLinks.evaluateAll((links) =>
   links.map((link) => link.getAttribute("href") ?? ""),
 );
 const firstEventHref = eventCount > 0 ? (eventHrefs[0] ?? null) : null;
-const emptyEvents = await publicPage.getByText("No events are listed yet.").count();
-const emptyListHeading = await publicPage.getByRole("heading", { name: "The list" }).count();
-const eventListHeading = await publicPage
-  .getByRole("heading", { name: `${eventCount} events` })
+const openEmpty = await publicPage.getByText("No events are open for entry right now").count();
+const openHeadingName =
+  eventCount === 1 ? "1 event open for entry" : `${eventCount} events open for entry`;
+const openListHeading = await publicPage
+  .getByRole("heading", { name: openHeadingName })
   .count();
 check(
-  "the events page lists each event on its own page or says plainly that there are none",
+  "the open-events view lists each open event on its own page or says plainly there are none",
   eventCount > 0
     ? eventHrefs.every((href) => /^\/events\/[0-9a-f-]{36}$/i.test(href)) &&
-      eventListHeading === 1 &&
-      emptyEvents === 0
-    : emptyEvents === 1 && emptyListHeading === 1 && eventCount === 0,
-  `(${eventCount} event link(s), empty state ${emptyEvents})`,
+      openListHeading === 1 &&
+      openEmpty === 0
+    : openEmpty === 1 && openListHeading === 1 && eventCount === 0,
+  `(${eventCount} open event link(s), empty state ${openEmpty})`,
+);
+await publicGo("/events?view=all");
+const allEventLinks = publicPage.locator('a[href^="/events/"]');
+const allEventCount = await allEventLinks.count();
+const allEventHrefs = await allEventLinks.evaluateAll((links) =>
+  links.map((link) => link.getAttribute("href") ?? ""),
+);
+const allEmpty = await publicPage.getByText("No events are listed yet").count();
+const allHeadingName = allEventCount === 1 ? "1 event" : `${allEventCount} events`;
+const allListHeading = await publicPage
+  .getByRole("heading", { name: allHeadingName })
+  .count();
+check(
+  "the all-events view lists each event on its own page or says plainly that there are none",
+  allEventCount > 0
+    ? allEventHrefs.every((href) => /^\/events\/[0-9a-f-]{36}$/i.test(href)) &&
+      allListHeading === 1 &&
+      allEmpty === 0
+    : allEmpty === 1 && allListHeading === 1 && allEventCount === 0,
+  `(${allEventCount} event link(s), empty state ${allEmpty})`,
 );
 check(
   "the events page never falls back to a sample event",
   !(await publicPage.getByText("Antonio Alcantara").count()),
 );
+await publicGo("/events");
 await publicPage.screenshot({ path: `${SHOTS}/events.png` });
 
 section("/events/[id]");
