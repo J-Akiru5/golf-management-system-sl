@@ -1,15 +1,155 @@
+import { StyleSheet, Text, View } from "react-native";
+import { ActionButton } from "@/components/ActionButton";
 import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
+import { StatusPill } from "@/components/StatusPill";
+import { loadCourseData } from "@/lib/public-queries";
+import { usePublicLoad } from "@/lib/use-public-load";
+import { colors, fonts, neutral, radii, spacing, textStyles, touchTarget } from "@/theme";
 
-/** Course Explorer. Verified hole data only; no yardages or GPS until verified numbers exist. */
+/**
+ * Course Explorer, guest view: only verified course holes from `public_course_holes`, showing hole
+ * number, par and stroke index. No yardages, GPS, map positions or guessed numbers.
+ */
 export default function CourseScreen() {
+  const { state, reload } = usePublicLoad(loadCourseData);
+
+  if (state.status === "loading") {
+    return (
+      <Screen eyebrow="Course" title="Course guide">
+        <EmptyState
+          status="Loading"
+          title="Loading the course guide"
+          body="Checking the verified course data for the event."
+        />
+      </Screen>
+    );
+  }
+
+  if (state.status === "failed") {
+    return (
+      <Screen eyebrow="Course" title="Course guide">
+        <EmptyState
+          status="Unavailable"
+          title="Could not load the course guide"
+          body="The verified course data could not be reached and no holes are shown."
+        />
+        <ActionButton label="Try again" onPress={reload} />
+      </Screen>
+    );
+  }
+
+  const outcome = state.outcome;
+  if (outcome.kind === "not-connected") {
+    return (
+      <Screen eyebrow="Course" title="Course guide">
+        <EmptyState
+          status="Not connected"
+          title="Not connected to live data"
+          body="This build has no public Supabase URL and anon key. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then restart the app."
+        />
+      </Screen>
+    );
+  }
+
+  if (outcome.kind === "unreachable") {
+    return (
+      <Screen eyebrow="Course" title="Course guide">
+        <EmptyState
+          status="Unavailable"
+          title="Could not load the course guide"
+          body="The verified course data could not be reached. Check your connection and try again. No holes are shown."
+        />
+        <ActionButton label="Try again" onPress={reload} />
+      </Screen>
+    );
+  }
+
+  const course = outcome.value;
+
+  if (course.status !== "confirmed") {
+    return (
+      <Screen eyebrow="Course" title="Course guide">
+        <EmptyState
+          status="Unconfirmed"
+          title="Course data is not confirmed yet"
+          body="Verified hole data (par and stroke index) appears here once the club confirms all 18 holes for the event. No yardages, maps or GPS are shown."
+        />
+        <ActionButton label="Check again" onPress={reload} />
+      </Screen>
+    );
+  }
+
   return (
     <Screen eyebrow="Course" title="Course guide">
-      <EmptyState
-        status="Not loaded yet"
-        title="Course guide is not loaded yet"
-        body="Verified hole data (par and stroke index) will appear here once it is connected. Yardages and GPS stay out until verified numbers are supplied."
-      />
+      <View style={styles.headerCard}>
+        <Text style={textStyles.eventTitle}>{course.courseName}</Text>
+        <StatusPill label="Verified course data" />
+        <Text style={textStyles.bodyMuted}>
+          Hole number, par and stroke index only. Yardages and GPS are not shown.
+        </Text>
+      </View>
+      <View style={styles.holeList}>
+        {course.holes.map((hole) => (
+          <View
+            key={hole.number}
+            style={styles.holeRow}
+            accessible
+            accessibilityLabel={`Hole ${hole.number}, par ${hole.par}, stroke index ${hole.strokeIndex}`}
+          >
+            <Text style={styles.holeNumber}>Hole {hole.number}</Text>
+            <Text style={styles.holeStat}>Par {hole.par}</Text>
+            <Text style={styles.holeStat}>SI {hole.strokeIndex}</Text>
+          </View>
+        ))}
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  headerCard: {
+    marginTop: spacing[2],
+    backgroundColor: neutral.surfaceRaised,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: neutral.line,
+    padding: spacing[6],
+    gap: spacing[3],
+  },
+  holeList: {
+    marginTop: spacing[2],
+    backgroundColor: neutral.surfaceRaised,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: neutral.line,
+    overflow: "hidden",
+  },
+  holeRow: {
+    minHeight: touchTarget,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    borderBottomWidth: 1,
+    borderBottomColor: neutral.line,
+    gap: spacing[3],
+  },
+  holeNumber: {
+    flex: 1,
+    fontFamily: fonts.bodyStrong,
+    fontSize: 16,
+    lineHeight: 22,
+    color: colors.ink,
+    ...textStyles.tabular,
+  },
+  holeStat: {
+    minWidth: 64,
+    textAlign: "right",
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
+    ...textStyles.tabular,
+  },
+});
