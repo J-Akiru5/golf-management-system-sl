@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LeaderboardTabs } from "@/components/golfer/LeaderboardTabs";
 import { ResultTable } from "@/components/public/LeaderboardResults";
 import { LeaderboardShell } from "@/components/public/LeaderboardShell";
+import { PublicIndividualBoard } from "@/components/public/PublicIndividualBoard";
 import { PublicLive } from "@/components/public/PublicLive";
 import { ResultsHolding } from "@/components/public/ResultsHolding";
 import { RevealPoller } from "@/components/public/RevealPoller";
@@ -32,6 +34,12 @@ import {
   readPublicTeamLeaderboard,
 } from "@/lib/data/supabase/public-cache";
 import { getI18n } from "@/lib/i18n/server";
+import {
+  availableLeaderboardTabs,
+  buildIndividualStandings,
+  individualBoardRows,
+  leaderboardStatus,
+} from "@/lib/player/leaderboard";
 import { advisoryForToday, type PublicAdvisory } from "@/lib/public/advisory";
 import { POLL_MS } from "@/lib/public/pairings-live";
 import { blackoutFlags, revealSignature } from "@/lib/public/results-reveal";
@@ -187,15 +195,44 @@ async function LeaderboardView({
     );
   }
 
-  const { teams, unpaired } = buildTeamLeaderboard(
-    applyLiveClasses(data, liveClassesFromProgramme(programme)),
-  );
+  const classified = applyLiveClasses(data, liveClassesFromProgramme(programme));
+  const { teams, unpaired } = buildTeamLeaderboard(classified);
   const shown = topTeams(rankTeams(filterTeams(teams, filters)), 10);
   // Both partners' frozen cards for the teams on screen, so a row can open them without a trip back.
   const cards = await readPublicTeamCards(
     shown.flatMap((team) => team.playerIds),
     data.tournamentId,
   );
+  const individualAll = buildIndividualStandings(classified);
+  const individual = individualBoardRows(individualAll, null, 10);
+  const status = leaderboardStatus(data.rounds);
+  const tabs = availableLeaderboardTabs({
+    individualCount: individualAll.length,
+    teamCount: teams.length,
+  });
+  const panels = {
+    individual: <PublicIndividualBoard rows={individual} status={status} rounds={data.rounds} />,
+    team: (
+      <>
+        <TeamLeaderboard
+          teams={shown}
+          cards={cards}
+          options={teamOptions(data)}
+          filters={filters}
+          rounds={data.rounds}
+          tieBreak={data.tieBreak}
+          unpaired={unpaired}
+          eventName={data.eventName}
+        />
+        <div className="lb-more no-print">
+          <p className="hint m-0">{t("programme.leaderboardOnlyTop")}</p>
+          <Link className="btn ghost" href="/results/all" data-testid="leaderboard-see-all">
+            {t("programme.scoresSeeAll")}
+          </Link>
+        </div>
+      </>
+    ),
+  } as const;
 
   return (
     <LeaderboardShell
@@ -203,22 +240,17 @@ async function LeaderboardView({
       dateText={data.rounds.map((round) => dateLabel(round.playDate)).join(" · ")}
       advisory={advisory}
     >
-      <TeamLeaderboard
-        teams={shown}
-        cards={cards}
-        options={teamOptions(data)}
-        filters={filters}
-        rounds={data.rounds}
-        tieBreak={data.tieBreak}
-        unpaired={unpaired}
-        eventName={data.eventName}
+      <LeaderboardTabs
+        variant="public"
+        ariaLabel={t("golfer.leaderboard.tabsLabel")}
+        initialTab="team"
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          label: t(tab.labelKey),
+          testId: tab.testId,
+          panel: panels[tab.id],
+        }))}
       />
-      <div className="lb-more no-print">
-        <p className="hint m-0">{t("programme.leaderboardOnlyTop")}</p>
-        <Link className="btn ghost" href="/results/all" data-testid="leaderboard-see-all">
-          {t("programme.scoresSeeAll")}
-        </Link>
-      </div>
     </LeaderboardShell>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { RegistrationForm } from "@/components/public/RegistrationForm";
 import {
   loadRegistrationForm,
@@ -125,7 +124,6 @@ export default function EnterTournament() {
           }}
         />
       )}
-      <PublicBottomBar />
     </main>
   );
 }

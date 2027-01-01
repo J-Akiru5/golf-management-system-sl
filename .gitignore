@@ -31,3 +31,6 @@ backups/
 
 # Staging watcher state, logs and its own worktree
 .watch-staging/
+
+# Local host SQLite database (scripts/local-host.mjs)
+.local-host/

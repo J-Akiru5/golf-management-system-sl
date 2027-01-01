@@ -63,6 +63,131 @@ The owner ran `docs/migrations/probe.sql` on the live project. Result:
   safe to run twice and ends with a self-check. It was dry-run twice on an in-process Postgres built
   from all other migrations.
 
+## Golfer app and UX refresh (31 December 2026)
+
+The owner approved the golfer-centric direction: six screens (Home, Schedule & Flights, Course
+Explorer, My Scorecard, Leaderboard, My Golf) live before 15 January 2027. Guests get a public
+version; signed-in players get the personal one. A player-submitted card enters the desk review
+queue and is confirmed or rejected there. Course Explorer v1 uses verified hole data only; GPS
+later. Web PWA first in the existing Next.js app (evolving the `(player)` shell and the official
+brand tokens in `src/app/globals.css` / `docs/brand/README.md`); Expo React Native app in this
+workspace reusing `packages/core` and `packages/tokens`; Flutter rejected. Authoritative rules are
+in `docs/spec/IGCC_Tournament_Desk.md`, "Golfer app and UX refresh". Delivery runs autonomously in
+phases; owner gates are schema/auth/RLS migrations, credentials, rule changes and production data.
+
+**Progress.** 31 Dec 2026: `packages/tokens` merged (`bc83a41d`) — official brand tokens with
+contrast ratio and CSS-parity tests against `src/app/globals.css`; 3,429 tests pass. Player-card
+intake diagnosis merged (`docs/tasks/2026-12-31-player-card-intake.md`): additive
+`player_scorecards` intake table and three definer RPCs, desk review at `/scores/review`, pending
+owner approval. Course Explorer diagnosis merged (`docs/tasks/2026-12-31-course-explorer.md`):
+`holes` holds only par and stroke index, no yardages; `tee_holes` absent at the 21 Nov probe and
+unused; reference maps unverified; needs an owner-approved read RPC for holes before v1 can show
+anything. The live Supabase host named in the primary checkout's `.env.local` did not resolve on
+31 Dec, so the diagnosis relies on the 21 Nov probe. Golfer shell merged (`b798ea4b`): five-tab
+bottom bar for signed-in players and public guests, context-aware Score tab (day-level active round),
+new routes `/my/schedule`, `/my/leaderboard`, `/my/score`, `/my/course` existing, `/course-guide` for
+guests, en/tl/hil copy, 3,412 tests and 315 browser checks pass. T1.1 Home and T1.2 Schedule are in
+progress in their worktrees.
+
+**Local database (31 Dec 2026).** Docker Desktop started and the local Supabase stack runs on
+Postgres 17 (127.0.0.1:54322, API 54321, Studio 54323) with the repository migrations applied and
+seeded. The deployed project host (`egfwfyznbndunqfqzxjx.supabase.co`, also the Vercel production
+env value) is NXDOMAIN, so the local stack is a schema replica plus seed for now;
+`scripts/local-db.mjs replicate --url <remote>` will copy the deployed rows into it once that
+project resumes. See `docs/LOCAL_DATABASE.md`.
+
+**Player scorecards backend merged (`a78a85d7`, commit `202e0cca`).** Migration
+`20261231000000_player_scorecards.sql`: `player_scorecards` table with state check and FKs, RLS
+(own read + staff read, no write policies), three security-definer RPCs (`player_submit_scorecard`,
+`player_own_scorecards`, `decide_player_scorecard`) with idempotent capture keys, supersession,
+revision cap, audit rows and the rule that acceptance only links an approved desk card. Applied and
+fixture-tested on the local Supabase stack; 18 migration guard tests; full suite 3,466 tests pass.
+Owner applies it to the real project when it resumes.
+
+**Golfer screens batch 1 merged (31 Dec 2026).** Home (`f1947cab`) at `/my` and guest `/event`;
+Schedule & Flights (`8cd3d0b2`); personal scorecard at `/my/score` (`4e71d36a`, 3,545 tests,
+`check:ui` 315 passed, 0 console errors); desk player-submitted card queue at `/scores/review`
+(`9ab07cd9`, 3,580 tests, `check:ui` 315 passed). The player scorecards migration stays local until
+the live project resumes. The owner approved the read-only holes RPC for Course Explorer v1, which
+shows verified hole data only (no yardages, no GPS). Next dispatches: T1.3 Leaderboard, T1.4 My
+Golf, T2.2 Course Explorer, and T3.1 Expo scaffold in `apps/mobile` (owner wants the mobile scaffold
+in parallel with the remaining web screens; an installable APK needs Expo/EAS or Android SDK
+credentials). Batch 1 is promoted to `staging` through PR #373 for preview testing.
+
+**Golfer screens batch 2 and Expo scaffold merged (31 Dec 2026).** All six golfer web screens are
+now on `develop`: My Golf (`c2695487`), Leaderboard (`cc3d5b52`), Course Explorer (`ad01c18b`,
+equivalent tree to branch commit `5508c182`), and the Expo app scaffold in `apps/mobile`
+(`2b9919de`, `@teeline/mobile` with tokens, tab shell, EAS profiles and README). Full gates: 319
+test files / 3,653 tests, production build, 315 browser checks with 0 console errors; mobile
+typecheck passed. Course Explorer v1 adds migration `20261231000100_public_course_holes.sql` (owner
+approved, read-only holes RPC gated on `course_data_confirmed` and 18 complete holes; par and
+stroke index only, no yardages, GPS or map guessing). Local apply and fixture test are pending
+because the local Docker DB volume was unhealthy after the storage stalls. No APK exists yet: the
+scaffold needs the owner's Expo/EAS login, package-id confirmation (`dev.syntaxurelabs.teeline`)
+and store credentials; steps are in `apps/mobile/README.md`. Old `teeline-*` worktrees were removed
+after pushing 8 backup branches to `origin`; `S:` free space rose to ~22.5 GB. Batch 2 is ready
+for a staging promotion PR.
+
+**Scorecard follow-up and local Android APK (1 Jan 2027).** `fix/golfer-scorecard-round`
+(`db9c4f3`) hardened the active-round resolution, removed the day-1 start borrowing and pinned the
+honest "not open for card entry yet" state; 3,660 tests and 315 browser checks pass. First-time
+submission before a round has a publication row still needs an owner-approved database read change
+to expose the player's own round ids. The Expo app was prebuilt for Android and `assembleRelease`
+succeeded for arm64-v8a: `C:\Dev\TeeLine-0.1.0-arm64.apk` (32.7 MB, `dev.syntaxurelabs.teeline`,
+debug-keystore signed for internal sideload testing; not a store build). `react-native-worklets`
+0.13.3 and `react-native-reanimated` 4.7.1 are pinned to the Expo SDK 58 versions (`1111b37`).
+Store submission still needs the owner's Expo/EAS, Play Console and Apple credentials.
+
+**Mobile guest data layer merged (1 Jan 2027).** `@teeline/core` (`packages/core`) now holds pure
+parsers for the public programme/events, published pairings, release state, team leaderboard and
+verified course holes, with unit tests. The Expo guest tabs (Home, Schedule, Leaderboard, Course)
+read the existing public Supabase RPCs when `EXPO_PUBLIC_SUPABASE_URL` and
+`EXPO_PUBLIC_SUPABASE_ANON_KEY` are set and otherwise show honest not-connected/held/unavailable
+states; no sample or guessed data. My Golf and Score show sign-in-later states. Full gates: 327
+files / 3,739 tests, build, 315 browser checks, 0 console errors (`10018fe`).
+
+**First-time scorecard round id approved and merged (1 Jan 2027).** The owner approved a
+function-only database read with no table, column or RLS change. Migration
+`20270101000000_player_active_round.sql` adds `player_active_round(p_tournament uuid,
+p_day_number smallint)`: it resolves the signed-in player's own published confirmed entry for that
+event and day and returns only the round id, status, day number and play date for
+open/scoring/provisional rounds; revoked from public/anon, granted to authenticated. `/my/score`
+uses it as a fallback when no existing source resolves a round id, validates the payload strictly,
+and keeps the honest blocker when no round is available. Merged `ea2b45a`; 328 files / 3,756
+tests, build, 315 browser checks, 0 console errors. Not applied to any database yet (local Docker
+unavailable, live DB parked per owner).
+
+**Open tournaments discovery v1 (1 Jan 2027).** `/events` now defaults to an "Open for entry"
+view built only from the archive's real `entriesOpen` flag (`state = open` and cut-off not
+passed), with an "All events" switch, Enter links for open events, honest empty/failure states and
+links from guest Home and My Golf. Place/city filtering is pending: the schema has no city or venue
+field; needs the owner's answers and an approved place migration. Merged `b8a64ac5`; 330 files /
+3,768 tests, build, 316 browser checks, 0 console errors.
+
+**My Golf history and statistics v1 (1 Jan 2027).** My Golf now links to real Tournament History
+(`/my/profile/history`) and Performance Statistics (`/my/profile/stats`) pages built only from the
+player's published portal entries and cards: event list with published cards (pick-up, incomplete
+and no-result states shown honestly), and figures only where complete published cards support them
+(best gross, average gross, scoring vs par when hole pars exist). Achievements remains "Coming
+soon"; podiums still have no data source. Merged `51d648a6`; 332 files / 3,785 tests, build, 316
+browser checks, 0 console errors.
+
+**Mobile sample fallback (1 Jan 2027).** The Expo guest tabs show bundled sample data (fictitious
+Sample Club Championship, sample golfers, placeholder course holes) with a persistent Sample data
+notice when Supabase env is absent/invalid or `EXPO_PUBLIC_DEMO=1`; live mode never mixes sample
+data, and failures stay honest unavailable states. My Golf/Score remain sign-in-later. Merged
+`2c123260`; 333 files / 3,793 tests, build, 316 browser checks, 0 console errors.
+
+**Mobile splash, onboarding and laptop host (1 Jan 2027).** The Expo app now has a branded in-app
+splash with the official lockup and a first-run 4-page onboarding flow persisted with AsyncStorage
+(replayable from My Golf); merged `bc646bc` (334 files / 3,796 tests, 316 browser checks). Because
+Docker/Supabase is unreliable on the local machine (data on the failing S: drive), a lightweight
+laptop host `scripts/local-host.mjs` (Node built-ins + `node:sqlite`, no new deps) serves the nine
+public golfer RPCs and `/health` on `0.0.0.0:54321` from `.local-host/teeline.db`, seeded with the
+honest sample club/event; runbook in `docs/LOCAL_HOST.md`; merged `c3a746f` (17 host tests). Venue
+is now carried through the host payloads, `@teeline/core` and mobile Home (`43b1ff7`; 334 files /
+3,799 tests, 18 host tests, 316 browser checks). Laptop reachable at `http://192.168.1.142:54321`.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.

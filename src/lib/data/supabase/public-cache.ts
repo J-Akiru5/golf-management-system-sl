@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
+import type { CourseHoles } from "@/lib/course/course-explorer";
 import type { PublicReleaseState } from "@/lib/data/public";
 import { loadPublishedRounds } from "@/lib/data/public-results";
 import { loadPublicTeamCards, type PublicTeamCards } from "@/lib/data/public-team-cards";
@@ -10,6 +11,7 @@ import type { PublicAdvisory } from "@/lib/public/advisory";
 import { liveSignature, resultsSignature } from "@/lib/public/live-signature";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { loadPublicAdvisory } from "./public-advisory";
+import { loadPublicCourseHoles } from "./public-course";
 import { loadPublicPairings } from "./public-pairings";
 import {
   loadPublicProgramme,
@@ -87,6 +89,17 @@ export function readPublicRevealState(
 ): Promise<Awaited<ReturnType<typeof loadPublicRevealState>>> {
   return cachedPublicRead(publicCacheKey("public-reveal", [tournamentKey(tournamentId)]), () =>
     loadPublicRevealState(createSupabasePublicClient(), tournamentId),
+  );
+}
+
+/**
+ * The verified course name and hole rows for one event, or the current event. Only par and stroke
+ * index ever come back, and only while the event confirms its course data and all holes are valid.
+ */
+export function readPublicCourseHoles(tournamentId?: string | null): Promise<CourseHoles> {
+  return cachedPublicRead(
+    publicCacheKey("public-course-holes", [tournamentKey(tournamentId)]),
+    () => loadPublicCourseHoles(createSupabasePublicClient(), tournamentId),
   );
 }
 

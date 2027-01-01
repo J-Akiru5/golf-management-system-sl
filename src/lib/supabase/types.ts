@@ -120,6 +120,29 @@ export type PlayerRow = {
 };
 
 /**
+ * A player-submitted personal scorecard. Added by 20261231000000_player_scorecards.sql, approved
+ * for local use on 31 December 2026. A desk queue source, never official scoring evidence.
+ */
+export type PlayerScorecardRow = {
+  id: string;
+  club_id: string;
+  round_id: string;
+  registration_id: string;
+  player_id: string;
+  revision: number;
+  status: "pending" | "accepted" | "rejected" | "superseded";
+  capture_key: string;
+  holes: Json;
+  written_total: number | null;
+  submitted_by: string | null;
+  submitted_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_reason: string | null;
+  accepted_scorecard_id: string | null;
+};
+
+/**
  * One note sent from the public feedback page. Added by 20261110000200.
  *
  * Readable only by club staff; the public writes through `submit_feedback` and never sees a row.
@@ -1134,6 +1157,31 @@ export interface Database {
           note?: string | null;
         }
       >;
+      /**
+       * Added by hand with 20261231000000_player_scorecards.sql (approved 31 Dec 2026, local
+       * only; an older database answers PGRST205). Select only: all writes go through the RPCs.
+       */
+      player_scorecards: Table<
+        PlayerScorecardRow,
+        {
+          id?: string;
+          club_id: string;
+          round_id: string;
+          registration_id: string;
+          player_id: string;
+          revision?: number;
+          status?: PlayerScorecardRow["status"];
+          capture_key: string;
+          holes: Json;
+          written_total?: number | null;
+          submitted_by?: string | null;
+          submitted_at?: string;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          decision_reason?: string | null;
+          accepted_scorecard_id?: string | null;
+        }
+      >;
     };
     Views: Record<string, never>;
     Functions: {
@@ -1343,6 +1391,16 @@ export interface Database {
         Args: { p_tournament?: string | null };
         Returns: Json;
       };
+      /**
+       * Verified course name and the 18 hole rows (number, par, stroke index) for one event, or the
+       * current event. Added by hand with 20261231000100_public_course_holes.sql (approved 31 Dec
+       * 2026, local only; an older database answers PGRST202). Returns an unconfirmed payload with
+       * no par or stroke index unless the event confirms its course data and all holes are valid.
+       */
+      public_course_holes: {
+        Args: { p_tournament?: string | null };
+        Returns: Json;
+      };
       /** One player's frozen scorecards, for the public profile tab. Added by 20261108003000. */
       public_player_scorecard: {
         Args: { p_player: string; p_tournament?: string | null };
@@ -1360,6 +1418,42 @@ export interface Database {
         Returns: Json;
       };
       player_portal_entries: { Args: Record<string, never>; Returns: Json };
+      /**
+       * Player-submitted personal scorecard. Added by hand with
+       * 20261231000000_player_scorecards.sql (approved 31 Dec 2026, local only; an older database
+       * answers PGRST202). Resolves the player from auth.uid() and returns `{ id, status, revision }`.
+       */
+      player_submit_scorecard: {
+        Args: {
+          p_round: string;
+          p_capture_key: string;
+          p_holes: Json;
+          p_written_total?: number | null;
+        };
+        Returns: Json;
+      };
+      /** Latest revision per round of the caller's own submissions. */
+      player_own_scorecards: { Args: Record<string, never>; Returns: Json };
+      /**
+       * The signed-in player's own round id for one published event and playing day, only while
+       * their registration is confirmed and the round is open, scoring or provisional. Added by
+       * hand with 20270101000000_player_active_round.sql (approved 1 Jan 2027, local only; an older
+       * database answers PGRST202). Returns `{ roundId, status, dayNumber, playDate }` or null.
+       */
+      player_active_round: {
+        Args: { p_tournament: string; p_day_number: number };
+        Returns: Json;
+      };
+      /** Desk accept/reject of a pending player submission; staff only. */
+      decide_player_scorecard: {
+        Args: {
+          p_submission: string;
+          p_decision: string;
+          p_reason?: string | null;
+          p_scorecard?: string | null;
+        };
+        Returns: undefined;
+      };
       /** The caller's own record, contact details and photo booleans. Added by 20261108000300. */
       player_own_profile: { Args: Record<string, never>; Returns: Json };
       /** Creates, replaces, moves or removes one member-guest pair. Added by 20261108002000. */

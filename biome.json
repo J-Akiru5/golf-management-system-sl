@@ -10,6 +10,10 @@
       "!**/node_modules/**",
       "!**/.next/**",
       "!**/seed/out/**",
+      "!apps/mobile/.expo/**",
+      "!apps/mobile/dist/**",
+      "!apps/mobile/android/**",
+      "!apps/mobile/ios/**",
       "!.claude/**",
       "!.worktrees/**",
       "!.watch-staging/**"

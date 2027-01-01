@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PublicBottomBar } from "@/components/MobileTabBar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { NGAP_FAQ, NGAP_FAQ_CURRENT, NGAP_FAQ_SOURCE } from "@/lib/public/ngap-faq";
 import { faqPageSchema, openGraphFor, SITE_NAME, twitterFor, webPageSchema } from "@/lib/seo";
@@ -91,8 +90,6 @@ export default function NgapFaqPage() {
           </li>
         ))}
       </ol>
-
-      <PublicBottomBar />
     </main>
   );
 }
