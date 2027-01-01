@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     include: [
       "src/**/*.test.ts",
+      "apps/mobile/src/**/*.test.ts",
       "packages/tokens/src/**/*.test.ts",
       "packages/core/src/**/*.test.ts",
     ],

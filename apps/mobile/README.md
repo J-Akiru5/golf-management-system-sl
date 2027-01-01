@@ -4,7 +4,8 @@ React Native + TypeScript scaffold for the TeeLine golfer app, built with Expo R
 existing pnpm workspace. It mirrors the web golfer shell tabs (Home, Schedule, Course, Leaderboard,
 My Golf) plus the context Score route that replaces Course during an active round.
 
-**Current state: read-only guest screens with an offline sample preview (T3.2a, T3.2c).**
+**Current state: read-only guest screens with an offline sample preview (T3.2a, T3.2c), a branded
+cold-launch splash and a first-run onboarding guide (T3.4a).**
 Home, Schedule, Course and Leaderboard read the public/anon-safe Supabase RPCs when the
 `EXPO_PUBLIC_SUPABASE_*` variables are set, through parsers and view models from `@teeline/core`.
 When those variables are missing or invalid, or when `EXPO_PUBLIC_DEMO=1` is set, the four guest
@@ -141,19 +142,78 @@ the screen loaders are `src/lib/public-queries.ts`, and the screens call them th
   are rendered from the official `public/brand/teeline-app-icon-forest.svg` by
   `scripts/make-icons.mjs` (using the root Playwright Chromium, same approach as
   `scripts/make-pwa-icons.mjs`). `assets/images/splash-icon.png` is the official reverse symbol
-  from `docs/brand/png`. Re-run after a logo change:
+  from `docs/brand/png` (byte-identical to `assets/brand/teeline-symbol-reverse.png`). Re-run after
+  a logo change:
 
   ```bash
   pnpm --filter @teeline/mobile assets:icons
   ```
 
+- **In-app splash and onboarding artwork**: `assets/brand/teeline-lockup-reverse.png` (stacked
+  reverse lockup, 2400x1485) is drawn on the forest splash; `assets/brand/teeline-horizontal-reverse.png`
+  and `assets/brand/teeline-symbol-reverse.png` are drawn on the onboarding pages. Every image is
+  copied unchanged from `docs/brand/png`, rendered with `resizeMode="contain"` at its own ratio
+  (widths above the 120 px stacked and 90 px horizontal minimums, symbol above 24 px) on forest
+  with clear space around it. No wordmark is retyped, stretched, recoloured or shadowed.
+
 - Vector masters copied from `public/brand/` live in `assets/brand/svg/` for reference; the app
   renders the PNG rasters because `react-native-svg` is not a dependency yet.
+
+## Splash screen and first-run onboarding
+
+- **Native splash (cold launch, before JS).** `app.json` keeps the `expo-splash-screen` config:
+  forest `#073D2E` background, official reverse symbol `./assets/images/splash-icon.png`,
+  `imageWidth: 180`, `resizeMode: "contain"`. On Android prebuild this generates
+  `android/app/src/main/res/values/styles.xml` (`Theme.App.SplashScreen` with
+  `windowSplashScreenBackground` `@color/splashscreen_background` and
+  `windowSplashScreenAnimatedIcon` `@drawable/splashscreen_logo`) and the matching
+  `colors.xml`/drawable assets. The generated `android/` folder is gitignored and was not present
+  in this worktree, so `styles.xml` was not re-generated here; the orchestrator's prebuild/rebuild
+  produces it.
+- **In-app branded splash gate.** `src/app/_layout.tsx` calls
+  `SplashScreen.preventAutoHideAsync()` at module load and returns `null` while bundled fonts and
+  the stored onboarding flag load, so the native splash stays up. `src/components/BrandedSplash.tsx`
+  then renders a full-screen forest screen with the official reverse stacked lockup, a short gold
+  rule and the line "Club golf, on tournament day." for at least 800 ms
+  (`BRANDED_SPLASH_MIN_MS`). It hides the native splash in its `onLayout`, once the branded screen
+  is on screen. After the minimum time it reveals either onboarding (first launch) or the tabs.
+  The splash is only rendered by the root layout, never pushed as a route, so Android back cannot
+  return to it and it never appears again on replay or in-app navigation.
+- **First-run onboarding.** `src/components/Onboarding.tsx` shows four pages before any tab
+  mounts: Welcome (the stacked lockup and what the app is), Tournament day (tee time, flight,
+  pairings), Scorecard and leaderboard (personal card later, published standings), and Ready
+  (guests can browse; sign-in for personal details comes later). Pages can be swiped left/right,
+  moved with Next/Back, or jumped to with the 44 px page dots; Skip is top right and the last page
+  has Get started. Every page uses brand tokens and types from `@teeline/tokens` and
+  `src/theme.ts`, official artwork from `assets/brand`, safe-area insets and 44 px controls.
+  Android back steps back one page; on page one it leaves the app on first run or closes the
+  replay overlay.
+- **First launch vs later launches.** Completion is stored with
+  `@react-native-async-storage/async-storage` under `teeline.onboarding.v1` as `"done"`
+  (`src/lib/onboarding.ts`, `src/lib/onboarding-storage.ts`). First launch shows splash then
+  onboarding; after Skip/Get started the tabs mount, and later cold launches show splash then go
+  straight to the tabs. A storage read failure, timeout (1500 ms) or unexpected value is treated
+  as unknown and shows onboarding; a write failure never blocks the app and onboarding is simply
+  offered again next launch.
+- **Replay.** My Golf has a "How TeeLine works" button that reopens the onboarding overlay above
+  the tabs; Close, Skip, Get started or Android back return to the tabs without resetting or
+  losing tab state. The overlay hides the tabs from accessibility while it is open.
+- **Bounds.** Splash and onboarding make no network requests and do not mount the tabs during
+  first-run gating, so existing sample/live data behaviour is unchanged. Deep links and
+  `+not-found` still resolve when the tabs mount after the gate. No external fonts, images or
+  scripts are used.
+- **Native dependency and rebuild.** `@react-native-async-storage/async-storage` **2.2.0** was
+  added to `apps/mobile` dependencies (Expo SDK 58-compatible). It is a native module, so a fresh
+  `expo prebuild` / Gradle APK rebuild or EAS build is required for the Android app to link it; a
+  JS-only reload or OTA update of an older prebuilt APK is not enough. `pnpm-lock.yaml` is
+  updated. This task did not run prebuild, Gradle, EAS or install a new APK; the orchestrator
+  runs that rebuild.
 
 ## Configuration
 
 - `app.json`: name `TeeLine`, slug `teeline`, scheme `teeline`, portrait, light UI, forest
-  background, splash screen forest `#073D2E` with the reverse symbol.
+  background, splash screen forest `#073D2E` with the official reverse symbol, `imageWidth: 180`
+  and `resizeMode: "contain"`.
 - **Bundle identifier / Android package**: `dev.syntaxurelabs.teeline` (iOS
   `bundleIdentifier` and Android `package`). **This is a proposal and needs owner confirmation**
   before the first store build; changing it later changes the store identity.
@@ -236,13 +296,17 @@ need the owner's Play Console app entry and credentials.
 
 ## Verification performed
 
-- `pnpm install --prefer-offline --no-frozen-lockfile` at the repository/worktree root (adds the
-  `@teeline/core` workspace package and updates `pnpm-lock.yaml`).
+- `pnpm install --prefer-offline --no-frozen-lockfile` at the repository/worktree root (adds
+  `@react-native-async-storage/async-storage@2.2.0` and updates `pnpm-lock.yaml`).
 - `pnpm typecheck` and `pnpm --filter @teeline/mobile typecheck` (`tsc --noEmit`) pass.
 - `pnpm lint` (`biome check .`) passes.
-- `pnpm test` (root Vitest, including `packages/core/src/**/*.test.ts`) passes, including the
+- `pnpm test` (root Vitest) passes: 334 files / 3,796 tests, including the new
+  `apps/mobile/src/lib/onboarding.test.ts` (`vitest.config.ts` now also includes
+  `apps/mobile/src/**/*.test.ts` for pure mobile helpers) and the existing
   `packages/core/src/sample/guest.test.ts` fixture, parser and sample-mode tests.
 - Not run here: `pnpm build`, full `pnpm check`, `pnpm check:ui`, `expo prebuild`, Gradle/native
-  builds, EAS builds or logins, and the Expo dev server. The orchestrator runs the full root gates.
-  Live device rendering was not exercised; the screens were verified by typecheck, lint, unit tests
-  of the shared parsers and sample fixtures, and review.
+  builds, EAS builds or logins, and the Expo dev server. The orchestrator runs the full root gates
+  and the Android prebuild/APK rebuild. Live device rendering of the splash and onboarding was not
+  exercised; they were verified by typecheck, lint, unit tests of the pure onboarding helpers, and
+  review. `android/app/src/main/res/values/styles.xml` is generated by prebuild and was not
+  present in this worktree.
