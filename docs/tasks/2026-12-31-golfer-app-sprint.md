@@ -134,6 +134,10 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
   long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
   owner EAS/Play/Apple credentials; Vercel/staging unaffected.
+- **Legacy nav cleanup (1 Jan).** `chore/legacy-nav-cleanup` (`c75f9bc7`) removed the unused
+  `PlayerBottomBar`, `PublicBottomBar`, `PlayerDesktopNav` exports and dead onboarding branches
+  from `MobileTabBar.tsx`; `PLAYER_MOBILE_ITEMS`/`PUBLIC_MOBILE_ITEMS` and their tests stay because
+  they are still referenced. `pnpm check`: 327 files / 3,739 tests, build passed.
 - **Mobile read-only data (1 Jan).** T3.2a `feat/golfer-mobile-data` (`10018fe`) adds `@teeline/core`
   pure public-data parsers and wires Expo guest Home/Schedule/Leaderboard/Course to the existing
   public Supabase RPCs when `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set;
