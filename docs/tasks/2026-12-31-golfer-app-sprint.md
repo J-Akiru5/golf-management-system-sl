@@ -41,6 +41,7 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; APK built locally | T0.3, T0.4 | done (`2b9919de`, 3,653 tests; check:ui 315/0; local arm64 APK built 1 Jan) |
 | T3.2a | `feat/golfer-mobile-data` | `C:\Dev\opencode-wt\mobile-data` | `@teeline/core` public parsers + mobile guest read-only data (Home/Schedule/Leaderboard/Course via public RPCs when env set; honest states otherwise) | T3.1 | done (`10018fe`, 3,739 tests; check:ui 315/0) |
 | T3.2b | — | — | Native auth/sign-in, personal Home, My Golf and scorecard entry/offline | T3.2a | queued (owner Supabase env/credentials) |
+| T3.2c | `feat/golfer-mobile-demo` | `C:\Dev\opencode-wt\mobile-data` | Sample/demo fallback for Expo guest tabs when Supabase env absent or EXPO_PUBLIC_DEMO=1; visible Sample data notice | T3.2a | done (`2c123260`, 3,793 tests; check:ui 316/0) |
 
 ## Rules for every task
 
@@ -143,6 +144,13 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
   long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
   owner EAS/Play/Apple credentials; Vercel/staging unaffected.
+- **Mobile sample fallback (1 Jan).** `feat/golfer-mobile-demo` (`2c123260`): when Supabase env
+  is missing/invalid or `EXPO_PUBLIC_DEMO=1`, Expo guest Home/Schedule/Leaderboard/Course render
+  bundled fictitious sample fixtures parsed through the same @teeline/core parsers, with a
+  persistent "Sample data" notice and no network calls. With valid env, real public RPC data is
+  used and sample data is never mixed in; failures keep honest unavailable states. My Golf/Score
+  stay sign-in-later states. Gates: 333 files / 3,793 tests, build, 316 browser checks, 0 console
+  errors.
 - **My Golf history & stats v1 (1 Jan).** `feat/golfer-my-golf-history` (`51d648a6`):
   `/my/profile/history` lists the player's events and published cards only (honest pick-up /
   incomplete / no-result states; links to `/my/card`); `/my/profile/stats` shows only real

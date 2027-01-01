@@ -172,6 +172,12 @@ and no-result states shown honestly), and figures only where complete published 
 soon"; podiums still have no data source. Merged `51d648a6`; 332 files / 3,785 tests, build, 316
 browser checks, 0 console errors.
 
+**Mobile sample fallback (1 Jan 2027).** The Expo guest tabs show bundled sample data (fictitious
+Sample Club Championship, sample golfers, placeholder course holes) with a persistent Sample data
+notice when Supabase env is absent/invalid or `EXPO_PUBLIC_DEMO=1`; live mode never mixes sample
+data, and failures stay honest unavailable states. My Golf/Score remain sign-in-later. Merged
+`2c123260`; 333 files / 3,793 tests, build, 316 browser checks, 0 console errors.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
