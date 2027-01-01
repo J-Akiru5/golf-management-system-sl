@@ -76,12 +76,14 @@ describe("MyGolf screen", () => {
     expect(html).toContain("Podiums");
     expect(html).toContain("Not tracked yet");
     expect(html).toContain('href="/my/card"');
+    expect(html).toContain('href="/my/profile/history"');
+    expect(html).toContain('href="/my/profile/stats"');
     expect(html).toContain('href="/my/schedule"');
     expect(html).toContain('href="/events?view=open"');
     expect(html).toContain('href="/my/profile/settings"');
   });
 
-  it("shows coming-soon entries as disclosures, never dead links", () => {
+  it("shows achievements as a coming-soon disclosure, never a dead link", () => {
     const html = renderToStaticMarkup(
       createElement(MyGolf, {
         t,
@@ -90,7 +92,11 @@ describe("MyGolf screen", () => {
       }),
     );
 
-    for (const id of ["history", "stats", "achievements"]) {
+    for (const id of ["history", "stats"]) {
+      expect(html).toMatch(new RegExp(`<a[^>]*data-testid="my-golf-${id}"`));
+      expect(html).not.toMatch(new RegExp(`<details[^>]*data-testid="my-golf-${id}"`));
+    }
+    for (const id of ["achievements"]) {
       expect(html).toMatch(new RegExp(`<details[^>]*data-testid="my-golf-${id}"`));
       expect(html).not.toMatch(new RegExp(`<a[^>]*data-testid="my-golf-${id}"`));
     }

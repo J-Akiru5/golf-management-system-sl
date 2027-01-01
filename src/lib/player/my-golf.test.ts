@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { t } from "@/lib/i18n/t";
-import { MY_GOLF_MENU, myGolfStats, ownPublicPhotoPath } from "./my-golf";
+import {
+  MY_GOLF_MENU,
+  myGolfHistory,
+  myGolfPerformance,
+  myGolfStats,
+  ownPublicPhotoPath,
+} from "./my-golf";
 import type { PortalEntry, PortalScorecard } from "./portal";
 import type { OwnProfile } from "./profile";
 
@@ -126,6 +132,289 @@ describe("myGolfStats", () => {
   });
 });
 
+describe("myGolfHistory", () => {
+  it("is empty when the player has no entries", () => {
+    expect(myGolfHistory([])).toEqual([]);
+  });
+
+  it("lists events newest first with real dates and no invented results", () => {
+    const history = myGolfHistory([
+      entry({
+        tournamentId: "old",
+        eventName: "Old Cup",
+        eventDate: "2026-10-01",
+        dates: ["2026-10-01"],
+        published: false,
+      }),
+      entry({
+        tournamentId: "new",
+        eventName: "Bamboo Tee",
+        eventDate: "2026-11-12",
+        dates: ["2026-11-13", "2026-11-12"],
+        scorecards: [
+          card({
+            roundId: "r2",
+            dayNumber: 2,
+            playDate: "2026-11-13",
+            grossStrokes: 80,
+            grossPoints: 35,
+          }),
+          card({
+            roundId: "r1",
+            dayNumber: 1,
+            playDate: "2026-11-12",
+            grossStrokes: 78,
+            grossPoints: 37,
+          }),
+        ],
+      }),
+      entry({
+        tournamentId: "undated",
+        eventName: "No Date",
+        eventDate: null,
+        dates: [],
+      }),
+    ]);
+
+    expect(history.map((event) => event.eventName)).toEqual(["Bamboo Tee", "Old Cup", "No Date"]);
+    const bamboo = history[0];
+    expect(bamboo?.id).toBe("new");
+    expect(bamboo?.dates).toEqual(["2026-11-12", "2026-11-13"]);
+    expect(bamboo?.latestDate).toBe("2026-11-13");
+    expect(bamboo?.hasPublishedCard).toBe(true);
+    expect(bamboo?.cards).toEqual([
+      {
+        roundId: "r1",
+        dayNumber: 1,
+        playDate: "2026-11-12",
+        grossStrokes: 78,
+        grossPoints: 37,
+        holesCounted: 18,
+        holesTotal: 18,
+        hasPickups: false,
+      },
+      {
+        roundId: "r2",
+        dayNumber: 2,
+        playDate: "2026-11-13",
+        grossStrokes: 80,
+        grossPoints: 35,
+        holesCounted: 18,
+        holesTotal: 18,
+        hasPickups: false,
+      },
+    ]);
+    expect(history[1]?.hasPublishedCard).toBe(false);
+    expect(history[1]?.cards).toEqual([]);
+    expect(history[2]?.dates).toEqual([]);
+    expect(history[2]?.latestDate).toBeNull();
+  });
+
+  it("never shows a gross for pick-up, partial or missing-gross published cards", () => {
+    const history = myGolfHistory([
+      entry({
+        tournamentId: "event-1",
+        scorecards: [
+          card({ roundId: "pickup", grossStrokes: 40, pickups: 1, grossPoints: 12 }),
+          card({
+            roundId: "partial",
+            grossStrokes: 35,
+            holesCounted: 9,
+            holesTotal: 18,
+            grossPoints: null,
+          }),
+          card({
+            roundId: "picked-hole",
+            grossStrokes: 70,
+            holes: [
+              {
+                hole: 1,
+                par: 4,
+                strokeIndex: 1,
+                grossStrokes: 0,
+                pickedUp: true,
+                handicapStrokes: 1,
+                netStrokes: null,
+                grossPoints: 0,
+                netPoints: null,
+              },
+            ],
+          }),
+          card({ roundId: "missing", grossStrokes: null, grossPoints: null }),
+        ],
+      }),
+    ]);
+
+    const cards = history[0]?.cards ?? [];
+    expect(cards).toHaveLength(4);
+    expect(cards.every((item) => item.grossStrokes === null)).toBe(true);
+    expect(cards.find((item) => item.roundId === "pickup")?.hasPickups).toBe(true);
+    expect(cards.find((item) => item.roundId === "pickup")?.grossPoints).toBe(12);
+    expect(cards.find((item) => item.roundId === "picked-hole")?.hasPickups).toBe(true);
+    expect(cards.find((item) => item.roundId === "missing")?.grossPoints).toBeNull();
+  });
+
+  it("keeps only the portal's public facts and drops every private field", () => {
+    const raw = entry({
+      tournamentId: "event-1",
+      scorecards: [card({ roundId: "r1", playerId: "player-secret" })],
+    });
+    const withPrivate = {
+      ...raw,
+      phone: "0917 555 0101",
+      email: "private@example.com",
+      ngapId: "30177",
+      playerId: "player-secret",
+      photoPath: "private/photo.jpg",
+    } as PortalEntry;
+
+    const history = myGolfHistory([withPrivate]);
+    const serialized = JSON.stringify(history);
+    expect(serialized).not.toContain("0917 555 0101");
+    expect(serialized).not.toContain("private@example.com");
+    expect(serialized).not.toContain("30177");
+    expect(serialized).not.toContain("player-secret");
+    expect(serialized).not.toContain("private/photo.jpg");
+    expect(Object.keys(history[0] ?? {})).toEqual([
+      "id",
+      "eventName",
+      "dates",
+      "latestDate",
+      "cards",
+      "hasPublishedCard",
+    ]);
+    expect(Object.keys(history[0]?.cards[0] ?? {})).toEqual([
+      "roundId",
+      "dayNumber",
+      "playDate",
+      "grossStrokes",
+      "grossPoints",
+      "holesCounted",
+      "holesTotal",
+      "hasPickups",
+    ]);
+  });
+});
+
+describe("myGolfPerformance", () => {
+  const holesFor = (pars: number[]): PortalScorecard["holes"] =>
+    pars.map((par, index) => ({
+      hole: index + 1,
+      par,
+      strokeIndex: index + 1,
+      grossStrokes: par,
+      handicapStrokes: 0,
+      netStrokes: par,
+      grossPoints: 2,
+      netPoints: 2,
+    }));
+
+  it("reports honest zeros and nulls with no published cards", () => {
+    const empty = {
+      eventsPlayed: 0,
+      publishedRounds: 0,
+      completeRounds: 0,
+      bestGross: null,
+      averageGross: null,
+      scoringVsPar: null,
+      parKnownRounds: 0,
+      hasPublishedCards: false,
+    };
+    expect(myGolfPerformance([])).toEqual(empty);
+    expect(myGolfPerformance([entry({ published: false })])).toEqual(empty);
+  });
+
+  it("counts published rounds, complete rounds, best and average gross", () => {
+    const stats = myGolfPerformance([
+      entry({
+        tournamentId: "event-1",
+        scorecards: [
+          card({ roundId: "r1", grossStrokes: 84 }),
+          card({ roundId: "r2", grossStrokes: 79 }),
+        ],
+      }),
+      entry({ tournamentId: "event-2", scorecards: [card({ roundId: "r3", grossStrokes: 81 })] }),
+      entry({
+        tournamentId: "event-3",
+        scorecards: [
+          card({ roundId: "pickup", grossStrokes: 40, pickups: 1 }),
+          card({ roundId: "partial", grossStrokes: 35, holesCounted: 9, holesTotal: 18 }),
+        ],
+      }),
+    ]);
+
+    expect(stats).toEqual({
+      eventsPlayed: 3,
+      publishedRounds: 5,
+      completeRounds: 3,
+      bestGross: 79,
+      averageGross: 81.3,
+      scoringVsPar: null,
+      parKnownRounds: 0,
+      hasPublishedCards: true,
+    });
+  });
+
+  it("computes scoring vs par only over complete cards that carry hole pars", () => {
+    const stats = myGolfPerformance([
+      entry({
+        tournamentId: "event-1",
+        scorecards: [
+          card({
+            roundId: "r1",
+            grossStrokes: 9,
+            holesCounted: 2,
+            holesTotal: 2,
+            holes: holesFor([4, 3]),
+          }),
+          card({
+            roundId: "r2",
+            grossStrokes: 5,
+            holesCounted: 2,
+            holesTotal: 2,
+            holes: holesFor([3, 3]),
+          }),
+          // Complete gross but no hole detail, so par is unknown and this card stays out of vs par.
+          card({ roundId: "r3", grossStrokes: 72 }),
+          // Pick-up card with hole pars must stay out of every gross figure.
+          card({
+            roundId: "pickup",
+            grossStrokes: 4,
+            holesCounted: 2,
+            holesTotal: 2,
+            pickups: 1,
+            holes: holesFor([4, 3]),
+          }),
+        ],
+      }),
+    ]);
+
+    expect(stats.publishedRounds).toBe(4);
+    expect(stats.completeRounds).toBe(3);
+    expect(stats.bestGross).toBe(5);
+    expect(stats.averageGross).toBe(28.7);
+    expect(stats.parKnownRounds).toBe(2);
+    expect(stats.scoringVsPar).toBe(0.5);
+  });
+
+  it("keeps the hub stat strip figures consistent with the full performance figures", () => {
+    const entries = [
+      entry({
+        tournamentId: "event-1",
+        scorecards: [
+          card({ roundId: "r1", grossStrokes: 81 }),
+          card({ roundId: "r2", grossStrokes: 79 }),
+        ],
+      }),
+    ];
+    const hub = myGolfStats(entries);
+    const full = myGolfPerformance(entries);
+    expect(full.eventsPlayed).toBe(hub.tournamentsPlayed);
+    expect(full.bestGross).toBe(hub.bestGross);
+    expect(full.hasPublishedCards).toBe(hub.hasPublishedCards);
+  });
+});
+
 describe("ownPublicPhotoPath", () => {
   const profile = (photo: Partial<OwnProfile["photo"]>): Pick<OwnProfile, "photo"> => ({
     photo: { private: true, public: false, publicConsentAt: null, ...photo },
@@ -161,12 +450,12 @@ describe("MY_GOLF_MENU", () => {
     ]);
   });
 
-  it("links only to real existing routes and leaves unbuilt screens as coming soon", () => {
+  it("links to real screens and leaves only achievements as coming soon", () => {
     const links = Object.fromEntries(MY_GOLF_MENU.map((item) => [item.id, item.href]));
     expect(links).toEqual({
-      history: null,
+      history: "/my/profile/history",
       scorecards: "/my/card",
-      stats: null,
+      stats: "/my/profile/stats",
       achievements: null,
       partners: "/my/schedule",
       upcoming: "/events?view=open",

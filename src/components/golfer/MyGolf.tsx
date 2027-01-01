@@ -17,6 +17,7 @@ import { displayName } from "@/lib/format";
 import type { Translate } from "@/lib/i18n/t";
 import { MY_GOLF_MENU, type MyGolfMenuId, type MyGolfStats } from "@/lib/player/my-golf";
 import type { OwnProfile } from "@/lib/player/profile";
+import { StatTile } from "./MyGolfStatTile";
 
 const ICONS: Record<MyGolfMenuId, LucideIcon> = {
   history: History,
@@ -27,23 +28,14 @@ const ICONS: Record<MyGolfMenuId, LucideIcon> = {
   upcoming: CalendarDays,
 };
 
-function StatTile({ term, value, note }: { term: string; value: string; note: string | null }) {
-  return (
-    <div className="mg-stat">
-      <dt>{term}</dt>
-      <dd className={note ? "is-empty" : undefined}>{value}</dd>
-      {note && <dd className="mg-stat-note">{note}</dd>}
-    </div>
-  );
-}
-
 /**
  * The signed-in golfer's My Golf screen.
  *
  * The hero shows the player's own name, optional public photo (initials otherwise) and the
  * Verified badge only when the profile row says verified. Every figure in the stat strip comes
  * from published scorecards in the portal; missing figures stay as honest empty states. Menu
- * entries link only to screens that already exist; the rest say "Coming soon" and explain why.
+ * entries link only to screens that already exist; achievements says "Coming soon" because no
+ * data source exists yet.
  */
 export function MyGolf({
   t,

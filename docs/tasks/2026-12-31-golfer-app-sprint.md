@@ -31,6 +31,7 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | done (`cc3d5b52`, 3,615 tests; check:ui 315/0) |
 | T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | done (`c2695487`, 3,596 tests; check:ui 315/0) |
 | T1.5 | `feat/golfer-open-events` | `C:\Dev\opencode-wt\mobile-data` | Open tournaments discovery v1: `/events` Open for entry default + All events switch from real `entriesOpen`; no place filter yet | T0.4 | done (`b8a64ac5`, 3,768 tests; check:ui 316/0) |
+| T1.6 | `feat/golfer-my-golf-history` | `C:\Dev\opencode-wt\mobile-data` | My Golf history + performance v1 from published portal entries/cards only; honest empty/low-data states | T1.4 | done (`51d648a6`, 3,785 tests; check:ui 316/0) |
 | T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
 | T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | done (`202e0cca`, merged `a78a85d7`) |
 | T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | done (`4e71d36a`, 3,545 tests; check:ui 315/0) |
@@ -142,6 +143,13 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
   long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
   owner EAS/Play/Apple credentials; Vercel/staging unaffected.
+- **My Golf history & stats v1 (1 Jan).** `feat/golfer-my-golf-history` (`51d648a6`):
+  `/my/profile/history` lists the player's events and published cards only (honest pick-up /
+  incomplete / no-result states; links to `/my/card`); `/my/profile/stats` shows only real
+  published-card figures (tournaments, published/complete rounds, best gross, average gross,
+  scoring vs par when pars exist) with honest low-data notes. Achievements stays "Coming soon".
+  Podiums still have no data source. Gates: 332 files / 3,785 tests, build, 316 browser checks,
+  0 console errors.
 - **Open tournaments v1 (1 Jan).** `feat/golfer-open-events` (`b8a64ac5`): `/events` defaults to
   "Open for entry" using the real `entriesOpen` flag, with an "All events" switch, Enter links only
   for open events, honest empty/failure states, and links from guest Home and My Golf. Place/city
@@ -167,4 +175,6 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (scorecard hardening `db9c4f3`, mobile dependency pins `1111b37`, APK build notes `cdac65c`).
   PR #376 then moved `staging` to `b8c3af66` (mobile guest data layer T3.2a `10018fe`, board/PLAN
   `0aa41ac`). PR #377 moved `staging` to `d4091e95` (legacy nav cleanup `c75f9bc`, approved
-  `player_active_round` RPC `ea2b45a`, docs `812df79`).
+  `player_active_round` RPC `ea2b45a`, docs `812df79`). PR #378 moved `staging` to `f8b5877a`
+  (open tournaments v1 `b8a64ac5`, docs `89115c8`); PR #379 is open for My Golf history/stats
+  (`51d648a6`, docs `773b6097`).

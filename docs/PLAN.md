@@ -164,6 +164,14 @@ links from guest Home and My Golf. Place/city filtering is pending: the schema h
 field; needs the owner's answers and an approved place migration. Merged `b8a64ac5`; 330 files /
 3,768 tests, build, 316 browser checks, 0 console errors.
 
+**My Golf history and statistics v1 (1 Jan 2027).** My Golf now links to real Tournament History
+(`/my/profile/history`) and Performance Statistics (`/my/profile/stats`) pages built only from the
+player's published portal entries and cards: event list with published cards (pick-up, incomplete
+and no-result states shown honestly), and figures only where complete published cards support them
+(best gross, average gross, scoring vs par when hole pars exist). Achievements remains "Coming
+soon"; podiums still have no data source. Merged `51d648a6`; 332 files / 3,785 tests, build, 316
+browser checks, 0 console errors.
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.
