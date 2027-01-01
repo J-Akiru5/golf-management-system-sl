@@ -185,4 +185,5 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   `0aa41ac`). PR #377 moved `staging` to `d4091e95` (legacy nav cleanup `c75f9bc`, approved
   `player_active_round` RPC `ea2b45a`, docs `812df79`). PR #378 moved `staging` to `f8b5877a`
   (open tournaments v1 `b8a64ac5`, docs `89115c8`). PR #379 moved `staging` to `2877e369`
-  (My Golf history/stats `51d648a6`, docs `469faac4`).
+  (My Golf history/stats `51d648a6`, docs `469faac4`). PR #380 moved `staging` to `4353330e`
+  (mobile sample fallback `2c12326`, docs `029bb75`).
