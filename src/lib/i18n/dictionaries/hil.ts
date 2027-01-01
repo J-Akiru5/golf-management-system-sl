@@ -937,6 +937,41 @@ export const hil: Dictionary = {
       historyLinked: "Naka-link sa aprubado nga desk card.",
     },
   },
+  // Public events listing (/events): ang view nga bukas para sa entry kag ang bug-os nga archive.
+  events: {
+    metaTitle: "Mga event",
+    metaDescription:
+      "Mga tournament nga bukas para sa entry kag ang bug-os nga archive sang event sang club: mga petsa, venue kag isa ka page para sa pairings, resulta kag rules sang tagsa ka event.",
+    kicker: "Mga tournament sang club",
+    title: "Mga event",
+    intro:
+      "Tan-awa kon diin nga mga tournament ang bukas para sa entry, ukon tan-awa ang tanan nga event nga ginpapadalagan ukon pagadalagan sang club. Buksa ang isa ka event para sa pairings, resulta kag rules of play sang organizer.",
+    viewLabel: "Mga view sang tournament",
+    viewOpen: "Bukas para sa entry",
+    viewAll: "Tanan nga event",
+    listHeading: "Listahan",
+    openCountOne: "1 event nga bukas para sa entry",
+    openCountMany: "{count} event nga bukas para sa entry",
+    allCountOne: "1 event",
+    allCountMany: "{count} event",
+    openBadge: "Bukas para sa entry",
+    entriesClosed: "Sarado na ang entry",
+    phaseUpcoming: "Palapit",
+    phaseLive: "Live",
+    phaseCompleted: "Tapos na",
+    enter: "Mag-enter",
+    enteredNone: "Wala pa entry",
+    enteredCount: "{count} ang naka-enter",
+    loadFailed: "Indi mabasa ang listahan sang event subong. I-reload ang page sa madali.",
+    openEmptyTitle: "Wala pa event nga bukas para sa entry subong",
+    openEmptyBody:
+      "Kon buksan sang club ang entry para sa sunod nga tournament, makita diri upod ang mga petsa kag venue.",
+    allEmptyTitle: "Wala pa nakalista nga event",
+    allEmptyBody:
+      "Kon ipahayag sang club ang sunod nga tournament, makita diri upod ang mga petsa kag kaugalingon nga page.",
+    seeAll: "Tan-awa ang tanan nga event",
+    backHome: "Balik sa main page",
+  },
   // Golfer shell: ang lima ka tab para sa naka-sign in nga players kag sa public guests, upod ang
   // matinud-anon nga placeholder copy para sa mga route nga mabaton pa ang screen.
   golfer: {
@@ -1214,6 +1249,8 @@ export const hil: Dictionary = {
       guestCourseHint: "Ang course kag mga hole",
       guestLeaderboard: "Leaderboard",
       guestLeaderboardHint: "Mga ginpahayag nga resulta",
+      guestEvents: "Mga bukas nga tournament",
+      guestEventsHint: "Mga tournament nga nagabaton sang entry subong",
       guestSignIn: "Mag-sign in",
       guestSignInBody:
         "Makita sang mga manughampang ang ila kaugalingon nga tee time, flight kag scorecard.",
@@ -1301,7 +1338,7 @@ export const hil: Dictionary = {
       menuPartners: "Mga kaupod sa hampang",
       menuPartnersBody: "Buksa ang imo flight kag mga kaupod sa hampang.",
       menuUpcoming: "Mga palapit nga tournament",
-      menuUpcomingBody: "Tan-awa ang listahan sang mga event sang club.",
+      menuUpcomingBody: "Tan-awa kon diin nga mga tournament ang bukas para sa entry.",
       settingsTitle: "Profile kag settings",
       settingsBody: "Mga contact detail, privacy sang photo, lenguahe kag account.",
       nameFallback: "Manughampang",

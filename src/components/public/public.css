@@ -1179,6 +1179,66 @@
   line-height: 1.35;
 }
 
+/* Events listing (/events): two deep-linkable view chips, then cards whose detail link and Enter
+   action are separate targets. */
+.tl-pub .tl-events-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tl-pub .tl-events-views a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 18px;
+  border: 1px solid rgba(247, 245, 238, 0.24);
+  border-radius: 999px;
+  color: #f7f5ee;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tl-pub .tl-events-views a:hover {
+  border-color: var(--tl-gold);
+  color: var(--tl-gold);
+}
+.tl-pub .tl-events-views a[aria-current="page"] {
+  border-color: var(--tl-gold);
+  background: var(--tl-gold);
+  color: #17231c;
+}
+.tl-pub .tl-events-card {
+  align-content: start;
+}
+.tl-pub .tl-events-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tl-pub .tl-events-card-main {
+  display: grid;
+  gap: 6px;
+  min-height: 44px;
+  align-content: start;
+  color: inherit;
+  text-decoration: none;
+}
+.tl-pub .tl-events-card-main:hover .tl-pub-title {
+  color: var(--tl-gold);
+}
+.tl-pub .tl-events-card-enter {
+  margin-top: 4px;
+}
+.tl-pub .tl-events-notice {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+}
+.tl-pub .tl-events-notice p {
+  margin: 0;
+}
+
 /* The guest golfer phone bar is fixed. Pages that do not already reserve .mobile-bar-space keep
    their last row clear of it; pages that do keep their own spacing. */
 @media screen and (max-width: 1023px) {

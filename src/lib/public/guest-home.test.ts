@@ -93,11 +93,12 @@ describe("guest wording", () => {
     expect(guestPhaseKey(null)).toBeNull();
   });
 
-  it("points the three guest quick links at the public pages", () => {
+  it("points the four guest quick links at the public pages", () => {
     expect(GUEST_QUICK_LINKS.map((link) => link.href)).toEqual([
       "/pairings",
       "/course-guide",
       "/leaderboard",
+      "/events?view=open",
     ]);
   });
 });

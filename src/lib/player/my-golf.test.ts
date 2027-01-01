@@ -169,7 +169,7 @@ describe("MY_GOLF_MENU", () => {
       stats: null,
       achievements: null,
       partners: "/my/schedule",
-      upcoming: "/events",
+      upcoming: "/events?view=open",
     });
   });
 

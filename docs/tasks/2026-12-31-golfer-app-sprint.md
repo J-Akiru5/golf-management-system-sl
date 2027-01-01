@@ -30,6 +30,7 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T1.2 | `feat/golfer-schedule` | `.worktrees/golfer-schedule` | Schedule & Flights: My Flight / Tournament Draw, `.ics`, directions, Teeo handoff | T0.4 | done (`8cd3d0b2`, 3,514 tests; check:ui 315/0) |
 | T1.3 | `feat/golfer-leaderboard` | `.worktrees/golfer-leaderboard` | Leaderboard golfer view mapped to real standings + release state | T0.4 | done (`cc3d5b52`, 3,615 tests; check:ui 315/0) |
 | T1.4 | `feat/golfer-profile` | `.worktrees/golfer-profile` | My Golf profile with honest empty states | T0.4 | done (`c2695487`, 3,596 tests; check:ui 315/0) |
+| T1.5 | `feat/golfer-open-events` | `C:\Dev\opencode-wt\mobile-data` | Open tournaments discovery v1: `/events` Open for entry default + All events switch from real `entriesOpen`; no place filter yet | T0.4 | done (`b8a64ac5`, 3,768 tests; check:ui 316/0) |
 | T2.0 | `research/player-card-intake` | `.worktrees/golfer-card-intake` | Diagnosis: player-submitted card into the desk review queue | T0.1 | done (`30b8edfe`) |
 | T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | done (`202e0cca`, merged `a78a85d7`) |
 | T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | done (`4e71d36a`, 3,545 tests; check:ui 315/0) |
@@ -141,6 +142,12 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
   long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
   owner EAS/Play/Apple credentials; Vercel/staging unaffected.
+- **Open tournaments v1 (1 Jan).** `feat/golfer-open-events` (`b8a64ac5`): `/events` defaults to
+  "Open for entry" using the real `entriesOpen` flag, with an "All events" switch, Enter links only
+  for open events, honest empty/failure states, and links from guest Home and My Golf. Place/city
+  filtering (Iloilo/Bacolod) is not built: the schema has no city/venue field; needs owner answers
+  (city vs province, venue list, one operator vs clubs) and an approved place migration. Gates:
+  330 files / 3,768 tests, build, 316 browser checks, 0 console errors.
 - **Legacy nav cleanup (1 Jan).** `chore/legacy-nav-cleanup` (`c75f9bc7`) removed the unused
   `PlayerBottomBar`, `PublicBottomBar`, `PlayerDesktopNav` exports and dead onboarding branches
   from `MobileTabBar.tsx`; `PLAYER_MOBILE_ITEMS`/`PUBLIC_MOBILE_ITEMS` and their tests stay because
@@ -159,4 +166,5 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
 - **Staging delta (1 Jan).** PR #375 merged all checks green; `staging` moved to `257d9eae`
   (scorecard hardening `db9c4f3`, mobile dependency pins `1111b37`, APK build notes `cdac65c`).
   PR #376 then moved `staging` to `b8c3af66` (mobile guest data layer T3.2a `10018fe`, board/PLAN
-  `0aa41ac`).
+  `0aa41ac`). PR #377 moved `staging` to `d4091e95` (legacy nav cleanup `c75f9bc`, approved
+  `player_active_round` RPC `ea2b45a`, docs `812df79`).

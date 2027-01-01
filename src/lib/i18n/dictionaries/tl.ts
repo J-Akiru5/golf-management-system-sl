@@ -931,6 +931,41 @@ export const tl: Dictionary = {
       historyLinked: "Naka-link sa aprubadong desk card.",
     },
   },
+  // Public events listing (/events): ang view na bukas para sa entry at ang buong archive.
+  events: {
+    metaTitle: "Mga event",
+    metaDescription:
+      "Mga tournament na bukas para sa entry at ang buong archive ng event ng club: mga petsa, venue at isang page para sa pairings, resulta at rules ng bawat event.",
+    kicker: "Mga tournament ng club",
+    title: "Mga event",
+    intro:
+      "Tingnan kung aling mga tournament ang bukas para sa entry, o tingnan lahat ng event na pinatakbo o patatakbuhin ng club. Buksan ang isang event para sa pairings, resulta at rules of play ng organizer.",
+    viewLabel: "Mga view ng tournament",
+    viewOpen: "Bukas para sa entry",
+    viewAll: "Lahat ng event",
+    listHeading: "Listahan",
+    openCountOne: "1 event na bukas para sa entry",
+    openCountMany: "{count} event na bukas para sa entry",
+    allCountOne: "1 event",
+    allCountMany: "{count} event",
+    openBadge: "Bukas para sa entry",
+    entriesClosed: "Sarado na ang entry",
+    phaseUpcoming: "Paparating",
+    phaseLive: "Live",
+    phaseCompleted: "Tapos na",
+    enter: "Mag-enter",
+    enteredNone: "Wala pang entry",
+    enteredCount: "{count} ang naka-enter",
+    loadFailed: "Hindi mabasa ang listahan ng event ngayon. I-reload ang page mamaya.",
+    openEmptyTitle: "Wala pang event na bukas para sa entry ngayon",
+    openEmptyBody:
+      "Kapag binuksan ng club ang entry para sa susunod na tournament, lalabas dito kasama ang mga petsa at venue.",
+    allEmptyTitle: "Wala pang nakalista na event",
+    allEmptyBody:
+      "Kapag inanunsyo ng club ang susunod na tournament, lalabas dito kasama ang mga petsa at sariling page.",
+    seeAll: "Tingnan lahat ng event",
+    backHome: "Bumalik sa main page",
+  },
   // Golfer shell: ang limang tab para sa naka-sign in na players at sa public guests, kasama ang
   // tapat na placeholder copy para sa mga route na darating pa ang screen.
   golfer: {
@@ -1205,6 +1240,8 @@ export const tl: Dictionary = {
       guestCourseHint: "Ang course at mga hole",
       guestLeaderboard: "Leaderboard",
       guestLeaderboardHint: "Mga nailathalang resulta",
+      guestEvents: "Mga bukas na tournament",
+      guestEventsHint: "Mga tournament na tumatanggap ng entry ngayon",
       guestSignIn: "Mag-sign in",
       guestSignInBody: "Makikita ng mga manlalaro ang sariling tee time, flight at scorecard.",
       guestSignInCta: "Mag-sign in bilang manlalaro",
@@ -1289,7 +1326,7 @@ export const tl: Dictionary = {
       menuPartners: "Mga kasabay na manlalaro",
       menuPartnersBody: "Buksan ang flight at mga kasama mo sa laro.",
       menuUpcoming: "Mga paparating na tournament",
-      menuUpcomingBody: "Tingnan ang listahan ng mga event ng club.",
+      menuUpcomingBody: "Tingnan kung aling mga tournament ang bukas para sa entry.",
       settingsTitle: "Profile at settings",
       settingsBody: "Mga contact detail, privacy ng photo, wika at account.",
       nameFallback: "Manlalaro",
