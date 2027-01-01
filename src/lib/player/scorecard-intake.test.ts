@@ -4,18 +4,22 @@ import type { Database } from "@/lib/supabase/types";
 import type { ActiveRound } from "./active-round";
 import type { PortalEntry, PortalScorecard } from "./portal";
 import {
+  type ActiveRoundResult,
   classifyReadError,
   classifySubmitError,
   groupPartnersFor,
   holeDefinitionsForActiveRound,
   latestSubmissionForRound,
+  loadActiveRound,
   loadOwnScorecards,
   mapOwnScorecards,
   mapPersonalCardStatus,
   type OwnScorecard,
   type PublishedRoundRef,
+  parseActiveRound,
   personalCardSubmitBlocker,
   publishedCardForActiveRound,
+  resolveActiveRoundId,
   roundIdForActiveRound,
   submissionStatusView,
   submitPersonalCard,
@@ -300,6 +304,213 @@ describe("RPC calls", () => {
     if (result.ok) {
       expect(result.scorecards.map((row) => row.status)).toEqual(["accepted"]);
     }
+  });
+});
+
+describe("player_active_round RPC and first-time fallback", () => {
+  const expected = { dayNumber: 1, playDate: "2026-12-31" };
+  const activeRoundPayload = {
+    roundId: "r-active",
+    status: "open" as const,
+    dayNumber: 1,
+    playDate: "2026-12-31",
+  };
+
+  it("parses only a well-formed open, scoring or provisional payload for the expected day and date", () => {
+    expect(parseActiveRound(activeRoundPayload, expected)).toEqual(activeRoundPayload);
+    expect(parseActiveRound({ ...activeRoundPayload, status: "scoring" }, expected)?.status).toBe(
+      "scoring",
+    );
+    expect(
+      parseActiveRound({ ...activeRoundPayload, status: "provisional" }, expected)?.status,
+    ).toBe("provisional");
+    expect(
+      parseActiveRound(
+        {
+          round_id: "r-snake",
+          status: "open",
+          day_number: 1,
+          play_date: "2026-12-31",
+        },
+        expected,
+      ),
+    ).toEqual({
+      roundId: "r-snake",
+      status: "open",
+      dayNumber: 1,
+      playDate: "2026-12-31",
+    });
+    // Extra keys never cross into the typed value.
+    expect(parseActiveRound({ ...activeRoundPayload, email: "a@b.c" }, expected)).toEqual(
+      activeRoundPayload,
+    );
+  });
+
+  it("rejects malformed payloads, unknown statuses and other days or dates", () => {
+    expect(parseActiveRound(null, expected)).toBeNull();
+    expect(parseActiveRound(undefined, expected)).toBeNull();
+    expect(parseActiveRound("r-active", expected)).toBeNull();
+    expect(parseActiveRound([activeRoundPayload], expected)).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, roundId: "" }, expected)).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, roundId: null }, expected)).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, status: "draft" }, expected)).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, status: "final" }, expected)).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, status: "??" }, expected)).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, dayNumber: 2 }, expected)).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, dayNumber: "two" }, expected)).toBeNull();
+    expect(
+      parseActiveRound({ ...activeRoundPayload, playDate: "2027-01-01" }, expected),
+    ).toBeNull();
+    expect(parseActiveRound({ ...activeRoundPayload, playDate: null }, expected)).toBeNull();
+    expect(
+      parseActiveRound({ status: "open", dayNumber: 1, playDate: "2026-12-31" }, expected),
+    ).toBeNull();
+  });
+
+  it("calls player_active_round with the event and day and maps the returned round", async () => {
+    const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+    const client = {
+      rpc: (name: string, args: Record<string, unknown>) => {
+        calls.push({ name, args });
+        return Promise.resolve({ data: activeRoundPayload, error: null });
+      },
+    } as unknown as SupabaseClient<Database>;
+
+    const result = await loadActiveRound(client, {
+      tournamentId: "t1",
+      dayNumber: 1,
+      playDate: "2026-12-31",
+    });
+
+    expect(result).toEqual({ ok: true, round: activeRoundPayload });
+    expect(calls).toEqual([
+      {
+        name: "player_active_round",
+        args: { p_tournament: "t1", p_day_number: 1 },
+      },
+    ]);
+  });
+
+  it("returns no round for a null or malformed RPC payload and classifies RPC errors", async () => {
+    const nullClient = {
+      rpc: () => Promise.resolve({ data: null, error: null }),
+    } as unknown as SupabaseClient<Database>;
+    expect(
+      await loadActiveRound(nullClient, {
+        tournamentId: "t1",
+        dayNumber: 1,
+        playDate: "2026-12-31",
+      }),
+    ).toEqual({ ok: true, round: null });
+
+    const malformedClient = {
+      rpc: () => Promise.resolve({ data: { roundId: "r1", status: "final" }, error: null }),
+    } as unknown as SupabaseClient<Database>;
+    expect(
+      await loadActiveRound(malformedClient, {
+        tournamentId: "t1",
+        dayNumber: 1,
+        playDate: "2026-12-31",
+      }),
+    ).toEqual({ ok: true, round: null });
+
+    const otherDayClient = {
+      rpc: () => Promise.resolve({ data: { ...activeRoundPayload, dayNumber: 2 }, error: null }),
+    } as unknown as SupabaseClient<Database>;
+    expect(
+      await loadActiveRound(otherDayClient, {
+        tournamentId: "t1",
+        dayNumber: 1,
+        playDate: "2026-12-31",
+      }),
+    ).toEqual({ ok: true, round: null });
+
+    const missingClient = {
+      rpc: () =>
+        Promise.resolve({
+          data: null,
+          error: { code: "PGRST202", message: "Could not find the function" },
+        }),
+    } as unknown as SupabaseClient<Database>;
+    expect(
+      await loadActiveRound(missingClient, {
+        tournamentId: "t1",
+        dayNumber: 1,
+        playDate: "2026-12-31",
+      }),
+    ).toMatchObject({ ok: false, reason: "not_installed" });
+
+    const networkClient = {
+      rpc: () => Promise.reject(new Error("Failed to fetch")),
+    } as unknown as SupabaseClient<Database>;
+    expect(
+      await loadActiveRound(networkClient, {
+        tournamentId: "t1",
+        dayNumber: 1,
+        playDate: "2026-12-31",
+      }),
+    ).toMatchObject({ ok: false, reason: "network" });
+  });
+
+  it("resolves a first-time player through the RPC and keeps the existing sources first", async () => {
+    const lookups: unknown[] = [];
+    const success = async (): Promise<ActiveRoundResult> => ({
+      ok: true,
+      round: activeRoundPayload,
+    });
+    const lookup = async (input: unknown) => {
+      lookups.push(input);
+      return success();
+    };
+
+    // Existing published card wins; the RPC is not called.
+    expect(
+      await resolveActiveRoundId(
+        active({ scorecards: [card({ roundId: "r-card" })] }),
+        [],
+        [],
+        lookup,
+      ),
+    ).toBe("r-card");
+    // Existing published round wins; the RPC is not called.
+    expect(
+      await resolveActiveRoundId(
+        active(),
+        [],
+        [{ roundId: "r-pub", tournamentId: "t1", dayNumber: 1, playDate: "2026-12-31" }],
+        lookup,
+      ),
+    ).toBe("r-pub");
+    expect(lookups).toEqual([]);
+
+    // First-time player with no readable round id: the RPC resolves the active day's round.
+    expect(await resolveActiveRoundId(active(), [], [], lookup)).toBe("r-active");
+    expect(lookups).toEqual([{ tournamentId: "t1", dayNumber: 1, playDate: "2026-12-31" }]);
+  });
+
+  it("keeps the honest no-round blocker when the RPC returns nothing or fails", async () => {
+    const nullLookup = async (): Promise<ActiveRoundResult> => ({ ok: true, round: null });
+    expect(await resolveActiveRoundId(active(), [], [], nullLookup)).toBeNull();
+    const errorLookup = async (): Promise<ActiveRoundResult> => ({
+      ok: false,
+      reason: "not_installed",
+      message: "Could not find the function",
+    });
+    expect(await resolveActiveRoundId(active(), [], [], errorLookup)).toBeNull();
+    const throwingLookup = async (): Promise<ActiveRoundResult> => {
+      throw new Error("Failed to fetch");
+    };
+    expect(await resolveActiveRoundId(active(), [], [], throwingLookup)).toBeNull();
+
+    const unresolved = await resolveActiveRoundId(active(), [], [], nullLookup);
+    expect(
+      personalCardSubmitBlocker({
+        demo: false,
+        serverStatus: "ok",
+        complete: true,
+        targetRoundId: unresolved,
+      }),
+    ).toBe("golfer.scorecard.submitNeedsRound");
   });
 });
 

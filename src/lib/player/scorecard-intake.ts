@@ -364,6 +364,114 @@ export async function loadOwnScorecards(
 }
 
 /* ---------------------------------------------------------------------------------------------- */
+/* Active round fallback: the player's own round id for the active event/day via the database RPC. */
+/* ---------------------------------------------------------------------------------------------- */
+
+export type ActiveRoundStatus = "open" | "scoring" | "provisional";
+
+/** The narrow payload from `player_active_round(p_tournament, p_day_number)`. */
+export interface ActiveRoundRead {
+  roundId: string;
+  status: ActiveRoundStatus;
+  dayNumber: number;
+  playDate: string;
+}
+
+export type ActiveRoundResult =
+  | { ok: true; round: ActiveRoundRead | null }
+  | { ok: false; reason: ReadFailureReason; message: string };
+
+function mapActiveRoundStatus(value: unknown): ActiveRoundStatus | null {
+  if (value === "open" || value === "scoring" || value === "provisional") return value;
+  return null;
+}
+
+/**
+ * Parses the jsonb from `player_active_round`. A malformed payload, an unknown or non-open
+ * status, or a value for another day or date is rejected as null; nothing is guessed or patched
+ * into a round id.
+ */
+export function parseActiveRound(
+  value: unknown,
+  expected: { dayNumber: number; playDate: string },
+): ActiveRoundRead | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  const roundId = asText(pick(raw, "roundId", "round_id"));
+  const status = mapActiveRoundStatus(pick(raw, "status"));
+  const dayNumber = asWhole(pick(raw, "dayNumber", "day_number"));
+  const playDate = asText(pick(raw, "playDate", "play_date"));
+  if (!roundId || !status || dayNumber === null || !playDate) return null;
+  if (dayNumber !== expected.dayNumber) return null;
+  if (playDate !== expected.playDate) return null;
+  return { roundId, status, dayNumber, playDate };
+}
+
+/**
+ * Asks the signed-in player's own active-round function for the round id on one event/day. The
+ * player id comes from the session only. A missing function is reported as `not_installed` and
+ * never as a guessed round.
+ */
+export async function loadActiveRound(
+  client: SupabaseClient<Database>,
+  input: { tournamentId: string; dayNumber: number; playDate: string },
+): Promise<ActiveRoundResult> {
+  let data: unknown;
+  let error: UnlistedError | null;
+  try {
+    const response = await callUnlisted(client, "player_active_round", {
+      p_tournament: input.tournamentId,
+      p_day_number: input.dayNumber,
+    });
+    data = response.data;
+    error = response.error;
+  } catch (thrown) {
+    return { ok: false, reason: classifyReadError(thrown), message: errorText(thrown) };
+  }
+  if (error) {
+    return { ok: false, reason: classifyReadError(error), message: errorText(error) };
+  }
+  return {
+    ok: true,
+    round: parseActiveRound(data, { dayNumber: input.dayNumber, playDate: input.playDate }),
+  };
+}
+
+export type ActiveRoundLookup = (input: {
+  tournamentId: string;
+  dayNumber: number;
+  playDate: string;
+}) => Promise<ActiveRoundResult>;
+
+/**
+ * The active round id for the screen. The existing player-readable sources (published card,
+ * published round, own submission, entry round id) always win. Only when none of them resolves a
+ * round id does the lookup ask `player_active_round` for the caller's own round on the active day.
+ * A lookup failure, null or malformed payload keeps the honest "not open" state with no id.
+ */
+export async function resolveActiveRoundId(
+  active: ActiveRound,
+  own: readonly OwnScorecard[],
+  published: readonly PublishedRoundRef[],
+  lookup: ActiveRoundLookup,
+): Promise<string | null> {
+  const known = roundIdForActiveRound(active, own, published);
+  if (known) return known;
+  let result: ActiveRoundResult;
+  try {
+    result = await lookup({
+      tournamentId: active.entry.tournamentId,
+      dayNumber: active.dayNumber,
+      playDate: active.date,
+    });
+  } catch {
+    return null;
+  }
+  if (!result.ok || !result.round) return null;
+  return result.round.roundId;
+}
+
+/* ---------------------------------------------------------------------------------------------- */
 /* Round, hole data and partner helpers. Pure, so the page stays thin and the tests pin the rules. */
 /* ---------------------------------------------------------------------------------------------- */
 

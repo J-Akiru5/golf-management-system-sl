@@ -1434,6 +1434,16 @@ export interface Database {
       };
       /** Latest revision per round of the caller's own submissions. */
       player_own_scorecards: { Args: Record<string, never>; Returns: Json };
+      /**
+       * The signed-in player's own round id for one published event and playing day, only while
+       * their registration is confirmed and the round is open, scoring or provisional. Added by
+       * hand with 20270101000000_player_active_round.sql (approved 1 Jan 2027, local only; an older
+       * database answers PGRST202). Returns `{ roundId, status, dayNumber, playDate }` or null.
+       */
+      player_active_round: {
+        Args: { p_tournament: string; p_day_number: number };
+        Returns: Json;
+      };
       /** Desk accept/reject of a pending player submission; staff only. */
       decide_player_scorecard: {
         Args: {
