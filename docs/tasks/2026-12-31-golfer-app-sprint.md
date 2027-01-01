@@ -2,7 +2,7 @@
 
 Autonomous delivery board for the golfer app (plan engraved in `docs/spec/IGCC_Tournament_Desk.md`,
 "Golfer app and UX refresh"). Last updated: 31 December 2026 (all six web screens and the Expo
-scaffold merged; batch 2 ready for staging).
+scaffold merged to develop and promoted to staging; scorecard follow-up in progress).
 
 **Deadline:** live and usable before **15 January 2027**.
 **Authority:** `docs/spec/IGCC_Tournament_Desk.md`, plus `docs/brand/README.md` and the brand
@@ -119,5 +119,8 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   Then `npx eas-cli build --platform android --profile preview` produces an internal APK (see
   `apps/mobile/README.md`). No credentials are in the repo; no APK exists yet.
 - **Follow-ups after staging:** scorecard active-round id gap (first-time submission may say "not
-  open for card entry yet"); local apply/fixture test for both new migrations; wire Expo screens to
-  live data (`packages/core`, auth); remove legacy nav exports; promote batch 2 to staging.
+  open for card entry yet") — T2.1d dispatched on `fix/golfer-scorecard-round` in
+  `C:\Dev\opencode-wt\scorecard-fix`; local apply/fixture test for both new migrations; wire Expo
+  screens to live data (`packages/core`, auth); remove legacy nav exports.
+- **Staging batch 2 (31 Dec).** PR #374 merged; `staging` is at `0e9a5b31` (My Golf, Leaderboard,
+  Course Explorer + holes RPC migration, Expo scaffold, docs).
