@@ -175,4 +175,6 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (scorecard hardening `db9c4f3`, mobile dependency pins `1111b37`, APK build notes `cdac65c`).
   PR #376 then moved `staging` to `b8c3af66` (mobile guest data layer T3.2a `10018fe`, board/PLAN
   `0aa41ac`). PR #377 moved `staging` to `d4091e95` (legacy nav cleanup `c75f9bc`, approved
-  `player_active_round` RPC `ea2b45a`, docs `812df79`).
+  `player_active_round` RPC `ea2b45a`, docs `812df79`). PR #378 moved `staging` to `f8b5877a`
+  (open tournaments v1 `b8a64ac5`, docs `89115c8`); PR #379 is open for My Golf history/stats
+  (`51d648a6`, docs `773b6097`).
