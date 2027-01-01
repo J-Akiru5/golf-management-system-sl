@@ -146,6 +146,17 @@ read the existing public Supabase RPCs when `EXPO_PUBLIC_SUPABASE_URL` and
 states; no sample or guessed data. My Golf and Score show sign-in-later states. Full gates: 327
 files / 3,739 tests, build, 315 browser checks, 0 console errors (`10018fe`).
 
+**First-time scorecard round id approved and merged (1 Jan 2027).** The owner approved a
+function-only database read with no table, column or RLS change. Migration
+`20270101000000_player_active_round.sql` adds `player_active_round(p_tournament uuid,
+p_day_number smallint)`: it resolves the signed-in player's own published confirmed entry for that
+event and day and returns only the round id, status, day number and play date for
+open/scoring/provisional rounds; revoked from public/anon, granted to authenticated. `/my/score`
+uses it as a fallback when no existing source resolves a round id, validates the payload strictly,
+and keeps the honest blocker when no round is available. Merged `ea2b45a`; 328 files / 3,756
+tests, build, 315 browser checks, 0 console errors. Not applied to any database yet (local Docker
+unavailable, live DB parked per owner).
+
 ## Public site, landing page and Teeo (0.61.0 to 0.63.0, 20 to 21 Nov 2026)
 
 **Verified on 21 Nov 2026** against the live site, the tags and the merged code unless marked otherwise.

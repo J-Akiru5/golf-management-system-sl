@@ -34,6 +34,7 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T2.1a | `feat/golfer-scorecards-db` | `.worktrees/golfer-scorecards-db` | Migration `20261231000000_player_scorecards.sql` (table, RLS, 3 RPCs) + local apply | T2.0 + owner approval | done (`202e0cca`, merged `a78a85d7`) |
 | T2.1b | `feat/golfer-scorecard` | `.worktrees/golfer-scorecard` | Player personal scorecard at `/my/score`: enter, offline queue, partner scores, submit to desk | T2.1a contract | done (`4e71d36a`, 3,545 tests; check:ui 315/0) |
 | T2.1c | `feat/golfer-desk-cards` | `.worktrees/golfer-desk-cards` | Desk "Player submitted · not official" queue on `/scores/review`, Use this card / Reject | T2.1a contract | done (`9ab07cd9`, 3,580 tests; check:ui 315/0) |
+| T2.1e | `feat/golfer-player-round` | `C:\Dev\opencode-wt\mobile-data` | Approved `player_active_round` RPC + `/my/score` fallback for first-time card entry | T2.1b + owner approval | done (`ea2b45a`, 3,756 tests; check:ui 315/0; DB apply pending) |
 | T2.2 | `feat/golfer-course` | `.worktrees/golfer-course` | Course Explorer v1: verified hole data only (par, SI, map); no yardages/GPS | T0.4 | done (`ad01c18b`, 3,653 tests; check:ui 315/0; local migration apply pending) |
 | T3.1 | `feat/golfer-mobile` | `.worktrees/golfer-mobile` | Expo app scaffold (`apps/mobile`), tokens, tabs, EAS profiles, build docs; APK built locally | T0.3, T0.4 | done (`2b9919de`, 3,653 tests; check:ui 315/0; local arm64 APK built 1 Jan) |
 | T3.2a | `feat/golfer-mobile-data` | `C:\Dev\opencode-wt\mobile-data` | `@teeline/core` public parsers + mobile guest read-only data (Home/Schedule/Leaderboard/Course via public RPCs when env set; honest states otherwise) | T3.1 | done (`10018fe`, 3,739 tests; check:ui 315/0) |
@@ -122,9 +123,15 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   `apps/mobile/README.md`). No credentials are in the repo; no APK exists yet.
 - **Scorecard follow-up merged (1 Jan).** T2.1d `fix/golfer-scorecard-round` (`d7554e8`, merged
   `db9c4f3`): hardened round-id resolution and day-1 start handling, honest blocker pinned by
-  tests; 319 files / 3,660 tests and 315 browser checks passed. First-time submission before a
-  round is published still needs an owner-approved DB read change (portal entries returning the
-  player's own round ids, or a small `player_active_round` definer RPC). Not written yet.
+  tests; 319 files / 3,660 tests and 315 browser checks passed. The owner approved the DB read
+  change on 1 Jan; see T2.1e below.
+- **T2.1e approved round-id RPC (1 Jan).** Owner approved a function-only DB read; no table, column
+  or RLS change. Migration `20270101000000_player_active_round.sql` adds
+  `player_active_round(p_tournament uuid, p_day_number smallint)` (own published entry only,
+  authenticated only, open/scoring/provisional rounds, returns roundId/status/dayNumber/playDate).
+  `/my/score` calls it only when existing sources cannot resolve a round id, with strict response
+  validation. Merged `ea2b45a`; 328 files / 3,756 tests, build, 315 browser checks, 0 console
+  errors. Not applied to any database yet (local Docker unavailable; live DB parked).
 - **Local APK built (1 Jan).** `assembleRelease` arm64-v8a success on the C: repo; artifact
   `C:\Dev\TeeLine-0.1.0-arm64.apk` (32.7 MB, package `dev.syntaxurelabs.teeline`, label TeeLine,
   versionName 0.1.0, minSdk 24/target 36, signed with the Android debug keystore — internal
