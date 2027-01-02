@@ -9,6 +9,37 @@ Supabase project, because the code and the database are released separately.
 
 ## [Unreleased]
 
+## [0.66.0] - 2027-01-02
+
+### Added
+- **Golfer app web shell and six screens.** Signed-in players get Home (`/my`), Schedule & Flights (`/my/schedule`), Course Explorer (`/my/course`), My Scorecard (`/my/score`), Leaderboard (`/my/leaderboard`) and My Golf (`/my/profile`); guests get public versions at `/event`, `/pairings`, `/course-guide`, `/leaderboard` and `/login`. Five-tab bottom navigation with the context Score tab replaced during an active playing day; the old Settings screen now lives at `/my/profile/settings`.
+- **Player personal scorecard and desk review.** Players can enter their own card at `/my/score`, keep offline drafts and submit them to the desk review queue. The desk `/scores/review` panel lists player-submitted cards as "Player submitted · not official" with Use this card and Reject actions; the desk-confirmed card stays authoritative.
+- **Course Explorer v1.** `/my/course` and `/course-guide` show only verified hole data (hole number, par, stroke index, derived totals, published start holes). When course data is not confirmed they keep the labelled illustration and show no numbers. No yardages, GPS or guessed map positions.
+- **Leaderboard golfer view.** Individual and Team standings built from published data and release state, with held/unavailable states and the signed-in player's pair highlighted; no live desk data.
+- **My Golf history and statistics.** `/my/profile` now links to Tournament History (`/my/profile/history`) and Performance Statistics (`/my/profile/stats`) built only from published portal entries and cards, with honest pick-up, incomplete and low-data states. Achievements remain "Coming soon"; podiums have no data source yet.
+- **Open tournaments discovery.** `/events` defaults to Open for entry using the archive's real `entriesOpen` flag with an All events switch; Enter links appear only for open events, with honest empty and load-failure states and links from guest Home and My Golf.
+- **`@teeline/tokens` brand package.** Official forest, gold, gold-on-forest, gold-ink, ivory, muted-green and charcoal tokens with contrast and CSS-parity tests against `src/app/globals.css`.
+- **Expo mobile app (`apps/mobile`, `@teeline/mobile`).** Expo Router scaffold with the same five tabs and context Score route, official wordmark and assets, EAS build profiles, bundled fonts and `@teeline/tokens`. Guest Home, Schedule, Leaderboard and Course read the existing public Supabase RPCs when `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set; otherwise a clearly labelled sample-data mode is shown with a persistent notice and no network calls. My Golf and Score remain honest sign-in-later states. Includes a branded splash screen and first-run onboarding (persisted on device, replayable from My Golf), built as a debug-signed arm64 APK for internal testing.
+- **Shared `@teeline/core` public parsers.** Pure parsers and tests for the public programme, events, pairings, release state, team leaderboard, course holes and guest Home venue.
+- **Laptop local host (`scripts/local-host.mjs`).** Node built-ins and `node:sqlite` serve `/health` and the nine public golfer RPCs on `0.0.0.0:54321` from `.local-host/teeline.db`, seeded with honest fictional sample club data. Runbook in `docs/LOCAL_HOST.md`; 18 `node:test` checks.
+
+### Changed
+- Mobile dependencies are pinned to the Expo SDK 58 versions (`react-native-worklets` 0.13.3, `react-native-reanimated` 4.7.1) plus `@react-native-async-storage/async-storage` 2.2.0 for onboarding state.
+- Mobile Home displays the venue returned by the host and falls back to "Venue to be confirmed" instead of hardcoding a club name.
+- Removed the unused legacy `PlayerBottomBar`, `PublicBottomBar` and `PlayerDesktopNav` exports and dead onboarding branches from `MobileTabBar.tsx`.
+- The guest Home tab points at `/event`; the public landing page at `/` is unchanged.
+
+### Fixed
+- Round-id resolution for the personal scorecard now prefers the entry round id, the player's published card, a dated published round and an own earlier submission (guarded against cross-event reuse), and falls back to the approved `player_active_round` RPC for first-time entry. A day-1 check no longer borrows a later day's published start.
+- Browser check for `/events` now covers both the Open for entry view and the All events archive view.
+
+### Database
+- **Written and NOT applied to the live project** (the live Supabase host was unreachable and the owner parked live database changes on 1 Jan 2027):
+  - `20261231000000_player_scorecards.sql` — `player_scorecards` table, RLS and `player_submit_scorecard`, `player_own_scorecards`, `decide_player_scorecard` RPCs.
+  - `20261231000100_public_course_holes.sql` — approved read-only `public_course_holes(p_tournament)` RPC (par and stroke index only, gated on `course_data_confirmed` and 18 complete holes).
+  - `20270101000000_player_active_round.sql` — approved `player_active_round(p_tournament, p_day_number)` RPC for the signed-in player's own open/scoring/provisional round id (no table, column or RLS change).
+- No production database migration was applied for this release.
+
 ## [0.65.1] - 2026-11-24
 
 ### Added
