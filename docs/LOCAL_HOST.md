@@ -1,17 +1,21 @@
 # Local host service (laptop SQLite database)
 
 The TeeLine golfer app needs a database. Docker and the local Supabase stack are unreliable on
-this laptop because their data lives on the failing `S:` drive. This local host is a small
-read-only HTTP service that runs with Node and SQLite on the laptop and answers the same public
-Supabase REST RPC calls the Expo app already makes.
+this laptop because their data lives on the failing `S:` drive. This local host is a small HTTP
+service that runs with Node and SQLite on the laptop, answers the same public Supabase REST RPC
+calls the Expo app already makes, and adds a local sample personal API (`/local/*`) for trying a
+signed-in flow without cloud Supabase.
 
 It is a **sample host**. The SQLite file holds only the fictional sample data from
-`packages/core/src/sample/guest.ts`. It is not the club database, has no sign-in and accepts any
-`apikey` header. No real IGCC members, course ratings or results are in it.
+`packages/core/src/sample/guest.ts` plus two fixed local sample accounts. It is not the club
+database, has no real sign-in and no connection to Supabase. No real IGCC members, course
+ratings or results are in it. Public RPCs accept any `apikey` header; `/local/*` uses local
+sample bearer tokens.
 
 ## What it serves
 
-- `GET /health`: health, database path and row counts.
+- `GET /health`: health, database path, public row counts, local account/session/scorecard counts
+  and supported RPC names.
 - `OPTIONS *` (and any `OPTIONS` request): CORS preflight, `204`.
 - `POST /rest/v1/rpc/<fn>` (and `GET` with `?p_tournament=<id>`): the public read-only RPCs the
   Expo guest screens call:
@@ -22,9 +26,12 @@ It is a **sample host**. The SQLite file holds only the fictional sample data fr
   app's existing fallback logic works.
 - Malformed request bodies return `400` JSON. Server errors return `500` JSON without a stack
   trace in the response.
+- `/local/*`: local sample personal endpoints (login, logout, own profile and entry, own
+  scorecard) for the two seeded sample accounts. See "Local sample accounts and personal API"
+  below.
 
-There are no write endpoints, no auth, no private tables and no connection to Supabase or
-Postgres.
+The public RPCs remain read-only. The only local writes are sample sessions (login/logout) and
+the signed-in sample player's own scorecard. There is no connection to Supabase or Postgres.
 
 ## Prerequisites
 
@@ -71,9 +78,17 @@ or open `http://localhost:54321/health` in a browser. From a phone on the same W
     "course_holes": 18,
     "release_state": 1
   },
+  "local": {
+    "accounts": 2,
+    "sessions": 0,
+    "scorecards": 0
+  },
   "rpcs": ["public_programme", "..."]
 }
 ```
+
+The `counts` object is unchanged. `local` reports the local personal tables: seeded accounts,
+active/expired session rows and saved scorecard rows.
 
 ### Options and environment
 
@@ -82,7 +97,7 @@ or open `http://localhost:54321/health` in a browser. From a phone on the same W
 | `--port <n>` / `LOCAL_HOST_PORT` | `54321` | HTTP port |
 | `--bind <addr>` / `LOCAL_HOST_BIND` | `0.0.0.0` | Interface to bind; `0.0.0.0` listens on localhost and Wi-Fi |
 | `--db <path>` / `LOCAL_HOST_DB` | `<repo>/.local-host/teeline.db` | SQLite database file |
-| `--reset` | off | Drop the local host tables, recreate the schema and reseed sample data |
+| `--reset` | off | Drop the local host tables (including local sessions and scorecards), recreate the schema and reseed sample data |
 
 Flags override environment variables. A relative `--db` path resolves from the current directory.
 The database directory is created automatically and `.local-host/` is gitignored.
@@ -101,10 +116,13 @@ node scripts/local-host.mjs --port 54321 --db C:\teeline-local\teeline.db
   created on first run.
 - The schema has real tables: `settings`, `courses`, `events`, `release_state`, `tournament_days`,
   `players`, `registrations`, `pairings_groups`, `pairings_players`, `team_leaderboard_rounds`,
-  `team_leaderboard_rows`, `tie_break_policies` and `course_holes`.
-- Seeding is idempotent: starting the host again keeps the same rows and never duplicates them.
-- `--reset` (or deleting the `.local-host` folder) restores the original sample data. Reset is
-  destructive for this local sample file only.
+  `team_leaderboard_rows`, `tie_break_policies`, `course_holes`, and the local personal tables
+  `local_accounts`, `local_sessions`, `local_scorecards` and `local_scorecard_holes`.
+- Seeding is idempotent: starting the host again keeps the same rows, never duplicates them and
+  never recreates the two sample accounts if they already exist.
+- `--reset` (or deleting the `.local-host` folder) drops every table, including local sessions
+  and scorecards, recreates the schema and reseeds the sample event, six players and the two
+  sample accounts. Reset is destructive for this local sample file only.
 - If the repository or worktree sits on the unreliable `S:` drive, point `--db` or
   `LOCAL_HOST_DB` at a path on `C:` so SQLite writes stay off `S:`.
 
@@ -122,6 +140,119 @@ The seed matches the bundled sample fixtures:
 - All six public release keys are released (`true`).
 - The sample snapshot date is fixed at 2027-01-01 in `settings.sample_today` so the sample event
   stays listed and entry flags stay stable regardless of when the host is started.
+
+## Local sample accounts and personal API
+
+This is a local sample personal flow so the app can be tried end to end without cloud Supabase.
+It is not production authentication and holds only the fictional sample dataset.
+
+### Sample login credentials
+
+| Email | PIN | Player | Player id |
+| --- | --- | --- | --- |
+| `a@sample.local` | `1111` | Sample Player A | `sample-p1` |
+| `b@sample.local` | `2222` | Sample Player B | `sample-p2` |
+
+- The startup banner also prints these two sample logins.
+- Email lookup is trimmed and case-insensitive (`A@Sample.LOCAL` works).
+- Only a PIN hash is stored: `sha256(pin + ":" + lowercase email)`, 64 hex characters in
+  `local_accounts.pin_hash`. The raw PIN is never stored in the database.
+- Sessions are random 32-byte hex tokens stored in `local_sessions` for 30 days. Send them as
+  `Authorization: Bearer <token>`. Logout deletes the session row.
+- Security note: these fixed sample PINs, long-lived bearer tokens and plain HTTP are for the
+  laptop sample host only. Do not reuse real PINs or real emails, do not treat this as production
+  auth, and do not expose this host to the internet. Anyone on the same Wi-Fi who knows a sample
+  login can read and change that sample player's card.
+
+### Endpoints
+
+All responses are JSON with CORS headers (`Access-Control-Allow-Origin: *`); `OPTIONS` answers
+`204`. Error responses carry an `error` code and never a stack trace. Wrong methods return `405`
+with an `Allow` header and `{ "error": "method_not_allowed" }`.
+
+#### `POST /local/login`
+
+Body `{ "email": "a@sample.local", "pin": "1111" }`.
+
+- `200`: `{ "token": "<64 hex>", "player": { "id", "name", "email", "homeCourse", "index",
+  "flight", "category" } }`. Sample Player A's profile is `id: "sample-p1"`, `name: "Sample
+  Player A"`, `email: "a@sample.local"`, `homeCourse: "Sample Golf Club"`, `index: null`,
+  `flight: "Class A"`, `category: "Sample"`. Sample Player B has `id: "sample-p2"`, `name:
+  "Sample Player B"`, `email: "b@sample.local"`, `flight: "Class A"`.
+- `401`: `{ "error": "invalid_credentials" }` for an unknown email, wrong PIN, or missing or
+  non-string email/PIN.
+- `400`: `{ "error": "bad_request", "message": "..." }` for malformed JSON or a non-object body.
+
+#### `POST /local/logout`
+
+Requires `Authorization: Bearer <token>`.
+
+- `200`: `{ "ok": true }` and the session is deleted.
+- `401`: `{ "error": "unauthorized" }` if the token is missing, invalid, expired or already
+  revoked. A second logout with the same token returns `401`.
+
+#### `GET /local/me`
+
+Requires `Authorization: Bearer <token>`.
+
+- `200`: `{ "player", "event", "entry" }`.
+  - `player`: the same profile shape as login.
+  - `event`: `{ "id", "name", "venue", "dates": [play_date] }` for the sample event
+    `sample-club-championship` (`venue` comes from the `sample_venue` setting, `dates` is
+    `["2027-02-13"]`), or `null`.
+  - `entry`: `{ "tournamentId", "dayNumber", "date", "teeTime", "startHole", "flight",
+    "playingHandicap", "partners": [{ "name" }] }` or `null` when the player has no active
+    registration for the event. `teeTime` is `HH:MM` (`"07:00"`). `startHole` and `flight` come
+    from the player's pairings group, falling back to the registration and player. `partners`
+    are the other players in the same pairings group (names only). `playingHandicap` is `null`
+    because the sample players have no handicap index.
+- `401`: `{ "error": "unauthorized" }` for a missing, invalid or expired token.
+
+#### `GET /local/scorecard?tournamentId=<id>&dayNumber=<n>`
+
+Requires `Authorization: Bearer <token>`. Only `tournamentId=sample-club-championship` with
+`dayNumber=1` is supported.
+
+- `200`: `{ "tournamentId", "roundId": "sample-round-1", "dayNumber", "playDate":
+  "2027-02-13", "status": "draft" | "submitted", "holes": [{ "number", "par", "strokeIndex",
+  "strokes": number | null } x 18], "gross": number | null, "toPar": number | null }`.
+- The default card has every `strokes` set to `null`, `status: "draft"`, `gross: null` and
+  `toPar: null`; reading a default card does not create a database row.
+- `par` and `strokeIndex` come from `course_holes` (the placeholder sample course: par 4 and
+  stroke index equal to the hole number).
+- `gross` is the sum of the entered strokes and is `null` when no hole has strokes. `toPar` is
+  `gross` minus the sum of the pars of the entered holes, and is `null` when `gross` is `null`.
+- `400` `{ "error": "bad_request", "message" }`: missing or invalid `tournamentId` or `dayNumber`.
+- `401` `{ "error": "unauthorized" }`: missing, invalid or expired token.
+- `404` `{ "error": "not_found" }`: unknown event or unsupported day.
+- `403` `{ "error": "forbidden" }`: the player has no active registration for the event.
+
+#### `POST /local/scorecard`
+
+Requires `Authorization: Bearer <token>`. Body:
+
+```json
+{
+  "tournamentId": "sample-club-championship",
+  "dayNumber": 1,
+  "submit": false,
+  "holes": [{ "number": 1, "strokes": 5 }, { "number": 2, "strokes": null }]
+}
+```
+
+- `holes` must contain 1 to 18 entries. Each entry needs a unique integer `number` from 1 to 18.
+  `strokes` must be an integer from 1 to 20, or `null`/absent to clear that hole. `submit` is
+  optional and must be a boolean when present.
+- Provided holes are upserted; unmentioned holes keep their saved strokes; a `null` or absent
+  `strokes` clears that hole. `status` becomes `submitted` when `submit` is `true`, otherwise
+  `draft` (posting a draft update to a submitted card sets it back to `draft`).
+- `200`: the same scorecard shape as `GET /local/scorecard`, read back after saving.
+- `400`: `{ "error": "bad_request", "message" }` for malformed JSON or an invalid payload
+  (including a non-integer or out-of-range hole number or strokes, duplicate holes, an empty or
+  oversized `holes` array, or a non-boolean `submit`).
+- `401` / `403` / `404`: same meaning as `GET /local/scorecard`.
+- The card is always keyed by the signed-in token's player. Any `playerId` sent by the client is
+  ignored, so one player can never read or change another player's card.
 
 ## Wi-Fi, LAN IP and Windows Firewall
 
@@ -160,8 +291,10 @@ Remove-Item Env:EXPO_PUBLIC_DEMO -ErrorAction SilentlyContinue
 pnpm start
 ```
 
-- Any non-empty key works because this host ignores `apikey` and `Authorization`. Use
-  `local-host-key` so it is obvious it is not a real Supabase key.
+- Any non-empty key works for the public RPCs because the host ignores `apikey` and
+  `Authorization` there. Use `local-host-key` so it is obvious it is not a real Supabase key.
+- `/local/*` does not use `apikey`; it uses the `Authorization: Bearer <token>` session token
+  returned by `POST /local/login` with one of the sample logins above.
 - Do not set `EXPO_PUBLIC_DEMO=1`: demo mode forces the app's built-in offline sample preview and
   makes no network calls, so it would never reach this host.
 - Expo inlines `EXPO_PUBLIC_*` values at bundle time. Restart the dev server (or rebuild the app)
@@ -187,8 +320,10 @@ With the two variables set, the app uses its live public-data path and calls thi
   `public_team_leaderboard`, `public_release_state` and `public_programme`.
 - **Course**: "Sample Course (placeholder values)" with 18 placeholder holes (par 4, stroke index
   equals hole number) from `public_course_holes`.
-- **My Golf** and **Score** stay in their honest sign-in-not-available states. This host has no
-  auth or personal data.
+- **My Golf** and **Score** still show their honest sign-in-not-available states in this app
+  build, because wiring the personal screens is a separate change. The host already offers the
+  local sample personal API (`/local/login`, `/local/me`, `/local/scorecard`) with the two
+  sample accounts above.
 
 ## Sample-data honesty
 
@@ -201,6 +336,13 @@ With the two variables set, the app uses its live public-data path and calls thi
 - When the app is configured with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`,
   it uses its **live** path and does **not** show the built-in "Sample data" badge or notice.
   Treat anything from this host as sample preview data, not club data.
+- The local personal flow uses the same fictional sample dataset: Sample Player A and Sample
+  Player B, the sample event, its sample pairings and the placeholder course holes. Login
+  profiles, entries, partners and scorecards are local sample data, not IGCC members, results or
+  official cards.
+- The sample PINs (`1111`, `2222`) are fixed fictional credentials for this laptop host only.
+  PIN hashes, session tokens and scorecards live in the local SQLite file and are never sent to
+  Supabase. Treat the whole host as a local preview, not a secure or production service.
 
 ## Tests
 
@@ -212,13 +354,24 @@ node --test scripts/local-host.test.mjs
 
 The tests start the host on an ephemeral port with a temporary SQLite database and check
 `/health`, every supported RPC's payload shape and counts, unknown function 404, malformed body
-400, CORS preflight, explicit/unknown tournament ids, and seed idempotency and reset.
+400, CORS preflight, explicit/unknown tournament ids, and seed idempotency and reset. A second
+suite covers the local personal flow: seeded accounts and PIN hashing, login success and failure,
+bearer token and expiry handling, `/local/me` profile/entry/partners for both sample players and
+a player without an entry, default/draft/submitted scorecards with gross and toPar, partial
+upserts and hole clearing, invalid payload rejection, unregistered player 403, player isolation,
+logout revocation, persistence across a host restart, reset, and CORS/405 handling.
 
 ## What is not covered
 
-- Sign-in, sessions, auth, RLS, private player data, My Golf, scorecard entry, offline sync or
-  any other personal screen.
-- Any write path: registration, score submission, desk actions, organizer or admin data.
+- Real authentication, PIN or password reset, email verification, rate limiting, account
+  creation, RLS, roles or production sessions. The `/local/*` accounts are two fixed local
+  sample logins.
+- The mobile app's personal screens (sign-in, personal Home, My Golf, Score entry) are not wired
+  to `/local/*` in this build; app source is unchanged.
+- Official score submission or organizer/desk confirmation. Local scorecards stay in the local
+  SQLite file and are never sent to Supabase.
+- Registration or other write paths, organizer or admin data, and multiple events or days (only
+  the sample event and Day 1 are open to local scorecards).
 - Any public RPC not listed above (for example `public_event_archive`, `public_player_scorecard`,
   `public_player_photos`, player portal RPCs or scorecard RPCs).
 - Supabase Storage photos, Realtime, Auth endpoints, Edge Functions, Studio or the Supabase
