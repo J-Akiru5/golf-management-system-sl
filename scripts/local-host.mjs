@@ -1,16 +1,21 @@
 #!/usr/bin/env node
 /**
- * TeeLine local host: a small read-only HTTP service backed by a SQLite database on this laptop.
+ * TeeLine local host: a small HTTP service backed by a SQLite database on this laptop.
  *
  * The Expo golfer app calls Supabase's REST RPC endpoint (`/rest/v1/rpc/<fn>`). Docker and the
  * local Supabase stack are unreliable on the owner's laptop, so this service answers the same
  * public read-only RPCs from a real SQLite file with Node built-ins only (no npm dependencies).
  *
+ * It also serves a local personal flow under `/local/*` (sample login, profile/entry, personal
+ * scorecard) for two seeded local sample accounts. This is local sample auth only: fixed sample
+ * PINs hashed with SHA-256 and random local session tokens stored in the SQLite file. It is not
+ * production authentication and never replaces Supabase Auth.
+ *
  * It is a SAMPLE host. The database is seeded from the fictional fixtures in
  * `packages/core/src/sample/guest.ts`: "Sample Club Championship" at "Sample Golf Club", six
  * sample players, three sample groups, three sample team pairs and 18 placeholder course holes.
- * It holds no real IGCC members, ratings or results, has no auth, no private data and no write
- * endpoints. Responses carry `sample: true` metadata where the payload shape allows it.
+ * It holds no real IGCC members, ratings or results. Public responses carry `sample: true`
+ * metadata where the payload shape allows it.
  *
  * Run:
  *   node scripts/local-host.mjs [--reset] [--port 54321] [--bind 0.0.0.0] [--db <path>]
@@ -20,6 +25,7 @@
  *   LOCAL_HOST_BIND   default 0.0.0.0 (phones on the same Wi-Fi can reach it)
  *   LOCAL_HOST_DB     default <repo>/.local-host/teeline.db (gitignored)
  */
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { networkInterfaces } from "node:os";
@@ -30,6 +36,29 @@ import { fileURLToPath } from "node:url";
 export const SERVICE_NAME = "teeline-local-host";
 export const DEFAULT_PORT = 54321;
 export const DEFAULT_BIND = "0.0.0.0";
+export const SESSION_TTL_DAYS = 30;
+const SESSION_TTL_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
+
+/**
+ * Seeded local sample accounts. Fixed fictional credentials for the laptop sample host only;
+ * they are not real accounts and must never be used as production authentication. Only the
+ * SHA-256 hash (`hashLocalPin(email, pin)`) is stored in SQLite, never the raw PIN.
+ */
+export const LOCAL_SAMPLE_ACCOUNTS = Object.freeze([
+  Object.freeze({ playerId: "sample-p1", email: "a@sample.local", pin: "1111" }),
+  Object.freeze({ playerId: "sample-p2", email: "b@sample.local", pin: "2222" }),
+]);
+
+function normalizeLocalEmail(value) {
+  return String(value).trim().toLowerCase();
+}
+
+/** SHA-256 of `pin + ":" + normalized email`. The email is the per-account salt. */
+export function hashLocalPin(email, pin) {
+  return createHash("sha256")
+    .update(`${pin}:${normalizeLocalEmail(email)}`)
+    .digest("hex");
+}
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPT_DIR, "..");
@@ -221,6 +250,10 @@ export const SUPPORTED_RPCS = Object.freeze([
 ]);
 
 const TABLES = [
+  "local_scorecard_holes",
+  "local_scorecards",
+  "local_sessions",
+  "local_accounts",
   "course_holes",
   "tie_break_policies",
   "team_leaderboard_rows",
@@ -394,6 +427,41 @@ CREATE TABLE IF NOT EXISTS course_holes (
   stroke_index INTEGER NOT NULL CHECK (stroke_index BETWEEN 1 AND 18),
   PRIMARY KEY (course_id, number),
   UNIQUE (course_id, stroke_index)
+);
+
+CREATE TABLE IF NOT EXISTS local_accounts (
+  player_id TEXT PRIMARY KEY REFERENCES players (id) ON DELETE CASCADE,
+  email TEXT NOT NULL UNIQUE,
+  pin_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS local_sessions (
+  token TEXT PRIMARY KEY,
+  player_id TEXT NOT NULL REFERENCES players (id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS local_scorecards (
+  player_id TEXT NOT NULL REFERENCES players (id) ON DELETE CASCADE,
+  tournament_id TEXT NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+  day_number INTEGER NOT NULL CHECK (day_number >= 1),
+  round_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted')),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (player_id, tournament_id, day_number)
+);
+
+CREATE TABLE IF NOT EXISTS local_scorecard_holes (
+  player_id TEXT NOT NULL,
+  tournament_id TEXT NOT NULL,
+  day_number INTEGER NOT NULL,
+  hole_number INTEGER NOT NULL CHECK (hole_number BETWEEN 1 AND 18),
+  strokes INTEGER NOT NULL CHECK (strokes BETWEEN 1 AND 20),
+  PRIMARY KEY (player_id, tournament_id, day_number, hole_number),
+  FOREIGN KEY (player_id, tournament_id, day_number)
+    REFERENCES local_scorecards (player_id, tournament_id, day_number) ON DELETE CASCADE
 );
 `;
 
@@ -582,6 +650,19 @@ export function seedSampleDatabase(db) {
       insertHole.run(SAMPLE.courseId, number, number);
     }
 
+    const insertAccount = db.prepare(
+      `INSERT OR IGNORE INTO local_accounts (player_id, email, pin_hash, created_at)
+       VALUES (?, ?, ?, ?)`,
+    );
+    for (const account of LOCAL_SAMPLE_ACCOUNTS) {
+      insertAccount.run(
+        account.playerId,
+        account.email,
+        hashLocalPin(account.email, account.pin),
+        SAMPLE.createdAt,
+      );
+    }
+
     db.exec("COMMIT;");
   } catch (error) {
     db.exec("ROLLBACK;");
@@ -623,6 +704,15 @@ export function getDatabaseCounts(db) {
     counts[table] = db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get().count;
   }
   return counts;
+}
+
+/** Counts of the local personal tables, reported alongside the public counts in /health. */
+export function getLocalCounts(db) {
+  return {
+    accounts: db.prepare("SELECT COUNT(*) AS count FROM local_accounts").get().count,
+    sessions: db.prepare("SELECT COUNT(*) AS count FROM local_sessions").get().count,
+    scorecards: db.prepare("SELECT COUNT(*) AS count FROM local_scorecards").get().count,
+  };
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -1141,6 +1231,493 @@ function queryRpcArgs(url) {
   return { p_tournament: value };
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * Local personal flow: sample accounts, sessions, profile/entry and scorecard
+ * ---------------------------------------------------------------------------------------------- */
+
+function bearerToken(req) {
+  const header = req.headers.authorization;
+  if (typeof header !== "string") return null;
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  if (!match) return null;
+  const token = match[1].trim();
+  return token === "" ? null : token;
+}
+
+function authenticateLocalRequest(req, db) {
+  const token = bearerToken(req);
+  if (!token) return null;
+  const session = db
+    .prepare(
+      `SELECT s.token AS token, s.player_id AS player_id, s.expires_at AS expires_at,
+              a.email AS email
+       FROM local_sessions s
+       JOIN local_accounts a ON a.player_id = s.player_id
+       WHERE s.token = ?`,
+    )
+    .get(token);
+  if (!session) return null;
+  const expiresAt = Date.parse(session.expires_at);
+  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+    db.prepare("DELETE FROM local_sessions WHERE token = ?").run(token);
+    return null;
+  }
+  return session;
+}
+
+function pinMatches(expectedHash, email, pin) {
+  const actualHash = hashLocalPin(email, pin);
+  const expected = Buffer.from(String(expectedHash), "utf8");
+  const actual = Buffer.from(actualHash, "utf8");
+  if (expected.length !== actual.length) return false;
+  return timingSafeEqual(expected, actual);
+}
+
+function localPlayerPayload(row, email) {
+  return {
+    id: row.id,
+    name: row.full_name,
+    email,
+    homeCourse:
+      typeof row.home_course === "string" && row.home_course.trim() !== ""
+        ? row.home_course.trim()
+        : null,
+    index: typeof row.handicap_index === "number" ? row.handicap_index : null,
+    flight: row.flight ?? null,
+    category: row.category ?? null,
+  };
+}
+
+function loadLocalEvent(db) {
+  return (
+    db.prepare(`SELECT ${EVENT_COLUMNS} FROM events WHERE id = ?`).get(SAMPLE.tournamentId) ?? null
+  );
+}
+
+/** Builds the `/local/me` payload for a session: profile, sample event and own entry. */
+function readLocalMe(db, session) {
+  const player = db
+    .prepare(
+      `SELECT id, full_name, home_course, handicap_index, flight, category
+       FROM players WHERE id = ?`,
+    )
+    .get(session.player_id);
+  if (!player) return null;
+
+  const event = loadLocalEvent(db);
+  const eventPayload = event
+    ? {
+        id: event.id,
+        name: event.name,
+        venue: sampleVenue(db),
+        dates: parseEventDates(event),
+      }
+    : null;
+
+  let entry = null;
+  if (event) {
+    const registration = db
+      .prepare(
+        `SELECT day_number, status, selected, tee_time, start_hole
+         FROM registrations WHERE event_id = ? AND player_id = ?`,
+      )
+      .get(event.id, player.id);
+    if (registration && registration.status === "ok" && registration.selected === 1) {
+      const dayNumber = registration.day_number;
+      const group = db
+        .prepare(
+          `SELECT g.group_number AS group_number, g.play_date AS play_date,
+                  g.start_hole AS start_hole, g.tee_time AS tee_time,
+                  g.flight_name AS flight_name
+           FROM pairings_players pp
+           JOIN pairings_groups g
+             ON g.event_id = pp.event_id
+            AND g.day_number = pp.day_number
+            AND g.group_number = pp.group_number
+           WHERE pp.event_id = ? AND pp.player_id = ? AND pp.day_number = ?
+           ORDER BY pp.player_order ASC
+           LIMIT 1`,
+        )
+        .get(event.id, player.id, dayNumber);
+      const day = db
+        .prepare("SELECT play_date FROM tournament_days WHERE event_id = ? AND day_number = ?")
+        .get(event.id, dayNumber);
+      const partners = group
+        ? db
+            .prepare(
+              `SELECT player_name FROM pairings_players
+               WHERE event_id = ? AND day_number = ? AND group_number = ? AND player_id <> ?
+               ORDER BY player_order ASC`,
+            )
+            .all(event.id, dayNumber, group.group_number, player.id)
+            .map((row) => ({ name: row.player_name }))
+        : [];
+      entry = {
+        tournamentId: event.id,
+        dayNumber,
+        date: group?.play_date ?? day?.play_date ?? event.play_date,
+        teeTime: formatHm(group?.tee_time ?? registration.tee_time ?? null),
+        startHole: group?.start_hole ?? registration.start_hole ?? null,
+        flight: group?.flight_name ?? player.flight ?? null,
+        // The sample players have no handicap index, so no playing handicap is derived.
+        playingHandicap: null,
+        partners,
+      };
+    }
+  }
+
+  return {
+    player: localPlayerPayload(player, session.email),
+    event: eventPayload,
+    entry,
+  };
+}
+
+/** Only the seeded sample event and its Day 1 round are open to local scorecards. */
+function resolveScorecardTarget(db, tournamentId, dayNumber) {
+  if (tournamentId !== SAMPLE.tournamentId || dayNumber !== 1) return null;
+  const event = db.prepare(`SELECT ${EVENT_COLUMNS} FROM events WHERE id = ?`).get(tournamentId);
+  if (!event) return null;
+  const day = db
+    .prepare(
+      `SELECT play_date FROM tournament_days
+       WHERE event_id = ? AND day_number = ? AND is_playing_day = 1`,
+    )
+    .get(event.id, dayNumber);
+  if (!day) return null;
+  const round = db
+    .prepare(
+      `SELECT round_id FROM team_leaderboard_rounds
+       WHERE event_id = ? AND day_number = ?
+       ORDER BY round_id ASC LIMIT 1`,
+    )
+    .get(event.id, dayNumber);
+  return {
+    event,
+    dayNumber,
+    playDate: day.play_date ?? event.play_date,
+    roundId: round?.round_id ?? SAMPLE.roundId,
+  };
+}
+
+function hasActiveLocalEntry(db, eventId, playerId) {
+  const registration = db
+    .prepare("SELECT status, selected FROM registrations WHERE event_id = ? AND player_id = ?")
+    .get(eventId, playerId);
+  return Boolean(registration && registration.status === "ok" && registration.selected === 1);
+}
+
+function readLocalScorecard(db, playerId, tournamentId, dayNumber, target) {
+  const card = db
+    .prepare(
+      `SELECT round_id, status FROM local_scorecards
+       WHERE player_id = ? AND tournament_id = ? AND day_number = ?`,
+    )
+    .get(playerId, tournamentId, dayNumber);
+  const courseHoles = db
+    .prepare(
+      `SELECT number, par, stroke_index FROM course_holes
+       WHERE course_id = ? ORDER BY number ASC`,
+    )
+    .all(target.event.course_id);
+  const strokeRows = db
+    .prepare(
+      `SELECT hole_number, strokes FROM local_scorecard_holes
+       WHERE player_id = ? AND tournament_id = ? AND day_number = ?`,
+    )
+    .all(playerId, tournamentId, dayNumber);
+  const strokesByHole = new Map(strokeRows.map((row) => [row.hole_number, row.strokes]));
+  const holes = courseHoles.map((hole) => {
+    const strokes = strokesByHole.get(hole.number);
+    return {
+      number: hole.number,
+      par: hole.par,
+      strokeIndex: hole.stroke_index,
+      strokes: typeof strokes === "number" ? strokes : null,
+    };
+  });
+
+  let gross = null;
+  let parTotal = 0;
+  for (const hole of holes) {
+    if (hole.strokes !== null) {
+      gross = (gross ?? 0) + hole.strokes;
+      parTotal += hole.par;
+    }
+  }
+
+  return {
+    tournamentId,
+    roundId: card?.round_id ?? target.roundId,
+    dayNumber,
+    playDate: target.playDate,
+    status: card?.status ?? "draft",
+    holes,
+    gross,
+    toPar: gross === null ? null : gross - parTotal,
+  };
+}
+
+function parseScorecardPayload(body) {
+  if (typeof body.tournamentId !== "string" || body.tournamentId.trim() === "") {
+    throw new BadRequestError("tournamentId is required");
+  }
+  if (!Number.isInteger(body.dayNumber) || body.dayNumber < 1) {
+    throw new BadRequestError("dayNumber must be a positive integer");
+  }
+  if (body.submit !== undefined && typeof body.submit !== "boolean") {
+    throw new BadRequestError("submit must be a boolean when provided");
+  }
+  if (!Array.isArray(body.holes) || body.holes.length < 1 || body.holes.length > 18) {
+    throw new BadRequestError("holes must be an array of 1 to 18 hole entries");
+  }
+  const seen = new Set();
+  const holes = [];
+  for (const entry of body.holes) {
+    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new BadRequestError("Each hole entry must be an object");
+    }
+    const number = entry.number;
+    if (!Number.isInteger(number) || number < 1 || number > 18) {
+      throw new BadRequestError("Hole number must be an integer from 1 to 18");
+    }
+    if (seen.has(number)) {
+      throw new BadRequestError(`Duplicate hole number: ${number}`);
+    }
+    seen.add(number);
+    const rawStrokes = entry.strokes;
+    const strokes = rawStrokes === undefined ? null : rawStrokes;
+    if (
+      strokes !== null &&
+      (!Number.isInteger(strokes) || strokes < 1 || strokes > 20)
+    ) {
+      throw new BadRequestError("Strokes must be an integer from 1 to 20 or null");
+    }
+    holes.push({ number, strokes });
+  }
+  return {
+    tournamentId: body.tournamentId.trim(),
+    dayNumber: body.dayNumber,
+    submit: body.submit === true,
+    holes,
+  };
+}
+
+function saveLocalScorecard(db, playerId, payload, target) {
+  const status = payload.submit ? "submitted" : "draft";
+  const updatedAt = new Date().toISOString();
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    db.prepare(
+      `INSERT INTO local_scorecards
+         (player_id, tournament_id, day_number, round_id, status, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (player_id, tournament_id, day_number)
+       DO UPDATE SET round_id = excluded.round_id, status = excluded.status,
+                     updated_at = excluded.updated_at`,
+    ).run(playerId, payload.tournamentId, payload.dayNumber, target.roundId, status, updatedAt);
+    const deleteHole = db.prepare(
+      `DELETE FROM local_scorecard_holes
+       WHERE player_id = ? AND tournament_id = ? AND day_number = ? AND hole_number = ?`,
+    );
+    const upsertHole = db.prepare(
+      `INSERT INTO local_scorecard_holes
+         (player_id, tournament_id, day_number, hole_number, strokes)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (player_id, tournament_id, day_number, hole_number)
+       DO UPDATE SET strokes = excluded.strokes`,
+    );
+    for (const hole of payload.holes) {
+      if (hole.strokes === null) {
+        deleteHole.run(playerId, payload.tournamentId, payload.dayNumber, hole.number);
+      } else {
+        upsertHole.run(
+          playerId,
+          payload.tournamentId,
+          payload.dayNumber,
+          hole.number,
+          hole.strokes,
+        );
+      }
+    }
+    db.exec("COMMIT;");
+  } catch (error) {
+    db.exec("ROLLBACK;");
+    throw error;
+  }
+  return readLocalScorecard(db, playerId, payload.tournamentId, payload.dayNumber, target);
+}
+
+function sendLocalError(res, status, error, message) {
+  sendJson(res, status, message === undefined ? { error } : { error, message });
+}
+
+async function handleLocalRequest(req, res, db, method, url) {
+  if (url.pathname === "/local/login") {
+    if (method !== "POST") {
+      sendJson(res, 405, { error: "method_not_allowed" }, { Allow: "POST, OPTIONS" });
+      return;
+    }
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (error) {
+      if (error instanceof BadRequestError) {
+        sendLocalError(res, 400, "bad_request", error.message);
+        return;
+      }
+      throw error;
+    }
+    const emailRaw = body.email;
+    const pinRaw = body.pin;
+    const email = typeof emailRaw === "string" ? normalizeLocalEmail(emailRaw) : "";
+    if (
+      typeof emailRaw !== "string" ||
+      typeof pinRaw !== "string" ||
+      email === "" ||
+      pinRaw === ""
+    ) {
+      sendLocalError(res, 401, "invalid_credentials");
+      return;
+    }
+    const account = db
+      .prepare(
+        `SELECT a.player_id AS player_id, a.email AS email, a.pin_hash AS pin_hash,
+                p.id AS id, p.full_name AS full_name, p.home_course AS home_course,
+                p.handicap_index AS handicap_index, p.flight AS flight, p.category AS category
+         FROM local_accounts a
+         JOIN players p ON p.id = a.player_id
+         WHERE a.email = ?`,
+      )
+      .get(email);
+    if (!account || !pinMatches(account.pin_hash, email, pinRaw)) {
+      sendLocalError(res, 401, "invalid_credentials");
+      return;
+    }
+    const now = new Date();
+    const nowIso = now.toISOString();
+    db.prepare("DELETE FROM local_sessions WHERE expires_at <= ?").run(nowIso);
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(now.getTime() + SESSION_TTL_MS).toISOString();
+    db.prepare(
+      `INSERT INTO local_sessions (token, player_id, created_at, expires_at)
+       VALUES (?, ?, ?, ?)`,
+    ).run(token, account.player_id, nowIso, expiresAt);
+    sendJson(res, 200, { token, player: localPlayerPayload(account, account.email) });
+    return;
+  }
+
+  if (url.pathname === "/local/logout") {
+    if (method !== "POST") {
+      sendJson(res, 405, { error: "method_not_allowed" }, { Allow: "POST, OPTIONS" });
+      return;
+    }
+    const session = authenticateLocalRequest(req, db);
+    if (!session) {
+      sendLocalError(res, 401, "unauthorized");
+      return;
+    }
+    db.prepare("DELETE FROM local_sessions WHERE token = ?").run(session.token);
+    sendJson(res, 200, { ok: true });
+    return;
+  }
+
+  if (url.pathname === "/local/me") {
+    if (method !== "GET") {
+      sendJson(res, 405, { error: "method_not_allowed" }, { Allow: "GET, OPTIONS" });
+      return;
+    }
+    const session = authenticateLocalRequest(req, db);
+    if (!session) {
+      sendLocalError(res, 401, "unauthorized");
+      return;
+    }
+    const me = readLocalMe(db, session);
+    if (!me) {
+      sendLocalError(res, 401, "unauthorized");
+      return;
+    }
+    sendJson(res, 200, me);
+    return;
+  }
+
+  if (method === "GET") {
+    const session = authenticateLocalRequest(req, db);
+    if (!session) {
+      sendLocalError(res, 401, "unauthorized");
+      return;
+    }
+    const rawTournament = url.searchParams.get("tournamentId");
+    const rawDay = url.searchParams.get("dayNumber");
+    const tournamentId = rawTournament === null ? "" : rawTournament.trim();
+    if (tournamentId === "") {
+      sendLocalError(res, 400, "bad_request", "tournamentId is required");
+      return;
+    }
+    if (rawDay === null || !/^\d+$/.test(rawDay.trim())) {
+      sendLocalError(res, 400, "bad_request", "dayNumber must be a positive integer");
+      return;
+    }
+    const dayNumber = Number(rawDay.trim());
+    if (!Number.isInteger(dayNumber) || dayNumber < 1) {
+      sendLocalError(res, 400, "bad_request", "dayNumber must be a positive integer");
+      return;
+    }
+    const target = resolveScorecardTarget(db, tournamentId, dayNumber);
+    if (!target) {
+      sendLocalError(res, 404, "not_found");
+      return;
+    }
+    if (!hasActiveLocalEntry(db, target.event.id, session.player_id)) {
+      sendLocalError(res, 403, "forbidden");
+      return;
+    }
+    sendJson(res, 200, readLocalScorecard(db, session.player_id, tournamentId, dayNumber, target));
+    return;
+  }
+
+  if (method === "POST") {
+    const session = authenticateLocalRequest(req, db);
+    if (!session) {
+      sendLocalError(res, 401, "unauthorized");
+      return;
+    }
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (error) {
+      if (error instanceof BadRequestError) {
+        sendLocalError(res, 400, "bad_request", error.message);
+        return;
+      }
+      throw error;
+    }
+    let payload;
+    try {
+      payload = parseScorecardPayload(body);
+    } catch (error) {
+      if (error instanceof BadRequestError) {
+        sendLocalError(res, 400, "bad_request", error.message);
+        return;
+      }
+      throw error;
+    }
+    const target = resolveScorecardTarget(db, payload.tournamentId, payload.dayNumber);
+    if (!target) {
+      sendLocalError(res, 404, "not_found");
+      return;
+    }
+    if (!hasActiveLocalEntry(db, target.event.id, session.player_id)) {
+      sendLocalError(res, 403, "forbidden");
+      return;
+    }
+    sendJson(res, 200, saveLocalScorecard(db, session.player_id, payload, target));
+    return;
+  }
+
+  sendJson(res, 405, { error: "method_not_allowed" }, { Allow: "GET, POST, OPTIONS" });
+}
+
 async function handleRequest(req, res, db, dbPath) {
   const method = req.method ?? "GET";
 
@@ -1175,8 +1752,19 @@ async function handleRequest(req, res, db, dbPath) {
       sample: true,
       database: dbPath,
       counts: getDatabaseCounts(db),
+      local: getLocalCounts(db),
       rpcs: SUPPORTED_RPCS,
     });
+    return;
+  }
+
+  if (
+    url.pathname === "/local/login" ||
+    url.pathname === "/local/logout" ||
+    url.pathname === "/local/me" ||
+    url.pathname === "/local/scorecard"
+  ) {
+    await handleLocalRequest(req, res, db, method, url);
     return;
   }
 
@@ -1332,8 +1920,12 @@ export async function startLocalHost(options = {}) {
 
 const USAGE = `Usage: node scripts/local-host.mjs [--port 54321] [--bind 0.0.0.0] [--db <path>] [--reset]
 
-Serves the read-only public golfer RPCs from a local SQLite database seeded with fictional
-sample data (not IGCC data).
+Serves the read-only public golfer RPCs and the local sample personal endpoints (/local/*)
+from a local SQLite database seeded with fictional sample data (not IGCC data).
+
+Sample local logins (local sample only, not production auth):
+  a@sample.local  PIN 1111  -> Sample Player A (sample-p1)
+  b@sample.local  PIN 2222  -> Sample Player B (sample-p2)
 
 Environment variables (flags override them):
   LOCAL_HOST_PORT   HTTP port (default 54321)
@@ -1383,10 +1975,11 @@ function listLanAddresses() {
 }
 
 function printBanner(host, didReset) {
-  console.log(`${SERVICE_NAME} (read-only sample data)`);
+  console.log(`${SERVICE_NAME} (local sample data; local sample accounts)`);
   console.log(`  Listening: ${host.bind}:${host.port}`);
   console.log(`  Health:    http://localhost:${host.port}/health`);
   console.log(`  RPC base:  http://localhost:${host.port}/rest/v1/rpc`);
+  console.log(`  Local API: http://localhost:${host.port}/local`);
   if (host.bind === "0.0.0.0" || host.bind === "::") {
     const addresses = listLanAddresses();
     console.log(
@@ -1397,6 +1990,10 @@ function printBanner(host, didReset) {
   }
   console.log(`  Database:  ${host.dbPath}${didReset ? " (reset and reseeded)" : ""}`);
   console.log("  Sample:    fictional preview data only (not IGCC data)");
+  console.log(
+    "  Login:     a@sample.local PIN 1111 (Sample Player A), b@sample.local PIN 2222 (Sample Player B)",
+  );
+  console.log("  Note:      local sample accounts only, not production authentication");
   console.log("  Press Ctrl+C to stop.");
 }
 

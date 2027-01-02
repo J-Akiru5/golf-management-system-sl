@@ -9,6 +9,19 @@ Supabase project, because the code and the database are released separately.
 
 ## [Unreleased]
 
+## [0.67.0] - 2027-01-02
+
+### Added
+- **Laptop local host personal API.** The SQLite host (`scripts/local-host.mjs`) now has sample accounts/sessions and `/local/login`, `/local/logout`, `/local/me` and `GET`/`POST /local/scorecard`. The two local sample logins (`a@sample.local` / `1111` for Sample Player A, `b@sample.local` / `2222` for Sample Player B) use hashed PINs and 30-day bearer tokens. `/local/me` returns the player's profile, sample event and personal entry (day, tee time, starting hole, flight, partners); `/local/scorecard` loads, saves drafts and submits an 18-hole card with server-calculated gross and to-par, player isolation and validation. `docs/LOCAL_HOST.md` documents the contract and is explicit that this is a local sample host, not production auth. 35 `node:test` checks.
+- **Expo personal screens.** The mobile app now has a branded sign-in route (email + PIN, sample-login hint, error/loading states, session stored in AsyncStorage), a personal Home with the tee-off card from `/local/me`, a My Golf profile with home course/entry details, sign-out and onboarding replay, and an 18-hole scorecard editor with Save draft and Submit card, draft/submitted and "not official" labels, gross/to-par and honest signed-out / host-not-configured / error states. The final onboarding page links to sign-in. Guest Home, Schedule, Leaderboard, Course and the sample fallback are unchanged.
+- Mobile helper tests for local-host parsing, sign-in validation, scorecard input validation and display formatting.
+
+### Changed
+- The local host restart now reports the personal API routes and sample login line; health includes local account/session/scorecard counts without changing existing public counts.
+
+### Database
+- No Supabase migration ships with this release. The three migrations listed under 0.66.0 remain written and not applied to the live project; the laptop host uses its own local SQLite database under `.local-host/`.
+
 ## [0.66.0] - 2027-01-02
 
 ### Added

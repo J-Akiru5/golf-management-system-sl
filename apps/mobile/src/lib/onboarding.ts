@@ -40,14 +40,14 @@ export const ONBOARDING_PAGES = [
     id: "scorecard",
     eyebrow: "Scorecard and leaderboard",
     title: "Your card and standings",
-    body: "Follow the published team standings after play. Your personal scorecard and profile stay private to you once sign-in arrives; a desk-confirmed card is always the official one.",
+    body: "Follow the published team standings after play. Your personal scorecard and profile stay private to you, and a desk-confirmed card is always the official one.",
     artwork: "symbol",
   },
   {
     id: "ready",
     eyebrow: "Ready",
     title: "Browse as a guest",
-    body: "Guests can browse the event, schedule, course and published leaderboard now. Sign-in for personal details and your own scorecard comes in a later update.",
+    body: "Guests can browse the event, schedule, course and published leaderboard now. Sign in on the laptop sample host to try your personal tee-off, profile and scorecard; the club's official sign-in comes later.",
     artwork: "symbol",
   },
 ] as const satisfies readonly OnboardingPage[];

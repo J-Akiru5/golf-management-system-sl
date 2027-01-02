@@ -6,13 +6,21 @@ import {
   SAMPLE_VENUE_NAME,
   sampleGuestHomeEvent,
 } from "@teeline/core";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ActionButton } from "@/components/ActionButton";
 import { EmptyState } from "@/components/EmptyState";
+import { LocalHostNotice } from "@/components/LocalHostNotice";
+import { PersonalEventSummary } from "@/components/PersonalEventSummary";
 import { Screen } from "@/components/Screen";
 import { StatusPill } from "@/components/StatusPill";
+import { fetchLocalMe, type LocalSession } from "@/lib/local-host";
+import { describeLocalHostError } from "@/lib/personal-helpers";
+import { usePersonalSession } from "@/lib/personal-session";
 import { loadHomeData } from "@/lib/public-queries";
 import { isSampleMode } from "@/lib/sample-mode";
+import { useLocalLoad } from "@/lib/use-local-load";
 import { usePublicLoad } from "@/lib/use-public-load";
 import { colors, fonts, neutral, radii, spacing, textStyles } from "@/theme";
 
@@ -24,13 +32,110 @@ function phaseLabel(phase: EventPhase | null): string {
 }
 
 /**
- * Home (My Tournament), guest view. Without public Supabase settings (or with EXPO_PUBLIC_DEMO=1)
- * the app shows the bundled sample event preview; otherwise it shows the published event's name,
- * venue, dates and status from the public programme/event reads. A signed-in player's tee-off
- * card, pair and scorecard arrive with auth in a later task. Live reads never fall back to sample.
+ * Home (My Tournament). When signed in to the laptop local sample host, the personal tee-off card
+ * comes from `/local/me` and is clearly labelled as local sample data. When signed out, the guest
+ * view is unchanged: without public Supabase settings (or with EXPO_PUBLIC_DEMO=1) the bundled
+ * sample event preview shows; otherwise the published event comes from the public RPCs. Sample
+ * guest data and personal data are never mixed.
  */
 export default function HomeScreen() {
+  const { ready, session, signOut } = usePersonalSession();
+
+  if (!ready) {
+    return (
+      <Screen eyebrow="Home" title="My tournament">
+        <EmptyState
+          status="Loading"
+          title="Checking your session"
+          body="Reading your saved local sample sign-in."
+        />
+      </Screen>
+    );
+  }
+  if (session) {
+    return <PersonalHomeScreen session={session} signOut={signOut} />;
+  }
   return isSampleMode() ? <SampleHomeScreen /> : <LiveHomeScreen />;
+}
+
+function PersonalHomeScreen({
+  session,
+  signOut,
+}: {
+  session: LocalSession;
+  signOut: () => Promise<void>;
+}) {
+  const router = useRouter();
+  const load = useCallback(
+    (signal: AbortSignal) => fetchLocalMe(session.token, signal),
+    [session.token],
+  );
+  const { state, reload } = useLocalLoad(load);
+
+  useEffect(() => {
+    if (state.status === "failed" && state.error.kind === "unauthorized") {
+      void signOut();
+    }
+  }, [state, signOut]);
+
+  return (
+    <Screen eyebrow="Home" title={session.player.name}>
+      <LocalHostNotice />
+      {state.status === "loading" ? (
+        <EmptyState
+          status="Loading"
+          title="Loading your tee-off"
+          body="Reading your entry from the laptop local host."
+        />
+      ) : null}
+
+      {state.status === "failed" ? (
+        <>
+          <EmptyState
+            status="Unavailable"
+            title="Could not load your tournament card"
+            body={describeLocalHostError(state.error)}
+          />
+          <ActionButton label="Try again" onPress={reload} />
+        </>
+      ) : null}
+
+      {state.status === "loaded" ? (
+        <>
+          <PersonalEventSummary
+            event={state.value.event}
+            entry={state.value.entry}
+            emptyNote="No event or entry is assigned to this sample account on the laptop local host yet."
+          />
+          <View style={styles.actions}>
+            {state.value.entry ? (
+              <ActionButton
+                label="Open my scorecard"
+                accessibilityLabel="Open my scorecard"
+                onPress={() => router.push("/score")}
+              />
+            ) : null}
+            <ActionButton label="Refresh" variant="outline" onPress={reload} />
+            <ActionButton
+              label="My Golf"
+              variant="outline"
+              accessibilityLabel="Open My Golf"
+              onPress={() => router.push("/my-golf")}
+            />
+          </View>
+        </>
+      ) : null}
+
+      <ActionButton
+        label="Sign out"
+        variant="outline"
+        accessibilityLabel="Sign out of the local sample host"
+        onPress={() => {
+          void signOut();
+        }}
+      />
+    </Screen>
+  );
 }
 
 function SampleHomeScreen() {
@@ -167,6 +272,10 @@ function EventCard({
 }
 
 const styles = StyleSheet.create({
+  actions: {
+    marginTop: spacing[2],
+    gap: spacing[3],
+  },
   card: {
     marginTop: spacing[2],
     backgroundColor: neutral.surfaceRaised,
