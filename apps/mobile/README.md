@@ -5,13 +5,16 @@ existing pnpm workspace. It mirrors the web golfer shell tabs (Home, Schedule, C
 My Golf) plus the context Score route that replaces Course during an active round.
 
 **Current state: read-only guest screens with an offline sample preview (T3.2a, T3.2c), a branded
-cold-launch splash and a first-run onboarding guide (T3.4a).**
+cold-launch splash and first-run onboarding (T3.4a), and a personal sample area against the laptop
+local host (T3.2b): sample sign-in, personal Home, My Golf and scorecard entry.**
 Home, Schedule, Course and Leaderboard read the public/anon-safe Supabase RPCs when the
 `EXPO_PUBLIC_SUPABASE_*` variables are set, through parsers and view models from `@teeline/core`.
 When those variables are missing or invalid, or when `EXPO_PUBLIC_DEMO=1` is set, the four guest
 tabs show bundled sample content with a persistent "Sample data" notice and make no network
-request. My Golf and Score show an honest signed-in-not-available-yet state. There is no auth,
-no write path, no service-role key and no private table read.
+request. My Golf and Score show an honest sign-in prompt when signed out; signed in to the laptop
+local sample host they show the sample player's own profile, event entry and scorecard, clearly
+labelled as local sample data and not the club's official card. There is no production auth, no
+Supabase table write, no service-role key and no private table read.
 
 ## Prerequisites
 
@@ -84,8 +87,9 @@ settings still shows a usable preview:
   `EXPO_PUBLIC_DEMO=1` is not set, the screens use live public RPC data only and never mix in
   sample rows. A live request that fails keeps its honest "Unavailable" / "Try again" state and
   does not fall back to sample data.
-- **My Golf and Score** stay honest sign-in-not-available-yet states in both modes; no personal
-  or sample player data is invented for them.
+- **My Golf and Score** stay honest signed-out states in sample mode and never mix sample guest
+  rows with personal data; signing in against the laptop local host switches them to the personal
+  sample area described below.
 
 Set the opt-in in the shell or `apps/mobile/.env` (untracked) before starting or rebuilding:
 
@@ -110,8 +114,8 @@ EXPO_PUBLIC_DEMO=1
     migration) shows the honest unconfirmed state with no numbers.
 - **Without env (or with a partial/invalid URL/key)** the app makes no request and each data tab
   shows the sample preview described above. With `EXPO_PUBLIC_DEMO=1` the sample preview is also
-  used when env is present. My Golf and Score show their signed-in-not-available states regardless
-  of env, because auth is a later task.
+  used when env is present. With no env, My Golf and Score still offer the sign-in prompt, but the
+  sign-in screen explains that the laptop local host is not configured and keeps the form disabled.
 - **On a network failure or malformed payload** the live screens show an "Unavailable" state with a
   44 px "Try again" button; they never fall back to sample events, numbers, teams or holes.
 
@@ -123,6 +127,65 @@ Only these public/anon-safe RPCs are called in live mode (sample mode makes no n
 network helper is `src/lib/public-data.ts`, the sample-mode decision is `src/lib/sample-mode.ts`,
 the screen loaders are `src/lib/public-queries.ts`, and the screens call them through
 `src/lib/use-public-load.ts`.
+
+## Personal sample area (laptop local host)
+
+The personal area is a **laptop-hosted sample club**, not official IGCC data and not production
+authentication. It talks only to `EXPO_PUBLIC_SUPABASE_URL` under `/local/...`:
+
+- `POST /local/login` `{ email, pin }` -> `{ token, player }` (401 `invalid_credentials`).
+- `POST /local/logout` (Bearer) -> `{ ok: true }`.
+- `GET /local/me` (Bearer) -> `{ player, event, entry }`.
+- `GET /local/scorecard?tournamentId=...&dayNumber=...` (Bearer) and `POST /local/scorecard`
+  `{ tournamentId, dayNumber, submit, holes }` (Bearer) -> the 18-hole card with status, gross and
+  to-par.
+
+Set `EXPO_PUBLIC_SUPABASE_URL` to the laptop local host (for example
+`http://192.168.1.142:54321`; see `docs/LOCAL_HOST.md`) and restart or rebuild because Expo inlines
+the value at bundle time. Sample accounts: `a@sample.local` / `1111` (Sample Player A) and
+`b@sample.local` / `2222` (Sample Player B). The sign-in screen shows the hint
+"Local sample login: a@sample.local / 1111".
+
+- **Client and helpers.** `src/lib/local-host.ts` has typed fetch helpers for login, logout, me and
+  scorecard with strict response parsing and clear failure kinds (`not-configured`,
+  `invalid-credentials`, `unauthorized`, `unreachable`, `invalid-response`, `http-error`). When
+  `EXPO_PUBLIC_SUPABASE_URL` is missing or invalid it makes no request at all.
+  `src/lib/personal-helpers.ts` has pure sign-in validation, scorecard 1-20/blank validation,
+  formatting (tee time, partners, gross, to-par, dash for missing values) and the honest error and
+  sample-host messages, with Vitest coverage in `src/lib/*.test.ts`.
+- **Session.** `src/lib/personal-session.tsx` provides `ready`, `session`, `configured`, `signIn`,
+  `signOut` and `refresh` (re-reads `/local/me`; a 401 clears the session) through
+  `PersonalSessionProvider` in the root layout. The session is stored with the existing
+  `@react-native-async-storage/async-storage` under `teeline.local.session.v1` via
+  `src/lib/personal-session-storage.ts`; reads/writes/clears are tolerant of failures and a corrupt
+  value is treated as signed out. This is a local sample token, not secure credential storage.
+- **Sign-in route.** `src/app/sign-in.tsx` is a branded forest/ivory screen with email and PIN
+  (secure entry), loading and error states, a Close button, the local sample host note and the
+  sample login hint. It opens from My Golf, Score and the onboarding final page's secondary Sign in
+  action, and returns to the tabs after success. When the host URL is missing the form is disabled
+  and the screen explains the laptop host is not configured and offers Back to guest view.
+- **Personal Home.** When signed in, Home reads `/local/me` and shows a "Local sample host" notice
+  plus the event name, venue, dates, day, tee time, starting hole, flight, playing handicap ("—"
+  when null) and partners, with loading, error/Try again, Refresh, My Golf, Open my scorecard and
+  Sign out actions. When signed out, the guest Home (live or sample) is unchanged and never mixed
+  with personal state.
+- **My Golf.** Signed in: profile card (name, email, home course, club/event, flight, category,
+  index), current event/entry summary from `/local/me`, How TeeLine works replay and Sign out.
+  Signed out: an honest sign-in prompt with Sign in and replay, and no invented personal values.
+- **Score.** Signed in: loads `/local/me` then `/local/scorecard` for the entry, shows Draft or
+  Submitted and the server's gross and to-par, and renders all 18 holes with par, stroke index and
+  a numeric strokes input (1-20 or blank). Save draft sends `submit: false` and Submit card sends
+  `submit: true`; the response replaces the card and inputs, buttons are disabled while a request
+  is pending, and success/error messages name any invalid holes. A short note states the card saves
+  to the laptop local sample host only and is not the club's official card. With no entry the
+  screen says no scorecard is open. Signed out: sign-in prompt, or the local host not configured
+  note when the env is missing.
+
+The personal area adds **no new native dependencies or runtime packages**; it uses built-in
+`fetch`, the existing AsyncStorage, expo-router and React context. No external calls are made
+except to the configured `EXPO_PUBLIC_SUPABASE_URL`. A native rebuild is only needed to pick up
+the inlined environment values and the AsyncStorage module already introduced in T3.4a; nothing
+else native changed here.
 
 ## Brand and assets
 
@@ -181,10 +244,12 @@ the screen loaders are `src/lib/public-queries.ts`, and the screens call them th
   return to it and it never appears again on replay or in-app navigation.
 - **First-run onboarding.** `src/components/Onboarding.tsx` shows four pages before any tab
   mounts: Welcome (the stacked lockup and what the app is), Tournament day (tee time, flight,
-  pairings), Scorecard and leaderboard (personal card later, published standings), and Ready
-  (guests can browse; sign-in for personal details comes later). Pages can be swiped left/right,
-  moved with Next/Back, or jumped to with the 44 px page dots; Skip is top right and the last page
-  has Get started. Every page uses brand tokens and types from `@teeline/tokens` and
+  pairings), Scorecard and leaderboard (private personal card, published standings, desk-confirmed
+  card is official), and Ready (guests can browse; sign in on the laptop sample host to try the
+  personal area). Pages can be swiped left/right, moved with Next/Back, or jumped to with the
+  44 px page dots; Skip is top right and the last page has Get started plus a secondary Sign in
+  action that opens `sign-in` after the tabs mount. Every page uses brand tokens and types from
+  `@teeline/tokens` and
   `src/theme.ts`, official artwork from `assets/brand`, safe-area insets and 44 px controls.
   Android back steps back one page; on page one it leaves the app on first run or closes the
   replay overlay.
@@ -286,10 +351,12 @@ need the owner's Play Console app entry and credentials.
 
 ## What remains (later tasks)
 
-- **Auth / sign-in** (Supabase session, secure session storage) and the signed-in player Home
-  (own tee-off, pair, flight, scorecard shortcut), My Golf profile and privacy controls.
-- **Personal scorecard**: entry, offline outbox and idempotent sync, partner scores, submission to
-  the desk as personal/pending, with the desk-confirmed card always authoritative.
+- **Production auth / sign-in** (Supabase session, secure session storage, real player accounts)
+  and privacy controls. The personal area in this build is a laptop local sample host only; its
+  session token lives in AsyncStorage, which is not secure storage and is not production auth.
+- **Personal scorecard follow-ups**: offline outbox and idempotent sync, partner scores, and
+  submission to the real desk review queue. This build saves drafts and submits cards to the
+  laptop local sample host only.
 - **Native push** for tee-off reminders and event announcements, offline caching of public data,
   and native-only extras (camera scorecard scan, opt-in GPS distances) when approved.
 - **Store builds and submission** with the owner's Expo/EAS, Play Console and Apple credentials.
@@ -310,3 +377,16 @@ need the owner's Play Console app entry and credentials.
   exercised; they were verified by typecheck, lint, unit tests of the pure onboarding helpers, and
   review. `android/app/src/main/res/values/styles.xml` is generated by prebuild and was not
   present in this worktree.
+
+### Personal sample area (T3.2b)
+
+- `pnpm --filter @teeline/mobile typecheck` passes.
+- `pnpm lint` (`biome check .`) passes.
+- `pnpm vitest run apps/mobile/src` passes, including `local-host.test.ts` (request URLs, headers,
+  bodies, 401 mapping, parsing, stored session round-trip, no request without env) and
+  `personal-helpers.test.ts` (sign-in validation, scorecard validation, formatting and error copy).
+- `pnpm test` (root Vitest) passes.
+- Not run here: `pnpm build`, full `pnpm check`, `pnpm check:ui`, prebuild, Gradle, EAS or a live
+  phone session against the laptop local host. The local host builder implements the `/local/...`
+  endpoints in parallel, so device-flow verification happens when both branches are integrated and
+  the APK is rebuilt with `EXPO_PUBLIC_SUPABASE_URL` set to the laptop address.

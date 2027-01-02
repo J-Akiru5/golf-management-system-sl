@@ -37,7 +37,16 @@ export type OnboardingMode = "first-run" | "replay";
  * minimum target and an explicit accessible label. Android back steps back a page; at page one it
  * closes a replay or, on first run, leaves the app. Splash is never in this history.
  */
-export function Onboarding({ mode, onComplete }: { mode: OnboardingMode; onComplete: () => void }) {
+export function Onboarding({
+  mode,
+  onComplete,
+  onSignIn,
+}: {
+  mode: OnboardingMode;
+  onComplete: () => void;
+  /** Optional secondary action on the final page that opens the local sample sign-in screen. */
+  onSignIn?: () => void;
+}) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -156,6 +165,16 @@ export function Onboarding({ mode, onComplete }: { mode: OnboardingMode; onCompl
             </Pressable>
           ))}
         </View>
+        {isLastPage && onSignIn ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sign in to TeeLine with a local sample account"
+            onPress={onSignIn}
+            style={({ pressed }) => [styles.signInButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.signInText}>Sign in</Text>
+          </Pressable>
+        ) : null}
         <View style={styles.actions}>
           {pageIndex > 0 ? (
             <Pressable
@@ -305,6 +324,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[3],
+  },
+  signInButton: {
+    alignSelf: "center",
+    minHeight: touchTarget,
+    minWidth: 120,
+    paddingHorizontal: spacing[6],
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  signInText: {
+    fontFamily: fonts.titleBold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: colors.goldOnForest,
+    textDecorationLine: "underline",
   },
   secondaryButton: {
     minHeight: 48,

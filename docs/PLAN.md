@@ -178,6 +178,14 @@ notice when Supabase env is absent/invalid or `EXPO_PUBLIC_DEMO=1`; live mode ne
 data, and failures stay honest unavailable states. My Golf/Score remain sign-in-later. Merged
 `2c123260`; 333 files / 3,793 tests, build, 316 browser checks, 0 console errors.
 
+**Laptop-hosted personal flow (2 Jan 2027).** The local SQLite host now has sample accounts,
+local sessions and `/local/login`, `/local/logout`, `/local/me` and `/local/scorecard` (load,
+save draft, submit; gross and to-par; per-player isolation; 35 `node:test` checks; merged
+`bdae8ee`). The Expo app has sign-in, a personal Home with the tee-off card, a My Golf profile
+with sign-out and onboarding replay, and an 18-hole scorecard editor saving/submitting to the
+laptop host (merged `97bbcaf`; 336 files / 3,827 tests, build, 316 browser checks). Release
+v0.66.0 was promoted to main and tagged on 2 Jan (`dc19736`); this flow is the next release.
+
 **Mobile splash, onboarding and laptop host (1 Jan 2027).** The Expo app now has a branded in-app
 splash with the official lockup and a first-run 4-page onboarding flow persisted with AsyncStorage
 (replayable from My Golf); merged `bc646bc` (334 files / 3,796 tests, 316 browser checks). Because

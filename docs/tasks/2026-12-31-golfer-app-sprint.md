@@ -45,6 +45,8 @@ guidelines v1.0 (palette and type below are binding; the mockup's colours are no
 | T3.4a | `feat/golfer-mobile-onboarding` | `C:\Dev\opencode-wt\mobile-data` | Branded splash gate + first-run onboarding (4 pages, persisted with AsyncStorage, replay from My Golf) | T3.1 | done (`bc646bc`, 3,796 tests; check:ui 316/0) |
 | T3.5a | `feat/local-host` | `C:\Dev\opencode-wt\local-host` | Laptop local host `scripts/local-host.mjs` (Node + SQLite) serving the public golfer RPCs on `0.0.0.0:54321` with sample seed | T3.2a | done (`c3a746f`, 17 host tests; root check 3,796 tests) |
 | T3.5b | `feat/golfer-mobile-venue` | `C:\Dev\opencode-wt\mobile-data` | Venue carried through local host + `@teeline/core` + mobile Home; no hardcoded Iloilo label | T3.5a | done (`43b1ff7`, 3,799 tests; 18 host tests; check:ui 316/0) |
+| T3.5c | `feat/local-host-personal` | `C:\Dev\opencode-wt\local-host` | Local host sample accounts/sessions and `/local/me` + `/local/scorecard` save/submit API on SQLite | T3.5a | done (`bdae8ee`, 35 host tests) |
+| T3.2b | `feat/golfer-mobile-personal` | `C:\Dev\opencode-wt\mobile-data` | Native sign-in, personal Home tee-off card, My Golf profile and 18-hole scorecard entry against the laptop host | T3.5c | done (`97bbcaf`, 3,827 tests; check:ui 316/0) |
 
 ## Rules for every task
 
@@ -147,6 +149,14 @@ An automation wakes this session every 10 minutes until 15 January 2027. Each ti
   (Kitware wheel) at `C:\Android\Sdk\cmake\3.22.1\bin\ninja.exe` (backup `ninja-1.10.2.bak`) for
   long CMake object paths, and `-PreactNativeArchitectures=arm64-v8a`. Store builds still need
   owner EAS/Play/Apple credentials; Vercel/staging unaffected.
+- **Laptop personal flow (2 Jan).** Local host (`feat/local-host-personal`, `bdae8ee`) adds
+  SQLite local accounts/sessions and `/local/login`, `/local/logout`, `/local/me`,
+  GET/POST `/local/scorecard` (draft/submit, gross/toPar, per-player isolation, sample accounts
+  `a@sample.local`/`1111`, `b@sample.local`/`2222`), 35 `node:test` tests. Expo personal screens
+  (`feat/golfer-mobile-personal`, `97bbcaf`): sign-in route, session storage, personal Home
+  tee-off card, My Golf profile/sign-out/replay, 18-hole scorecard editor with Save draft and
+  Submit card; 336 files / 3,827 tests, build, 316 browser checks, 0 console errors. Local host
+  restarted on the laptop and login/me/scorecard verified on `192.168.1.142:54321`.
 - **Mobile splash/onboarding (1 Jan).** `feat/golfer-mobile-onboarding` (`bc646bc`): branded
   in-app splash with the official lockup (min ~800ms) and 4-page first-run onboarding saved with
   `@react-native-async-storage/async-storage` 2.2.0 (replay from My Golf → "How TeeLine works").

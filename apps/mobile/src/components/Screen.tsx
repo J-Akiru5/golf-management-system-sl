@@ -18,6 +18,7 @@ export function Screen({
   title,
   titleRole = "title",
   sample = false,
+  headerAction,
   children,
 }: {
   eyebrow: string;
@@ -25,6 +26,8 @@ export function Screen({
   titleRole?: "title" | "event";
   /** Shows the persistent sample-data notice under the title (offline guest preview only). */
   sample?: boolean;
+  /** Optional trailing control in the forest brand band, e.g. the sign-in Close button. */
+  headerAction?: ReactNode;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -39,6 +42,7 @@ export function Screen({
           accessibilityRole="image"
           accessibilityLabel="TeeLine Golf"
         />
+        {headerAction}
       </View>
       <ScrollView
         style={styles.scroll}
@@ -66,6 +70,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ivory,
   },
   band: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing[3],
     backgroundColor: colors.forest,
     paddingHorizontal: spacing[6],
     paddingBottom: spacing[3],
