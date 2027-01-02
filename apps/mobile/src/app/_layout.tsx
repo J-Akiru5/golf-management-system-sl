@@ -3,15 +3,16 @@ import { CormorantGaramond_600SemiBold } from "@expo-google-fonts/cormorant-gara
 import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold } from "@expo-google-fonts/geist";
 import { Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { BrandedSplash } from "@/components/BrandedSplash";
 import { Onboarding } from "@/components/Onboarding";
 import { OnboardingProvider } from "@/lib/onboarding-context";
 import { readOnboardingCompleted, writeOnboardingCompleted } from "@/lib/onboarding-storage";
+import { PersonalSessionProvider } from "@/lib/personal-session";
 import { colors } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -42,6 +43,9 @@ export default function RootLayout() {
   const [splashDone, setSplashDone] = useState(false);
   const [firstRunDismissed, setFirstRunDismissed] = useState(false);
   const [replayVisible, setReplayVisible] = useState(false);
+  const [pendingSignIn, setPendingSignIn] = useState(false);
+  const signInOpenedRef = useRef(false);
+  const router = useRouter();
 
   useEffect(() => {
     let active = true;
@@ -61,6 +65,21 @@ export default function RootLayout() {
   }, []);
   const showOnboarding = useCallback(() => setReplayVisible(true), []);
   const onboardingControls = useMemo(() => ({ showOnboarding }), [showOnboarding]);
+  const startSignInFromOnboarding = useCallback(() => {
+    setFirstRunDismissed(true);
+    setReplayVisible(false);
+    void writeOnboardingCompleted();
+    signInOpenedRef.current = false;
+    setPendingSignIn(true);
+  }, []);
+
+  useEffect(() => {
+    if (!pendingSignIn || signInOpenedRef.current) return;
+    // Runs after the render that mounted (or already had) the Stack, so push reaches the tabs.
+    signInOpenedRef.current = true;
+    setPendingSignIn(false);
+    router.push("/sign-in");
+  }, [pendingSignIn, router]);
 
   if (!fontsReady || storedCompleted === null) {
     return null;
@@ -79,7 +98,11 @@ export default function RootLayout() {
     return (
       <>
         <StatusBar style="light" />
-        <Onboarding mode="first-run" onComplete={finishOnboarding} />
+        <Onboarding
+          mode="first-run"
+          onComplete={finishOnboarding}
+          onSignIn={startSignInFromOnboarding}
+        />
       </>
     );
   }
@@ -87,29 +110,36 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="light" />
-      <OnboardingProvider controls={onboardingControls}>
-        <View style={styles.root}>
-          <View
-            style={styles.root}
-            accessibilityElementsHidden={replayVisible}
-            importantForAccessibility={replayVisible ? "no-hide-descendants" : "auto"}
-          >
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.ivory },
-              }}
+      <PersonalSessionProvider>
+        <OnboardingProvider controls={onboardingControls}>
+          <View style={styles.root}>
+            <View
+              style={styles.root}
+              accessibilityElementsHidden={replayVisible}
+              importantForAccessibility={replayVisible ? "no-hide-descendants" : "auto"}
             >
-              <Stack.Screen name="(tabs)" />
-            </Stack>
-          </View>
-          {replayVisible ? (
-            <View style={StyleSheet.absoluteFill}>
-              <Onboarding mode="replay" onComplete={finishOnboarding} />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors.ivory },
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="sign-in" />
+              </Stack>
             </View>
-          ) : null}
-        </View>
-      </OnboardingProvider>
+            {replayVisible ? (
+              <View style={StyleSheet.absoluteFill}>
+                <Onboarding
+                  mode="replay"
+                  onComplete={finishOnboarding}
+                  onSignIn={startSignInFromOnboarding}
+                />
+              </View>
+            ) : null}
+          </View>
+        </OnboardingProvider>
+      </PersonalSessionProvider>
     </>
   );
 }
